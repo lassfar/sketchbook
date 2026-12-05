@@ -1,0 +1,121 @@
+# The release, in three jobs (CONTRIBUTING, "Changesets and versions"):
+#
+# 1. version: while changesets are pending, opens or updates the "release: version packages"
+#    pull request.
+# 2. gate: once that pull request is merged (no changeset left) and the version is neither tagged
+#    nor on npm, runs the whole CI gate and keeps the built `dist/`.
+# 3. publish (environment `release`): tags the version, stages that `dist/` on npm through
+#    trusted publishing (`npm stage publish`, provenance included, no token; the tag goes again
+#    if staging fails), then drafts its GitHub Release. A maintainer approves the staged version
+#    on npmjs.com with 2FA.
+#
+# Only the publish job can get an OIDC token, and it installs nothing but npm itself: no
+# dependency's code runs where the publish rights are. Every job is skipped while the repository
+# is private (provenance needs a public repository), and on any branch but main (a manual run
+# from another branch does nothing). Actions are pinned to commit SHAs.
+name: Release
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+jobs:
+  version:
+    if: ${{ !github.event.repository.private && github.ref == 'refs/heads/main' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write # the version branch
+      pull-requests: write # its pull request
+    outputs:
+      has-changesets: ${{ steps.changesets.outputs.has-changesets }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .nvmrc
+          package-manager-cache: false
+      # Changesets and Prettier only: no install script needs to run here.
+      - run: npm ci --ignore-scripts
+      - id: changesets
+        uses: changesets/action@ae32849d5ba541f9ae29e40e22a623bc13562f51 # v2.1.2
+        with:
+          version-script: npm run changeset:version
+          pr-title: "release: version packages"
+          commit-message: "release: version packages"
+          create-github-releases: false
+          push-git-tags: false
+
+  gate:
+    needs: version
+    if: ${{ needs.version.outputs.has-changesets == 'false' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+    outputs:
+      release: ${{ steps.plan.outputs.release }}
+      version: ${{ steps.plan.outputs.version }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .nvmrc
+          package-manager-cache: false # never a cache in a release build
+      - id: plan
+        run: node scripts/release.mjs plan
+        env:
+          GH_TOKEN: ${{ github.token }}
+      - if: ${{ steps.plan.outputs.release == 'true' }}
+        run: npm ci
+      - if: ${{ steps.plan.outputs.release == 'true' }}
+        run: npx playwright install --with-deps chromium
+      # Lint, formatting, unit tests, stories, then the package checks (which build dist/).
+      - if: ${{ steps.plan.outputs.release == 'true' }}
+        run: npm run ci
+      - if: ${{ steps.plan.outputs.release == 'true' }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: dist
+          path: dist/
+          if-no-files-found: error
+          retention-days: 1
+
+  publish:
+    needs: gate
+    if: ${{ needs.gate.outputs.release == 'true' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    environment: release
+    permissions:
+      contents: write # the tag and the draft release
+      id-token: write # trusted publishing (OIDC) and provenance
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .nvmrc
+          registry-url: https://registry.npmjs.org
+          package-manager-cache: false
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: dist
+          path: dist/
+      # `npm stage publish` needs npm 11.15 or later; Node 24 may ship an older one.
+      - run: npm install --global npm@11.21.3 && npm --version
+      - run: node scripts/release.mjs publish
+        env:
+          GH_TOKEN: ${{ github.token }}

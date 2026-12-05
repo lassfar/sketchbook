@@ -1,0 +1,19 @@
+name: Question
+description: Ask how to do something with the book.
+labels: [question]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        The [README](https://github.com/lassfar/sketchbook#readme) and [the demo](https://lassfar.github.io/sketchbook) may already answer it.
+  - type: textarea
+    id: question
+    attributes:
+      label: Your question
+    validations:
+      required: true
+  - type: textarea
+    id: context
+    attributes:
+      label: What you've tried
+      description: Code, a link, or the story you started from.

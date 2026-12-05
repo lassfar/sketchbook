@@ -1,0 +1,172 @@
+import { describe, expect, it } from "vitest";
+import { DEFAULTS } from "../core/defaults";
+import {
+  clampCorner,
+  cornerRest,
+  cornerTurned,
+  fold,
+  foldShading,
+  turnAmount,
+} from "../core/geometry";
+import {
+  boardStyle,
+  edgeStyle,
+  placeStyle,
+  polygon,
+  ringInsets,
+  singleFlapOpacity,
+  slideCoverOpacity,
+  turnStyle,
+} from "./styles";
+
+const size = { width: 400, height: 563 };
+
+describe("polygon", () => {
+  it("writes a clip-path in pixels", () => {
+    expect(
+      polygon([
+        { x: 0, y: 0 },
+        { x: 1.234, y: 5 },
+      ]),
+    ).toBe("polygon(0.00px 0.00px,1.23px 5.00px)");
+  });
+});
+
+describe("turnStyle", () => {
+  it("at rest: the front whole, no flap and no shading", () => {
+    const style = turnStyle(fold({ x: 400, y: 563 }, "bottom", size), 1, size, 400);
+    expect(style.frontClip).toBe(
+      polygon([
+        { x: 0, y: 0 },
+        { x: 400, y: 0 },
+        { x: 400, y: 563 },
+        { x: 0, y: 563 },
+      ]),
+    );
+    expect(style.flap).toBeNull();
+    expect(style.castWide).toBeNull();
+  });
+
+  it("mid-turn: clips, the flap's matrix, its shadow, and strips from the shading lines", () => {
+    const f = fold(clampCorner({ x: 100, y: 400 }, "bottom", size), "bottom", size);
+    const style = turnStyle(f, 1, size, 400);
+    const { lift } = turnAmount(f, size);
+    const lines = foldShading(f, 1, size, 400);
+    expect(style.flap?.transform).toMatch(/^matrix\((-?[\d.]+,){5}-?[\d.]+\)$/);
+    expect(style.flap?.shadow).toContain(`${(4 + 10 * lift).toFixed(1)}px`);
+    expect(style.flap?.shadow).toContain("rgb(var(--sb-shade) / ");
+    expect(style.castWide?.left).toBe(`${lines.castWide.x.toFixed(2)}px`);
+    expect(style.castWide?.width).toBe(`${lines.castWide.width.toFixed(2)}px`);
+    expect(style.frontShade?.transform).toBe(
+      `translateY(-50%) rotate(${lines.front.angle.toFixed(4)}rad)`,
+    );
+  });
+
+  it("on a left page, the flap's shadow falls the other way", () => {
+    const f = fold(clampCorner({ x: 100, y: 400 }, "bottom", size), "bottom", size);
+    const right = turnStyle(f, 1, size, 400).flap!.shadow;
+    const left = turnStyle(f, -1, size, 400).flap!.shadow;
+    expect(right.startsWith("drop-shadow(-")).toBe(true);
+    expect(left.startsWith("drop-shadow(-")).toBe(false);
+  });
+});
+
+describe("boardStyle", () => {
+  it("darkest edge-on; its shadow on the right before 90°, on the left after, none at rest", () => {
+    expect(boardStyle(0)).toEqual({
+      transform: "rotateY(0.000deg)",
+      tint: "0.000",
+      castLeft: "0",
+      castRight: "0.000",
+    });
+    expect(boardStyle(-90).tint).toBe("0.200");
+    expect(Number(boardStyle(-45).castRight)).toBeCloseTo(0.55);
+    expect(Number(boardStyle(-135).castLeft)).toBeCloseTo(0.55);
+    expect(boardStyle(-135).castRight).toBe("0");
+  });
+});
+
+describe("placeStyle and edgeStyle", () => {
+  it("centres a closed book on its board, its ground shadow following", () => {
+    expect(placeStyle(-0.5, 400, "spread")).toEqual({
+      transform: "translateX(-200.00px)",
+      groundLeft: "400.00px",
+      groundRight: "0.00px",
+    });
+    expect(placeStyle(0.5, 400, "single").transform).toBe("translateX(200.00px)");
+  });
+
+  it("hides an empty side of the page block", () => {
+    expect(edgeStyle(0, 400, DEFAULTS, 0)).toEqual({
+      thick: "0.0px",
+      opacity: "0",
+      leaf: "2.00px",
+    });
+    expect(edgeStyle(1, 400, DEFAULTS)).toEqual({ thick: "10.3px", opacity: "1", leaf: "2.06px" });
+  });
+
+  it("draws one line per leaf while they fit 2 px apart, then as many as fit", () => {
+    const px = (v: string) => parseFloat(v);
+    // A 12-page book holds 6 leaves. One leaf on a side: one line, spaced the whole edge.
+    const one = edgeStyle(1 / 6, 400, DEFAULTS, 1);
+    expect(px(one.leaf)).toBeCloseTo(px(one.thick), 2);
+    // Lines start every `leaf` px from the outer side: one per leaf, or as many as fit 2 px
+    // apart, never a sliver at the far side.
+    for (const [share, leaves] of [
+      [2 / 6, 2],
+      [4 / 6, 4],
+      [1, 6],
+      [1, 200],
+    ] as const) {
+      const e = edgeStyle(share, 400, DEFAULTS, leaves);
+      const lines = Math.ceil(px(e.thick) / px(e.leaf));
+      expect(lines, `${leaves} leaves`).toBe(Math.min(leaves, Math.floor(px(e.thick) / 2)));
+      expect(px(e.leaf)).toBeGreaterThanOrEqual(2);
+      expect((lines - 1) * px(e.leaf) + 1).toBeLessThanOrEqual(px(e.thick));
+    }
+  });
+});
+
+describe("singleFlapOpacity", () => {
+  it("keeps the page whole through most of a turn and fades it out over the last quarter", () => {
+    const at = (k: number) => {
+      const rest = cornerRest("bottom", size);
+      const turned = cornerTurned("bottom", size);
+      const p = { x: rest.x + (turned.x - rest.x) * k, y: rest.y + (turned.y - rest.y) * k };
+      return singleFlapOpacity(fold(p, "bottom", size), size);
+    };
+    expect(at(0.1)).toBe(1);
+    expect(at(0.7)).toBe(1);
+    expect(at(0.9)).toBeGreaterThan(0);
+    expect(at(0.9)).toBeLessThan(1);
+    expect(at(1)).toBe(0); // gone as the turn lands: no jump
+    // Going back plays the same path the other way: it fades in from 0.
+    expect(at(0.95)).toBeLessThan(at(0.85));
+  });
+});
+
+describe("slideCoverOpacity", () => {
+  it("leaving, fades as the cover nears the frame's edge and is gone just before rest", () => {
+    expect(slideCoverOpacity(0, true)).toBe(1);
+    expect(slideCoverOpacity(0.3, true)).toBe(1);
+    expect(slideCoverOpacity(0.6, true)).toBeGreaterThan(0);
+    expect(slideCoverOpacity(0.6, true)).toBeLessThan(1);
+    expect(slideCoverOpacity(0.85, true)).toBe(0);
+    expect(slideCoverOpacity(1, true)).toBe(0);
+  });
+
+  it("coming back, is whole well before it settles", () => {
+    expect(slideCoverOpacity(0, false)).toBe(0);
+    expect(slideCoverOpacity(0.15, false)).toBe(0);
+    expect(slideCoverOpacity(0.7, false)).toBe(1);
+    expect(slideCoverOpacity(1, false)).toBe(1);
+  });
+});
+
+describe("ringInsets", () => {
+  it("rings the ground's box 4 px outside it, as the CSS does at rest", () => {
+    // One page, closed on the back: the box from −pw − sq to 0 (insets −pw − sq | pw).
+    const g = { groundLeft: -400, groundRight: 400, squareLeft: -17, squareRight: 0 };
+    expect(ringInsets(g)).toEqual(["-421.00px", "396.00px"]);
+  });
+});

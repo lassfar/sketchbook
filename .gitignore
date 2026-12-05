@@ -1,0 +1,18 @@
+# Dependencies
+node_modules/
+
+# Builds
+dist/
+storybook-static/
+*.tgz
+
+# Tests
+coverage/
+__screenshots__/
+
+# Local notes for your own agent or editor
+CLAUDE.local.md
+
+# Logs and system files
+*.log
+.DS_Store

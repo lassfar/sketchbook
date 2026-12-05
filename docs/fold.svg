@@ -1,0 +1,56 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 540" width="640" height="540" role="img" aria-labelledby="title desc">
+  <title id="title">How a page folds</title>
+  <desc id="desc">A page with its spine on the left. The bottom outer corner C is pulled to the pointer P. The fold line is the perpendicular bisector of C and P. The corner's side folds over, reflected across the line. The corner stays within a page width of the spine's bottom end N, and within the page's diagonal of its top end F.</desc>
+  <style>
+    text { font: 14px Georgia, "Times New Roman", serif; fill: #342414; }
+    .small { font-size: 12.5px; }
+    .label { font-style: italic; }
+  </style>
+  <rect width="640" height="540" rx="14" fill="#f6f1e7"/>
+
+  <!-- The page: the front stays flat; the fold line cuts the corner off. -->
+  <polygon points="60,40 360,40 360,222.1 264.7,440 60,440" fill="#ece4d4" stroke="#342414" stroke-opacity="0.35"/>
+  <!-- Where the flap was, before folding. -->
+  <polygon points="264.7,440 360,440 360,222.1" fill="none" stroke="#342414" stroke-opacity="0.45" stroke-dasharray="4 4"/>
+  <!-- The flap, reflected across the fold line: the page's back. -->
+  <polygon points="264.7,440 200,370 360,222.1" fill="#ddd2bd" stroke="#342414" stroke-opacity="0.55"/>
+
+  <!-- The spine. -->
+  <line x1="60" y1="40" x2="60" y2="440" stroke="#342414" stroke-width="4" stroke-linecap="round"/>
+
+  <!-- The clamp: within a page width of N, within the diagonal of F. -->
+  <path d="M 60 140 A 300 300 0 0 1 360 440" fill="none" stroke="#b5651d" stroke-width="1.5" stroke-dasharray="2 5" stroke-linecap="round"/>
+  <path d="M 360 440 A 500 500 0 0 0 540 180" fill="none" stroke="#b5651d" stroke-width="1.5" stroke-dasharray="2 5" stroke-linecap="round"/>
+
+  <!-- C to P, and the fold line across its middle M. -->
+  <line x1="360" y1="440" x2="200" y2="370" stroke="#342414" stroke-opacity="0.6" stroke-dasharray="6 4"/>
+  <line x1="252.7" y1="467.5" x2="372" y2="194.6" stroke="#342414" stroke-width="2"/>
+  <!-- The right angle at M. -->
+  <polyline points="287.3,408.2 290.5,400.9 283.2,397.7" fill="none" stroke="#342414" stroke-width="1.2"/>
+
+  <!-- Points. -->
+  <circle cx="60" cy="440" r="4.5" fill="#342414"/>
+  <circle cx="60" cy="40" r="4.5" fill="#342414"/>
+  <circle cx="360" cy="440" r="5" fill="#f6f1e7" stroke="#342414" stroke-width="2"/>
+  <circle cx="200" cy="370" r="5" fill="#342414"/>
+  <circle cx="280" cy="405" r="3.5" fill="#342414"/>
+
+  <!-- Labels. -->
+  <text x="34" y="445">N</text>
+  <text x="36" y="45">F</text>
+  <text x="44" y="250" class="label" transform="rotate(-90 44 250)" text-anchor="middle">spine</text>
+  <text x="368" y="462">C, the corner</text>
+  <text x="92" y="392">P, the pointer</text>
+  <text x="268" y="422" class="small">M</text>
+  <text x="96" y="300" class="label">front: stays flat</text>
+  <line x1="300" y1="330" x2="384" y2="330" stroke="#342414" stroke-opacity="0.5"/>
+  <text x="390" y="334" class="label small">flap: the page's back</text>
+  <text x="380" y="210" class="label">fold line</text>
+  <text x="380" y="228" class="small">perpendicular bisector of C–P</text>
+  <text x="128" y="128" class="small" fill="#b5651d">|P − N| ≤ page width</text>
+  <text x="512" y="322" class="small" fill="#b5651d">|P − F| ≤ diagonal</text>
+
+  <!-- Formulas. -->
+  <text y="500" class="small"><tspan x="40">n = (C − P) / |C − P|</tspan><tspan x="230">M = (C + P) / 2</tspan><tspan x="390">side(p) = (p − M) · n</tspan></text>
+  <text y="522" class="small"><tspan x="40">front: side(p) ≤ 0</tspan><tspan x="230">flap: side(p) &gt; 0, drawn at p − 2 · side(p) · n</tspan></text>
+</svg>

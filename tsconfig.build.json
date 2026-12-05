@@ -1,0 +1,16 @@
+{
+  // What ships (tests and stories left out), with explicit types on every export: tsdown
+  // reads this one, and writes the declarations file by file (its fast path).
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "declaration": true,
+    "isolatedDeclarations": true
+  },
+  "exclude": [
+    "src/**/*.test.ts",
+    "src/**/*.test.tsx",
+    "src/**/*.stories.ts",
+    "src/**/*.stories.tsx",
+    "src/**/stories/**"
+  ]
+}

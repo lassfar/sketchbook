@@ -1,0 +1,520 @@
+/*
+ * @lassfar/sketchbook/style.css: the book's styles, plain CSS tuned with --sb-* variables.
+ * Shipped as it is (no bundler step): no @import, no url(). Textures come in as variables,
+ * e.g. --sb-paper-image: url(paper.jpg).
+ */
+@property --sb-thick {
+  syntax: "<length>";
+  inherits: false;
+  initial-value: 0px;
+}
+
+.sb {
+  --sb-paper: #ece4d4;
+  --sb-paper-image: none;
+  --sb-paper-size: 512px;
+  --sb-blank: #e6dece;
+  --sb-board: #a07c55;
+  --sb-board-image: none;
+  --sb-board-size: 512px;
+  --sb-board-inside: #e2d9c6;
+  --sb-edge-light: #eee6d6;
+  --sb-edge-dark: #ddd3c1;
+  /* The board's covering folded over the inside boards, on three sides. */
+  --sb-turn-in: 5px;
+  /* One warm light, from the top left: every shadow is this ink, every highlight this light. */
+  --sb-shade: 52 36 20;
+  --sb-light: 255 248 236;
+  --sb-ground: rgb(var(--sb-shade) / 0.36);
+  --sb-perspective: 2600px;
+  --sb-ease: cubic-bezier(0.33, 0, 0.2, 1);
+  position: relative;
+  display: grid;
+  place-items: center;
+  perspective: var(--sb-perspective);
+}
+.sb:focus-visible {
+  outline: none;
+}
+/* The focus ring, around the book and its boards: drawn in front of them. */
+.sb:focus-visible .sb-book::after {
+  content: "";
+  position: absolute;
+  inset: calc(var(--sb-square-y) * -1 - 4px) calc(var(--sb-square) * -1 - 4px);
+  border-radius: 8px;
+  outline: 2px solid var(--sb-focus, currentColor);
+  transform: translateZ(1px);
+  transition: opacity var(--sb-fade) ease;
+  pointer-events: none;
+}
+/* A closed spread: around the board alone. */
+.sb-book[data-layout="spread"][data-front="closed"]:not([data-swinging])::after {
+  left: calc(var(--sb-pw) - 4px);
+}
+.sb-book[data-layout="spread"][data-back="closed"]:not([data-swinging])::after {
+  right: calc(var(--sb-pw) - 4px);
+}
+/* One page: around the ground's box at rest; during a move, around its box frame by frame. */
+.sb .sb-book[data-layout="single"]::after {
+  left: var(--sb-rl);
+  right: var(--sb-rr);
+}
+.sb:not([data-reduce-motion]) .sb-book:not([data-fading="outline"])::after {
+  transition:
+    left 0.6s var(--sb-ease),
+    right 0.6s var(--sb-ease),
+    opacity var(--sb-fade) ease;
+}
+.sb .sb-book:is([data-swinging], [data-sliding])::after {
+  left: var(--sb-ring-l);
+  right: var(--sb-ring-r);
+  transition: none;
+}
+/* A turning page's box never widens the page (no scrollbar mid-turn). */
+.sb[data-layout="single"],
+.sb-book[data-layout="spread"] .sb-pages {
+  overflow-x: clip;
+}
+.sb {
+  transition: opacity var(--sb-fade) ease;
+}
+.sb:not([data-ready]) {
+  opacity: 0;
+  visibility: hidden;
+}
+.sb[data-fit="contain"] {
+  height: 100%;
+}
+
+.sb-book {
+  position: relative;
+  width: calc(var(--sb-pw) * var(--sb-pages));
+  height: var(--sb-ph);
+  /* Room for the boards' square, the focus ring and a lifted page (the fit keeps the same). */
+  margin-block: calc(var(--sb-square-y, 0px) + 6px + var(--sb-ph) * 0.03);
+  transform: translateX(var(--sb-shift));
+  transform-style: preserve-3d;
+  touch-action: pinch-zoom;
+}
+.sb-book[data-dragging] {
+  user-select: none;
+  -webkit-user-select: none;
+}
+.sb-ground {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: var(--sb-ground-l);
+  right: var(--sb-ground-r);
+  pointer-events: none;
+}
+/* The book on the table: layered shadows falling down-right, away from the light. */
+.sb-ground::before {
+  content: "";
+  position: absolute;
+  inset: calc(var(--sb-square-y, 0px) * -1) calc(var(--sb-square, 0px) * -1);
+  border-radius: 7px; /* the boards' corners: no gap beside them */
+  box-shadow:
+    1px 1px 2px var(--sb-ground),
+    3px 5px 8px -2px var(--sb-ground),
+    8px 14px 24px -6px var(--sb-ground),
+    16px 28px 48px -12px var(--sb-ground);
+}
+/* No square at the spine: a closed spread's spine side, and one page's hinge strip. */
+.sb-book[data-layout="spread"][data-front="closed"]:not([data-swinging]) .sb-ground::before {
+  left: 0;
+}
+.sb-book[data-layout="spread"][data-back="closed"]:not([data-swinging]) .sb-ground::before {
+  right: 0;
+}
+/* One page: its sides from singleGround (at rest, on the book; moving, on the ground). A board
+   always lies in the frame (the back one under the pages), so its square shows above and below. */
+.sb-book[data-layout="single"] .sb-ground::before {
+  inset: calc(var(--sb-square-y) * -1) var(--sb-gsr) calc(var(--sb-square-y) * -1) var(--sb-gsl);
+}
+.sb:not([data-reduce-motion]) .sb-book:not([data-swinging], [data-sliding]) .sb-ground::before {
+  transition:
+    top 0.6s var(--sb-ease),
+    bottom 0.6s var(--sb-ease),
+    left 0.6s var(--sb-ease),
+    right 0.6s var(--sb-ease);
+}
+/* Swinging: the box's sides follow the board's reach (written per frame, see boardGround). */
+.sb-book[data-layout][data-swinging] .sb-ground::before {
+  left: var(--sb-gsl);
+  right: var(--sb-gsr);
+}
+.sb-ground {
+  transition: opacity var(--sb-fade) ease;
+}
+.sb:not([data-reduce-motion])
+  .sb-book:not([data-swinging], [data-sliding], [data-fading="outline"]),
+.sb:not([data-reduce-motion])
+  .sb-book:not([data-swinging], [data-sliding], [data-fading="outline"])
+  .sb-ground {
+  transition:
+    transform 0.6s var(--sb-ease),
+    left 0.6s var(--sb-ease),
+    right 0.6s var(--sb-ease),
+    opacity var(--sb-fade) ease;
+}
+
+/* One page at a time: a strip of the covering at the spine. */
+.sb-book[data-layout="single"]::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: -4px;
+  width: 4px;
+  border-radius: 2px 0 0 2px;
+  background: linear-gradient(90deg, rgb(var(--sb-shade) / 0.25), transparent), var(--sb-board);
+  transition: opacity var(--sb-fade) ease;
+}
+
+/* The page block's edges, thicker on the side with more pages. */
+.sb-edge {
+  position: absolute;
+  top: 0.5%;
+  bottom: 0.5%;
+  z-index: 4;
+  width: var(--sb-thick);
+  /* One line per leaf (--sb-leaf apart), drawn from the outer side. */
+  background: repeating-linear-gradient(
+    90deg,
+    var(--sb-edge-dark) 0 1px,
+    var(--sb-edge-light) 1px var(--sb-leaf, 2px)
+  );
+  border-radius: 2px;
+  box-shadow: 1px 1px 1px rgb(var(--sb-shade) / 0.22);
+  opacity: var(--sb-edge-o, 1);
+  transition: opacity var(--sb-fade) ease;
+  pointer-events: none;
+}
+/* The fore-edge on the right faces away from the light. */
+.sb-edge--right {
+  background-color: var(--sb-edge-dark);
+  background-image:
+    linear-gradient(rgb(var(--sb-shade) / 0.07), rgb(var(--sb-shade) / 0.07)),
+    repeating-linear-gradient(
+      270deg,
+      var(--sb-edge-dark) 0 1px,
+      var(--sb-edge-light) 1px var(--sb-leaf, 2px)
+    );
+}
+.sb:not([data-reduce-motion]) .sb-edge {
+  transition:
+    --sb-thick 0.7s var(--sb-ease),
+    opacity var(--sb-fade) ease;
+}
+.sb-edge--left {
+  left: calc(var(--sb-thick) * -1);
+}
+.sb-book[data-layout="single"] .sb-edge--left {
+  left: calc(var(--sb-pw) * -1 - var(--sb-thick));
+}
+.sb-edge--right {
+  right: calc(var(--sb-thick) * -1);
+}
+
+/* The pages: faces in slots, or lifting in a turn. */
+.sb-pages {
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+}
+/* The boards' sides follow a fade too (the root's own opacity carries the rest). */
+.sb-side {
+  transition:
+    opacity var(--sb-fade) ease,
+    visibility 0s;
+}
+/* A fade (a far move, or any move with reduced motion): the whole book fades as one layer, so its parts
+   (the pages, the boards' insides under them, the edges) never show through each other. */
+.sb[data-fading] {
+  opacity: 0;
+}
+.sb-face {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+}
+.sb-face[data-place="front"] {
+  z-index: 4;
+}
+.sb-face[data-place="flap"] {
+  z-index: 5;
+}
+.sb-paper {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: var(--sb-pw);
+  height: var(--sb-ph);
+  overflow: hidden;
+  background: var(--sb-paper) var(--sb-paper-image) 0 0 / var(--sb-paper-size);
+  background-blend-mode: overlay;
+  transform-origin: 0 0;
+  pointer-events: auto;
+}
+.sb-face[data-side="right"]:not([data-place="flap"]) .sb-paper {
+  left: calc(var(--sb-pw) * (var(--sb-pages) - 1));
+}
+.sb-face[data-place="flap"] .sb-paper {
+  visibility: hidden;
+}
+/* One page: the last page beside the inside back board, left of the spine. */
+.sb-book[data-layout="single"] .sb-face[data-place="left"] .sb-paper {
+  left: calc(var(--sb-pw) * -1);
+}
+.sb-face:is([data-place="front"], [data-place="flap"]) .sb-paper {
+  pointer-events: none;
+}
+.sb-book[data-peek] .sb-face[data-place="front"] .sb-paper {
+  pointer-events: auto;
+}
+.sb-face[data-blank] .sb-paper {
+  background-color: var(--sb-blank);
+}
+/* The gutter: the pages curve down into the spine. */
+.sb-face[data-side="left"] .sb-paper {
+  border-radius: 3px 0 0 3px;
+  box-shadow:
+    inset -1px 0 0 rgb(var(--sb-shade) / 0.18),
+    inset -30px 0 26px -18px rgb(var(--sb-shade) / 0.34),
+    inset -80px 0 60px -60px rgb(var(--sb-shade) / 0.18),
+    inset 2px 0 0 rgb(var(--sb-light) / 0.25);
+}
+.sb-face[data-side="right"] .sb-paper {
+  border-radius: 0 3px 3px 0;
+  box-shadow:
+    inset 1px 0 0 rgb(var(--sb-shade) / 0.16),
+    inset 30px 0 26px -18px rgb(var(--sb-shade) / 0.3),
+    inset 80px 0 60px -60px rgb(var(--sb-shade) / 0.16),
+    inset -2px 0 0 rgb(var(--sb-light) / 0.25);
+}
+.sb-book[data-layout="single"] .sb-face[data-side="right"] .sb-paper {
+  border-radius: 2px 3px 3px 2px;
+  box-shadow:
+    inset 10px 0 12px -8px rgb(var(--sb-shade) / 0.26),
+    inset -2px 0 0 rgb(var(--sb-light) / 0.25);
+}
+.sb-crease {
+  position: absolute;
+  top: 0;
+  left: calc(50% - 6px);
+  z-index: 2;
+  width: 12px;
+  height: 100%;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    rgb(var(--sb-shade) / 0.16) 45%,
+    rgb(var(--sb-shade) / 0.22) 50%,
+    rgb(var(--sb-shade) / 0.16) 55%,
+    transparent
+  );
+  pointer-events: none;
+}
+.sb:not([data-reduce-motion]) .sb-crease {
+  transition: opacity 0.9s ease;
+}
+.sb-book[data-closed] .sb-crease {
+  opacity: 0;
+}
+.sb-book[data-layout="single"] .sb-crease {
+  display: none;
+}
+/* A turn's shading: bands from the fold, set on every frame. */
+.sb-strip {
+  position: absolute;
+  width: 0;
+  height: 400vmax;
+  transform-origin: 0 50%;
+  pointer-events: none;
+}
+.sb-castbox {
+  position: absolute;
+  top: 0;
+  z-index: 3;
+  display: none;
+  width: var(--sb-pw);
+  height: var(--sb-ph);
+  overflow: hidden;
+  pointer-events: none;
+}
+.sb-book[data-turning] .sb-castbox {
+  display: block;
+}
+
+/* The boards, on their hinge at the spine: the front over the pages, the back under them. */
+.sb-board {
+  position: absolute;
+  top: calc(var(--sb-square-y) * -1);
+  left: calc(var(--sb-pw) * (var(--sb-pages) - 1));
+  z-index: 1;
+  /* The square: past the page block at the fore-edge, above and below. */
+  width: calc(var(--sb-pw) + var(--sb-square));
+  height: calc(100% + var(--sb-square-y) * 2);
+  transform-origin: left center;
+  transform-style: preserve-3d;
+}
+.sb-book[data-front="closed"] .sb-board--front,
+.sb-book[data-back="closed"] .sb-board--back {
+  z-index: 30;
+}
+.sb-book[data-front="open"] .sb-board--front,
+.sb-book[data-back="closed"] .sb-board--back {
+  transform: rotateY(-180deg);
+}
+.sb-book[data-swinging="front"] .sb-board--front,
+.sb-book[data-swinging="back"] .sb-board--back {
+  z-index: 40;
+}
+/* Sliding: the inside of the front board's opacity is written per frame. */
+.sb-book[data-sliding] .sb-side {
+  transition: none;
+}
+/* One page: the open front board, out of view, fades, then can't be reached. (The back board
+   stays: open, it lies under the pages, its edge around them, as on two pages.) */
+.sb-book[data-layout="single"][data-front="open"]:not(
+    [data-front-inside],
+    [data-swinging="front"],
+    [data-sliding]
+  )
+  .sb-board--front
+  .sb-side {
+  opacity: 0;
+  visibility: hidden;
+  transition:
+    opacity var(--sb-fade) ease,
+    visibility 0s var(--sb-fade);
+}
+.sb-side {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+}
+.sb-side--outside {
+  border-radius: 2px 7px 7px 2px;
+  /* Lit from the top left, shaded toward the bottom right; the texture blended into the colour
+     (overlay: a grey-centred image keeps it), as the paper's is. */
+  background:
+    linear-gradient(135deg, rgb(var(--sb-light) / 0.14), transparent 40%),
+    linear-gradient(315deg, rgb(var(--sb-shade) / 0.2), transparent 45%),
+    var(--sb-board) var(--sb-board-image) 0 0 / var(--sb-board-size);
+  background-blend-mode: normal, normal, overlay;
+  /* The board's thickness: a lit top-left bevel, a shaded bottom-right one. */
+  box-shadow:
+    inset 1px 1px 0 rgb(var(--sb-light) / 0.22),
+    inset -1px -1px 0 rgb(var(--sb-shade) / 0.3),
+    inset 0 0 0 1px rgb(var(--sb-shade) / 0.12);
+}
+/* The hinge groove along the spine, and the outer corners worn pale. */
+.sb-side--outside::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(circle at 100% 0, rgb(var(--sb-light) / 0.22), transparent 9px),
+    radial-gradient(circle at 100% 100%, rgb(var(--sb-shade) / 0.18), transparent 11px),
+    linear-gradient(
+      90deg,
+      rgb(var(--sb-shade) / 0.3),
+      rgb(var(--sb-shade) / 0.06) 3%,
+      transparent 5.5%,
+      rgb(var(--sb-shade) / 0.18) 6.5%,
+      rgb(var(--sb-light) / 0.12) 7.3%,
+      transparent 8.2%
+    );
+  pointer-events: none;
+}
+.sb-side--inside {
+  /* The turn-ins, on the three sides away from the spine; content sits inside them. */
+  border: var(--sb-turn-in) solid var(--sb-board);
+  border-right-width: 0;
+  border-radius: 7px 2px 2px 7px;
+  background: var(--sb-board-inside) var(--sb-paper-image) 0 0 / var(--sb-paper-size);
+  background-blend-mode: overlay;
+  box-shadow:
+    inset -26px 0 24px -18px rgb(var(--sb-shade) / 0.3),
+    inset 0 0 0 1px rgb(var(--sb-shade) / 0.06);
+}
+.sb-board--front .sb-side--inside,
+.sb-board--back .sb-side--outside {
+  transform: rotateY(180deg);
+}
+.sb-board--back .sb-side--inside {
+  border-width: var(--sb-turn-in) var(--sb-turn-in) var(--sb-turn-in) 0;
+  border-radius: 2px 7px 7px 2px;
+  box-shadow:
+    inset 26px 0 24px -18px rgb(var(--sb-shade) / 0.3),
+    inset 0 0 0 1px rgb(var(--sb-shade) / 0.06);
+}
+.sb-board--back .sb-side--outside {
+  border-radius: 7px 2px 2px 7px;
+}
+.sb-board--back .sb-side--outside::before {
+  transform: scaleX(-1);
+}
+.sb-tint {
+  position: absolute;
+  inset: 0;
+  background: rgb(var(--sb-shade));
+  opacity: 0;
+  pointer-events: none;
+}
+/* A swinging board's shadow on the pages beneath. */
+.sb-cast {
+  position: absolute;
+  top: 0;
+  z-index: 19;
+  width: var(--sb-pw);
+  height: var(--sb-ph);
+  opacity: 0;
+  pointer-events: none;
+}
+.sb-cast--right {
+  right: 0;
+  background: linear-gradient(
+    90deg,
+    rgb(var(--sb-shade) / 0.42),
+    rgb(var(--sb-shade) / 0.12) 45%,
+    transparent
+  );
+}
+.sb-cast--left {
+  left: 0;
+  background: linear-gradient(
+    270deg,
+    rgb(var(--sb-shade) / 0.42),
+    rgb(var(--sb-shade) / 0.12) 45%,
+    transparent
+  );
+}
+
+/* Forced colours replace the colours and drop the shadows, not the images: a border keeps the
+   pages and boards, and the boards' texture and light go, for a plain system colour. */
+@media (forced-colors: active) {
+  .sb-paper,
+  .sb-side {
+    border: 1px solid CanvasText;
+  }
+  .sb-side--outside {
+    background-image: none;
+  }
+}
+
+/* Read after each move, never seen. */
+.sb-status {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}

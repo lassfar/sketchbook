@@ -1,0 +1,99 @@
+{
+  "name": "@lassfar/sketchbook",
+  "version": "0.0.0",
+  "description": "A sketchbook whose paper pages fold from the corner you pull. Framework-free core, optional React component, no dependencies.",
+  "keywords": [
+    "sketchbook",
+    "book",
+    "flipbook",
+    "page-flip",
+    "page-turn",
+    "react",
+    "react-component",
+    "reduced-motion"
+  ],
+  "homepage": "https://lassfar.github.io/sketchbook",
+  "bugs": "https://github.com/lassfar/sketchbook/issues",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/lassfar/sketchbook.git"
+  },
+  "license": "MIT",
+  "author": "Aymane Lassfar",
+  "type": "module",
+  "sideEffects": [
+    "*.css"
+  ],
+  "files": [
+    "dist",
+    "CHANGELOG.md"
+  ],
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./react": {
+      "types": "./dist/react/index.d.ts",
+      "default": "./dist/react/index.js"
+    },
+    "./style.css": "./dist/style.css",
+    "./package.json": "./package.json"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "scripts": {
+    "build": "tsdown",
+    "check": "node scripts/check.mjs",
+    "ci": "npm run lint && npm run format:check && npm test && npm run test:stories && npm run check",
+    "test": "vitest --run --project unit",
+    "test:stories": "vitest --run --project stories",
+    "typecheck": "tsc -p . && tsc -p tsconfig.build.json",
+    "lint": "eslint --max-warnings=0 .",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "storybook": "storybook dev -p 6007",
+    "build-storybook": "storybook build",
+    "changeset:version": "changeset version && node scripts/lock-version.mjs",
+    "release": "node scripts/release.mjs"
+  },
+  "peerDependencies": {
+    "react": ">=19"
+  },
+  "peerDependenciesMeta": {
+    "react": {
+      "optional": true
+    }
+  },
+  "devDependencies": {
+    "@arethetypeswrong/cli": "^0.18.5",
+    "@changesets/changelog-github": "^2.0.1",
+    "@changesets/cli": "^3.1.0",
+    "@eslint/js": "^9.39.5",
+    "@size-limit/preset-small-lib": "^14.3.0",
+    "@storybook/addon-a11y": "^10.6.10",
+    "@storybook/addon-docs": "^10.6.10",
+    "@storybook/addon-vitest": "^10.6.10",
+    "@storybook/react-vite": "^10.6.10",
+    "@types/node": "^20",
+    "@types/react": "^19.3.3",
+    "@vitest/browser-playwright": "^4.1.12",
+    "eslint": "^9.39.5",
+    "eslint-config-prettier": "^10.1.9",
+    "eslint-plugin-react-hooks": "^7.1.1",
+    "eslint-plugin-storybook": "^10.6.10",
+    "playwright": "^1.56.1",
+    "prettier": "^3.10.2",
+    "publint": "^0.3.25",
+    "react": "^19.2.8",
+    "react-dom": "^19.2.8",
+    "size-limit": "^14.3.0",
+    "storybook": "^10.6.10",
+    "tsdown": "^0.23.7",
+    "typescript": "^5",
+    "typescript-eslint": "^8.74.0",
+    "vite": "^7.3.8",
+    "vitest": "^4.1.12"
+  }
+}

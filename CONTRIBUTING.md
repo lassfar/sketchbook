@@ -1,0 +1,122 @@
+# Contributing
+
+Thank you for helping. Issues, ideas and pull requests are all welcome. Everyone taking part
+follows the [Code of Conduct](CODE_OF_CONDUCT.md).
+
+## Reporting a bug
+
+Open an issue with:
+
+- what you did, what you expected, and what happened;
+- the browser and device (a turn on an iPhone and one on a desktop can differ);
+- a reproduction: a small project (a StackBlitz link is ideal) or a story from this repo's
+  Storybook, changed to show it.
+
+A bug that only shows with reduced motion, a screen reader or the keyboard is just as much a bug:
+say which.
+
+## Suggesting a change
+
+Open an issue first for anything larger than a fix, so we can agree on the shape before you write
+it. The README's [known limits](README.md#known-limits) (right-to-left books, a controlled
+mode…) are good places to start.
+
+## Setting up
+
+You need Node 24 (`.nvmrc`) and npm.
+
+```sh
+npm install
+npm run storybook   # the stories, on http://localhost:6007
+```
+
+| Command                | What it does                                                                          |
+| ---------------------- | ------------------------------------------------------------------------------------- |
+| `npm run storybook`    | The stories: every state of the book, to try by hand                                  |
+| `npm test`             | The unit tests, in Node: the core, the component, the docs and the boundary           |
+| `npm run test:stories` | Every story as a test in Chromium: its play function and an axe check (see below)     |
+| `npm run lint`         | ESLint, with no warnings allowed                                                      |
+| `npm run format`       | Prettier: formats every file (`npm run format:check` only lists what it would change) |
+| `npm run typecheck`    | The types: every file, then what ships (explicit types on every export)               |
+| `npm run check`        | Everything a release needs: types, a build, publint, attw and the size budget         |
+| `npm run ci`           | All of the above, in the order CI runs them                                           |
+
+`npm run test:stories` needs Chromium once: `npx playwright install chromium`. CI runs it on every
+pull request, so you can leave it to CI.
+
+## How the code is laid out
+
+| Folder / file        | What lives there                                                                                       |
+| -------------------- | ------------------------------------------------------------------------------------------------------ |
+| `src/core/`          | The book model and the geometry: pure functions, no DOM, no framework. Unit-tested in Node             |
+| `src/react/`         | The `<Sketchbook>` component: it plays the core's moves, reads the hand and the keyboard, draws frames |
+| `src/style.css`      | The styles: plain CSS, tuned with `--sb-*` variables                                                   |
+| `src/react/stories/` | The stories' demo book (never shipped)                                                                 |
+| `docs/`              | [How it works](docs/how-it-works.md) and [the core without React](docs/core.md)                        |
+
+## The rules
+
+These keep the package small and safe to install anywhere. A test or a check enforces most of
+them.
+
+- **No runtime dependencies.** The core imports nothing; the React entry imports React only (an
+  optional peer). `src/boundary.test.ts` fails on anything else.
+- **No framework in the core.** It must stay usable from Vue, Svelte or plain DOM.
+- **Plain CSS.** No preprocessor, no `@import`, no `url()`: textures come in as variables.
+- **The size budget** (`.size-limit.json`, brotli): core 5 kB, React 12 kB, CSS 3.5 kB.
+  `npm run check` fails past it.
+- **Nothing instant.** Every visible change eases or fades.
+- **Reduced motion in every change.** With `reduceMotion`, a move is a short fade, and nothing
+  follows the pointer. Check a new feature there too.
+- **Accessible in every change.** Keyboard, focus (never lost), names, the live line, `inert` on
+  what can't be seen. Every story runs an axe check, which fails its test.
+- **A story per state.** A new state or behaviour gets a story; a behaviour gets a play test.
+- **Documented.** A new prop, setting or CSS variable goes in the README (a test checks it), and
+  every export has its JSDoc.
+
+## Pull requests
+
+- One change per pull request, with tests.
+- `npm run ci` passes (CI runs it too).
+- The README says what changed for users, and a **changeset** describes it for the changelog
+  (below).
+- Commit messages follow [Conventional Commits](https://www.conventionalcommits.org) with a
+  scope, then a short body saying what changed and why:
+
+  ```text
+  fix(react): keep focus on the book when a turning page held it
+
+  Focus was lost to the page body when the focused page turned away. It now
+  moves to the book itself, and the live line still announces the page.
+  ```
+
+## Changesets and versions
+
+Every change a user would notice comes with a changeset: a small file in `.changeset/` that names
+the version bump and says, in a sentence or two, what changed.
+
+```sh
+npx changeset
+```
+
+Pick the bump with the rule for 0.x versions:
+
+| The change                                                                         | Bump    |
+| ---------------------------------------------------------------------------------- | ------- |
+| Breaks code that works today (a renamed prop, a removed export, a changed default) | `minor` |
+| Anything else: a fix, a new prop, a new setting                                    | `patch` |
+
+Never `major` while the version starts with 0: 1.0.0 will be its own decision. A change users
+won't notice (tests, docs, tooling) needs no changeset.
+
+Write the summary for the people who install the package: what they can do now, or what they must
+change. Start a line with a bold word when it helps to group it: **Book:**, **React:**,
+**Styles:**, **Accessibility:**.
+
+Releases are cut from `main`: the merged changesets open a "release: version packages" pull
+request, and merging it stages the new version on npm, with provenance, for a maintainer to
+approve.
+
+## License
+
+By contributing, you agree that your work is released under the [MIT license](LICENSE).

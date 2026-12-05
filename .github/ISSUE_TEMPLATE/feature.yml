@@ -1,0 +1,21 @@
+name: Idea
+description: Suggest a change or a new feature.
+labels: [enhancement]
+body:
+  - type: textarea
+    id: need
+    attributes:
+      label: What you'd like to do
+      description: What you're building, and what the book can't do for it today.
+    validations:
+      required: true
+  - type: textarea
+    id: shape
+    attributes:
+      label: How it could look
+      description: A prop, a setting, a CSS variable… A sketch of the API is welcome, not required.
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: What you tried
+      description: Any workaround you use now.

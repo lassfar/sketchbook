@@ -1,0 +1,35 @@
+# The gate for every pull request and every push to main: lint, formatting, unit tests, every
+# story in Chromium (play functions and axe checks), then the package checks (types, build,
+# tarball, publint, attw, size budget).
+#
+# `pull_request`, never `pull_request_target`: a fork's code runs without this repository's
+# secrets or write access. Actions are pinned to commit SHAs (the tag in the comment).
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  ci:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - run: npm run ci

@@ -1,0 +1,70 @@
+import { Canvas, Meta } from "@storybook/addon-docs/blocks";
+import * as Stories from "../Sketchbook.stories";
+
+<Meta title="Getting started" />
+
+# @lassfar/sketchbook
+
+A sketchbook for the web: paper pages that fold from the corner you pull, between two boards that swing
+on their hinge. No dependencies, a framework-free core, a React component, plain CSS.
+
+<Canvas of={Stories.Open} />
+
+**Try it:** pull a page by any corner, and let go once it's within a fifth of the page's width of the spine (or flick it) to turn it. Tap
+a page, swipe up or down on a phone, or focus the book and use ← → Home End.
+
+## Install
+
+```sh
+npm install @lassfar/sketchbook
+```
+
+## Quick start
+
+```tsx
+import { useRef, type ReactNode } from "react";
+import { Sketchbook, type SketchbookHandle } from "@lassfar/sketchbook/react";
+import "@lassfar/sketchbook/style.css";
+
+// Pages and covers are yours to lay out: their content starts at the top-left corner.
+const cover = (
+  <h1 style={{ position: "absolute", inset: 0, display: "grid", placeItems: "center", margin: 0 }}>
+    My diary
+  </h1>
+);
+
+export function Diary({ pages }: { pages: ReactNode[] }) {
+  const book = useRef<SketchbookHandle>(null);
+  return (
+    <>
+      <Sketchbook ref={book} pages={pages} cover={cover} aria-label="My diary" />
+      <button type="button" onClick={() => book.current?.next()}>
+        Next
+      </button>
+    </>
+  );
+}
+```
+
+The book draws only itself. The buttons and a visible "page 3 of 12" line are yours, built on the
+`ref` handle and `onChange`: the stories' bar below each book shows how.
+
+## The stories
+
+| Story              | What it shows                                                                                          |
+| ------------------ | ------------------------------------------------------------------------------------------------------ |
+| **Default**        | Closed on its front cover; → or a tap opens it                                                         |
+| **Open**           | Open on a spread; Home and End reach the first and last spreads                                        |
+| **Light**          | The same book on a light page                                                                          |
+| **Textured**       | Kraft boards and paper grain, passed in as CSS variables                                               |
+| **Queued**         | Calls made during a move wait; only the latest is kept                                                 |
+| **Single**         | One page at a time, as on a phone                                                                      |
+| **Reduced Motion** | Every move is a short fade: nothing turns, swings or slides                                            |
+| **Back Closed**    | Closed on its back cover                                                                               |
+| **Drag**           | A page pulled by its corner: let go near the spine (or flick) and it turns; short of it, it falls back |
+
+Every story is a test too: an axe check fails it on any accessibility violation, and most have a play
+function that checks the behaviour (Light and Textured are looks only). Switch `reduceMotion` on in a story's Controls to see any state with reduced motion.
+
+The package's README has the full guide: every prop, the handle, the CSS variables, the settings,
+accessibility, browser support and how the fold works.

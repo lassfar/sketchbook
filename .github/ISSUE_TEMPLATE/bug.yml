@@ -1,0 +1,48 @@
+name: Bug
+description: Something in the book doesn't work as the docs say.
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for taking the time. A bug that only shows with reduced motion, a screen reader or the keyboard is just as much a bug.
+  - type: textarea
+    id: what
+    attributes:
+      label: What happens
+      description: What you did, what you expected, and what happened instead.
+    validations:
+      required: true
+  - type: input
+    id: reproduction
+    attributes:
+      label: Reproduction
+      description: A link to a small project (a StackBlitz is ideal), or the name of a story from the demo, changed to show it.
+      placeholder: https://stackblitz.com/…
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Version
+      description: The version of `@lassfar/sketchbook` (`npm ls @lassfar/sketchbook`), and React's if you use the component.
+      placeholder: "0.1.0, React 19.2"
+    validations:
+      required: true
+  - type: input
+    id: browser
+    attributes:
+      label: Browser and device
+      description: A turn on an iPhone and one on a desktop can differ.
+      placeholder: Safari 18 on an iPhone 15
+    validations:
+      required: true
+  - type: checkboxes
+    id: settings
+    attributes:
+      label: Does it depend on any of these?
+      options:
+        - label: Reduced motion (the `reduceMotion` prop, or the device setting)
+        - label: The keyboard
+        - label: A screen reader
+        - label: Touch

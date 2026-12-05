@@ -1,0 +1,21 @@
+{
+  // Every file of the package, tests and stories included: no app aliases, and no Node
+  // globals in the shipped code (`types: []`; the tests reference Node themselves).
+  // `target` is for type checking only (nothing is emitted here): the build's syntax target is
+  // in tsdown.config.ts (the README's browsers).
+  "compilerOptions": {
+    "target": "ES2017",
+    "lib": ["DOM", "DOM.Iterable", "ES2022"],
+    "module": "ESNext",
+    "moduleResolution": "bundler",
+    "jsx": "react-jsx",
+    "strict": true,
+    "noUncheckedIndexedAccess": true,
+    "noEmit": true,
+    "verbatimModuleSyntax": true,
+    "isolatedModules": true,
+    "skipLibCheck": true,
+    "types": []
+  },
+  "include": ["src"]
+}
