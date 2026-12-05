@@ -378,12 +378,22 @@ export function Sketchbook(props: SketchbookProps): ReactElement {
         if (!s.flap) {
           flap.style.visibility = "hidden";
           flapBox.style.filter = "none";
+          flapBox.style.bottom = "";
           return;
         }
         flap.style.visibility = "visible";
         flap.style.transform = s.flap.transform;
         flap.style.clipPath = s.flap.clip;
         flapBox.style.filter = s.flap.shadow;
+        // The flap's paper is a whole page moved by its transform: its clip-path hides the rest,
+        // but the browser still counts the whole moved box in how far the page around the book
+        // scrolls. So its box clips it (style.css), from a page width above the page (no turn
+        // lifts a corner that far) to 2 px below it, or down to the paper you see when it goes
+        // lower. Written only when that changes: a peek, a hold, and a turn by the bottom corner
+        // from its place (a click, a key, a swipe) stay on the page, within a hair of floating
+        // point.
+        const bottom = s.flap.below > 1 ? `-${Math.ceil(s.flap.below) + 2}px` : "";
+        if (flapBox.style.bottom !== bottom) flapBox.style.bottom = bottom;
         // One page at a time, the turned page fades as it leaves (no left page to land on),
         // except the last onto the inside back board: it lands beside it, as on the last spread.
         if (live.current.book.layout === "single" && move.under.kind !== "board") {

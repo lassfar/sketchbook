@@ -244,7 +244,9 @@
   z-index: 4;
 }
 .sb-face[data-place="flap"] {
+  inset: calc(var(--sb-pw) * -1) 0 -2px;
   z-index: 5;
+  overflow-y: clip;
 }
 .sb-paper {
   position: absolute;
@@ -262,6 +264,7 @@
   left: calc(var(--sb-pw) * (var(--sb-pages) - 1));
 }
 .sb-face[data-place="flap"] .sb-paper {
+  top: var(--sb-pw);
   visibility: hidden;
 }
 /* One page: the last page beside the inside back board, left of the spine. */
