@@ -8,6 +8,9 @@ import {
   foldShading,
   turnAmount,
 } from "../core/geometry";
+import { grabStart, peekTarget, swipeCorner } from "../core/gesture";
+import { cornerAt } from "../core/tween";
+import type { Corner, Direction, Point, Size } from "../core/types";
 import {
   boardStyle,
   edgeStyle,
@@ -168,5 +171,108 @@ describe("ringInsets", () => {
     // One page, closed on the back: the box from −pw − sq to 0 (insets −pw − sq | pw).
     const g = { groundLeft: -400, groundRight: 400, squareLeft: -17, squareRight: 0 };
     expect(ringInsets(g)).toEqual(["-421.00px", "396.00px"]);
+  });
+});
+
+/**
+ * How 0.1.0 draws every turn, pinned: the front's clip, the flap's clip, matrix, shadow and
+ * shading, and the cast shadows, over a rest, a peek, a hold, a clicked turn, a swipe and deep
+ * drags, for both corners and directions, two spine places and two page shapes. A fix must keep
+ * all of it byte for byte. Each group is hashed (FNV-1a) to keep this file short.
+ */
+describe("turnStyle, as 0.1.0 draws it", () => {
+  const hash = (text: string) => {
+    let h = 0x811c9dc5;
+    for (let i = 0; i < text.length; i++) h = Math.imul(h ^ text.charCodeAt(i), 0x01000193);
+    return `${(h >>> 0).toString(16).padStart(8, "0")}:${text.length}`;
+  };
+
+  /** The corner's places a turn goes through, clamped as the component clamps them. */
+  const places = (corner: Corner, size: Size): Point[] => {
+    const rest = cornerRest(corner, size);
+    const turned = cornerTurned(corner, size);
+    const path = { corner, size, lift: DEFAULTS.turnLift * size.height };
+    const { width: w, height: h } = size;
+    return [
+      rest,
+      peekTarget(corner, size, DEFAULTS),
+      grabStart(corner, size, DEFAULTS),
+      ...Array.from({ length: 11 }, (_, i) => cornerAt(i / 10, rest, turned, path)),
+      ...[0.25, 0.5, 0.75].map((a) => swipeCorner(a, rest, turned, path)),
+      ...[
+        { x: 0, y: h + w },
+        { x: -0.75 * w, y: 1.5 * h },
+        { x: 0.5 * w, y: -h },
+        { x: -w, y: -0.5 * h },
+      ].map((p) => clampCorner(p, corner, size)),
+    ];
+  };
+
+  const drawn = (corner: Corner, dir: Direction, size: Size, spineX: number) =>
+    hash(
+      JSON.stringify(
+        places(corner, size).map((p) => {
+          const s = turnStyle(fold(p, corner, size), dir, size, spineX);
+          const flap = s.flap && {
+            clip: s.flap.clip,
+            transform: s.flap.transform,
+            shadow: s.flap.shadow,
+            shade: s.flap.shade,
+            edge: s.flap.edge,
+          };
+          return [s.frontClip, flap, s.castWide, s.castNear, s.frontShade];
+        }),
+      ),
+    );
+
+  const portrait = { width: 400, height: 563 };
+  const wide = { width: 600, height: 300 };
+
+  it("a portrait page", () => {
+    expect([
+      drawn("bottom", 1, portrait, 400),
+      drawn("bottom", -1, portrait, 400),
+      drawn("top", 1, portrait, 400),
+      drawn("top", -1, portrait, 400),
+      drawn("bottom", 1, portrait, 0),
+      drawn("bottom", -1, portrait, 0),
+      drawn("top", 1, portrait, 0),
+      drawn("top", -1, portrait, 0),
+    ]).toMatchInlineSnapshot(`
+      [
+        "8d115af4:30286",
+        "9afada3a:30384",
+        "87a2ae1b:30187",
+        "1b51721d:30287",
+        "9f38a0a0:30288",
+        "ca4c1400:30422",
+        "ab6dddf2:30192",
+        "5b413f7b:30338",
+      ]
+    `);
+  });
+
+  it("a wide page", () => {
+    expect([
+      drawn("bottom", 1, wide, 600),
+      drawn("bottom", -1, wide, 600),
+      drawn("top", 1, wide, 600),
+      drawn("top", -1, wide, 600),
+      drawn("bottom", 1, wide, 0),
+      drawn("bottom", -1, wide, 0),
+      drawn("top", 1, wide, 0),
+      drawn("top", -1, wide, 0),
+    ]).toMatchInlineSnapshot(`
+      [
+        "7c64d16f:30281",
+        "eab62a7e:30389",
+        "04b6ceba:30201",
+        "88e3ca2d:30333",
+        "4461d1ea:30286",
+        "9772cf0b:30429",
+        "71de18e8:30203",
+        "dbb8d6fd:30377",
+      ]
+    `);
   });
 });
