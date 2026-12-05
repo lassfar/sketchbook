@@ -247,3 +247,93 @@ export const Drag: Story = {
     await waitFor(() => expect(status).toHaveTextContent("Pages 8–9 of 12"), SETTLED);
   },
 };
+
+/** A mouse moving over the book at (x, y) from its top-left corner, no button pressed. */
+const hover = (book: HTMLElement, x: number, y: number) => {
+  const r = book.getBoundingClientRect();
+  book.dispatchEvent(
+    new PointerEvent("pointermove", {
+      bubbles: true,
+      pointerId: 1,
+      pointerType: "mouse",
+      isPrimary: true,
+      buttons: 0,
+      clientX: r.left + x,
+      clientY: r.top + y,
+    }),
+  );
+};
+
+/** The tallest the box scrolls while `act` runs, read every frame. */
+const tallestDuring = async (box: HTMLElement, act: () => Promise<unknown>) => {
+  let tallest = box.scrollHeight;
+  let reading = true;
+  const read = () => {
+    tallest = Math.max(tallest, box.scrollHeight);
+    if (reading) requestAnimationFrame(read);
+  };
+  requestAnimationFrame(read);
+  await act();
+  reading = false;
+  return Math.max(tallest, box.scrollHeight);
+};
+
+/** In a scrolling box as tall as the book: a page peeking, held or turning by its corner never makes it scroll. */
+export const InAScrollingBox: Story = {
+  args: { defaultPage: 4 },
+  parameters: { layout: "fullscreen" },
+  decorators: [
+    (Story) => (
+      <div data-testid="scroller" style={{ overflow: "auto" }}>
+        <Story />
+      </div>
+    ),
+  ],
+  play: async (context) => {
+    const { root, book, line, status } = parts(context);
+    const box = context.canvas.getByTestId("scroller");
+    await waitFor(() => expect(line).toHaveTextContent("Page 4–5 of 12"), SETTLED);
+    const { width, height } = book.getBoundingClientRect();
+    // Its own height, nothing to scroll: any paper box hanging below the book would show at once.
+    const still = box.scrollHeight;
+    await expect(still).toBe(box.clientHeight);
+
+    // A peek at the bottom corner, then a hold: the page lifts, the box stays as it was.
+    const peeked = await tallestDuring(box, async () => {
+      hover(book, width - 6, height - 6);
+      await waitFor(() => expect(book).toHaveAttribute("data-peek"), SETTLED);
+      await wait(400);
+    });
+    await expect(peeked).toBe(still);
+    // The flap's box starts a page width above its paper, which still lands on the page.
+    const face = book.querySelector<HTMLElement>('.sb-face[data-place="flap"]')!;
+    const paper = face.querySelector<HTMLElement>(".sb-paper")!;
+    const pageWidth = parseFloat(getComputedStyle(face).getPropertyValue("--sb-pw"));
+    await expect(paper.offsetTop).toBe(pageWidth);
+    await expect(face.offsetTop + paper.offsetTop).toBe(0);
+
+    // Pressed and let go where it was: a tap, the page turns over.
+    const turned = await tallestDuring(box, async () => {
+      pointer(book, "pointerdown", width - 6, height - 6);
+      await wait(300);
+      pointer(book, "pointerup", width - 6, height - 6);
+      await waitFor(() => expect(status).toHaveTextContent("Pages 6–7 of 12"), SETTLED);
+    });
+    await expect(turned).toBe(still);
+
+    // A key turns it from the bottom corner too.
+    const keyed = await tallestDuring(box, async () => {
+      root.focus();
+      key(root, "ArrowRight");
+      await waitFor(() => expect(status).toHaveTextContent("Pages 8–9 of 12"), SETTLED);
+    });
+    await expect(keyed).toBe(still);
+
+    // And back: the left page turns, mirrored (the spine on its other side).
+    const back = await tallestDuring(box, async () => {
+      key(root, "ArrowLeft");
+      await waitFor(() => expect(status).toHaveTextContent("Pages 6–7 of 12"), SETTLED);
+    });
+    await expect(back).toBe(still);
+  },
+};

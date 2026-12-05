@@ -7,6 +7,7 @@ import {
   flapMatrix,
   foldShading,
   frontClip,
+  reflect,
   turnAmount,
   type Fold,
   type ShadeLine,
@@ -56,6 +57,13 @@ export interface TurnStyle {
     readonly shadow: string;
     readonly shade: StripStyle;
     readonly edge: StripStyle;
+    /**
+     * How far the paper you see reaches below the page's bottom edge, in pixels: 0 or less
+     * (above it) for a peek and a turn by the bottom corner from its place (a click, a key, a
+     * swipe); more while a corner is pulled past the edge, or a tap on a top corner swings it
+     * down.
+     */
+    readonly below: number;
   } | null;
   readonly castWide: StripStyle | null;
   readonly castNear: StripStyle | null;
@@ -97,6 +105,7 @@ export function turnStyle(f: Fold, dir: Direction, size: Size, spineX: number): 
         `linear-gradient(90deg, ${dark(0.12 * lift)} 0, ${light(0.2 * lift)} 5%, ${light(0.05 * lift)} 22%, ${dark(0.03 * lift)} 55%, ${dark(0.05 * lift)} 100%)`,
       ),
       edge: strip(s.flapEdge, `linear-gradient(90deg, ${dark(0.18 * lift)}, transparent)`),
+      below: Math.max(...f.flap.map((p) => reflect(f, p).y)) - size.height,
     },
     castWide: strip(
       s.castWide,
