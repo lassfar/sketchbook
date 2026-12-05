@@ -1,5 +1,11 @@
 # @lassfar/sketchbook
 
+## 0.1.1
+
+### Patch Changes
+
+- [#5](https://github.com/lassfar/sketchbook/pull/5) [`4692678`](https://github.com/lassfar/sketchbook/commit/469267836f68d7890f9607a375a0b8901ae2cb09) Thanks [@lassfar](https://github.com/lassfar)! - **Styles:** a lifted or turning page (a peek, a hold, a click, a key or a swipe) no longer makes the page around the book scroll longer. Paper that really shows below the book still counts, as it's still drawn: a corner pulled past the book's edge, or a tap on a top corner, which swings the turning page's lower edge below the book.
+
 ## 0.1.0
 
 The first release: a sketchbook whose paper pages fold from the corner you pull, with a framework-free core, an optional React component and no dependencies.
