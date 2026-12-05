@@ -1,15 +1,12 @@
-# Monthly, grouped updates of the dev dependencies and the workflows' actions.
-#
-# `open-pull-requests-limit: 0` keeps version updates off until 0.1.0 is out, so no update
-# lands between the first release's steps. Raise it to 5 then. Security updates don't depend on
-# this file.
+# Monthly, grouped updates of the dev dependencies and the workflows' actions: at most five
+# pull requests open at once. Security updates don't depend on this file.
 version: 2
 updates:
   - package-ecosystem: npm
     directory: /
     schedule:
       interval: monthly
-    open-pull-requests-limit: 0
+    open-pull-requests-limit: 5
     versioning-strategy: increase
     groups:
       dev-dependencies:
@@ -21,7 +18,7 @@ updates:
     directory: /
     schedule:
       interval: monthly
-    open-pull-requests-limit: 0
+    open-pull-requests-limit: 5
     groups:
       actions:
         patterns: ["*"]
