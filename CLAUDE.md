@@ -68,6 +68,12 @@ Most are enforced by a test or a check; don't work around them.
   change is a `minor`, anything else a `patch`. Never `major`.**
 - Changelog style: a short summary, then bullets opening with a bold word (**Book:**, **React:**,
   **Styles:**, **Accessibility:**). No settings or CSS-variable lists (the README has them).
+  `npm run changeset:version` writes it: each bullet ends with its pull request's link (its commit's
+  without one)
+  (`scripts/changelog.mjs`), and "closes #N" when the changeset's last line is `Closes #N`; the
+  type headings go and the summary comes from `.changeset/release.txt`, then deleted
+  (`scripts/changelog-section.mjs`). Commit that file to `main` before merging the version pull
+  request: the push rebuilds it.
 - Release routine (`.github/workflows/release.yml`, `scripts/release.mjs`): merged changesets →
   the `version` job opens "release: version packages" → merging it runs `gate` (the whole CI
   gate, keeps the built `dist/`) → `publish` (environment `release`, the only job with an OIDC

@@ -111,7 +111,23 @@ won't notice (tests, docs, tooling) needs no changeset.
 
 Write the summary for the people who install the package: what they can do now, or what they must
 change. Start a line with a bold word when it helps to group it: **Book:**, **React:**,
-**Styles:**, **Accessibility:**.
+**Styles:**, **Accessibility:**. When the change fixes an issue, end the changeset with a line of
+its own, `Closes #12`: the changelog links the issue after the pull request.
+
+```md
+---
+"@lassfar/sketchbook": patch
+---
+
+**React:** a page turned by the keyboard no longer loses focus.
+
+Closes #12
+```
+
+Each release opens with a one-line summary of the whole version, written by the maintainer in
+`.changeset/release.txt` on `main` (for example `A fix: pages turned by the keyboard keep focus.`).
+The version pull request puts it at the top of the version's notes and deletes the file. Without it,
+the notes are the bullets alone.
 
 Releases are cut from `main`: the merged changesets open a "release: version packages" pull
 request, and merging it stages the new version on npm, with provenance, for a maintainer to
