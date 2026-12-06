@@ -55,7 +55,7 @@
     "format:check": "prettier --check .",
     "storybook": "storybook dev -p 6007",
     "build-storybook": "storybook build",
-    "changeset:version": "changeset version && node scripts/lock-version.mjs",
+    "changeset:version": "changeset version && node scripts/changelog-section.mjs && node scripts/lock-version.mjs",
     "release": "node scripts/release.mjs"
   },
   "peerDependencies": {
