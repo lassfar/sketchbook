@@ -1,0 +1,65 @@
+---
+title: Getting started
+description: Install the package, show your first book, and add your own buttons to turn its pages.
+---
+
+import { Aside, Code, Steps } from "@astrojs/starlight/components";
+import { Diary } from "../../demos/basic/Demo.tsx";
+import diarySource from "../../demos/basic/Demo.tsx?raw";
+
+## Install
+
+```sh
+npm install @lassfar/sketchbook
+```
+
+The React component needs React 19 or later. React is an optional peer: the framework-free core
+works without it.
+
+## Your first book
+
+A book is a list of pages, and a cover if you like. Here is a small diary, with buttons to turn
+its pages. Pull a corner, or use the buttons:
+
+<div class="demo not-content">
+  <Diary client:visible />
+</div>
+
+<Code code={diarySource} lang="tsx" title="Diary.tsx" />
+
+<Steps>
+
+1. **Import the styles once**, anywhere in your app: `import "@lassfar/sketchbook/style.css"`.
+
+2. **Give the book a box.** It fills the width it's given, and its height follows. It never grows
+   taller than the window.
+
+3. **Lay out each page yourself.** A page's content fills a box the size of the page, clipped at
+   its edges. Place it with `position: absolute; inset: 0`, as above, or `height: 100%`. The
+   covers work the same way.
+
+</Steps>
+
+<Aside title="In a Next.js app">
+  The package's React entry starts with `"use client"`, so a server file can import it. A file of
+  your own that uses hooks, like `Diary.tsx` above, needs `"use client"` at its top too.
+</Aside>
+
+## Your own buttons
+
+The book draws only itself: the paper, the boards, and a line read to screen readers. Buttons, a
+visible "page 3 of 12", chapter tabs: those are yours, built on the book's `ref` (its moves) and
+`onChange` (where it is).
+
+- **Always add buttons.** A screen reader keeps the arrow keys for itself, so buttons are how its
+  users turn the pages.
+- **At the ends, use `aria-disabled="true"`**, not `disabled`: a disabled button drops the
+  keyboard's focus.
+- **Make them easy to hit:** a visible label, and a target of at least 24 × 24 px (44 is kinder).
+
+## Next
+
+- Every prop, the handle and the settings:
+  [the README on GitHub](https://github.com/lassfar/sketchbook#props).
+- Every state of the book, to try by hand:
+  [the Storybook](https://lassfar.github.io/sketchbook).

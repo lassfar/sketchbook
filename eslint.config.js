@@ -16,7 +16,8 @@ const UNUSED = {
 };
 
 export default tseslint.config(
-  { ignores: ["dist/", "storybook-static/", "coverage/"] },
+  // Build output; for the website, its build and Astro's generated types too.
+  { ignores: ["dist/", "storybook-static/", "coverage/", "site/dist/", "site/.astro/"] },
   js.configs.recommended,
   ...tseslint.configs.recommended,
   reactHooks.configs.flat.recommended,

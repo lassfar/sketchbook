@@ -53,6 +53,7 @@ pull request, so you can leave it to CI.
 | `src/style.css`      | The styles: plain CSS, tuned with `--sb-*` variables                                                   |
 | `src/react/stories/` | The stories' demo book (never shipped)                                                                 |
 | `docs/`              | [How it works](docs/how-it-works.md) and [the core without React](docs/core.md)                        |
+| `site/`              | The website: its own package, never published (see [The website](#the-website))                        |
 
 ## The rules
 
@@ -73,6 +74,26 @@ them.
 - **A story per state.** A new state or behaviour gets a story; a behaviour gets a play test.
 - **Documented.** A new prop, setting or CSS variable goes in the README (a test checks it), and
   every export has its JSDoc.
+
+## The website
+
+`site/` is the website, built with Astro and Starlight and deployed by Netlify. It is a package of
+its own (`"private": true`): its dependencies stay in `site/`, and nothing in it ships to npm.
+
+```sh
+cd site
+npm ci
+npm run dev       # the site, on http://localhost:4321
+npm run build     # astro check, then the static site in site/dist/
+npm run preview   # serves site/dist/
+```
+
+- **It shows the latest release.** The site installs `@lassfar/sketchbook` from npm, pinned to an
+  exact version, and imports it by its public names only. Dependabot bumps it after each release.
+- **Its pages describe released behaviour.** A change merged on `main` reaches the site's pages
+  after its release, with that bump.
+- The root's `npm run lint` and `npm run format:check` cover `site/` too, except its `.astro`
+  files: `npm run build` type-checks those (`astro check`).
 
 ## Pull requests
 
