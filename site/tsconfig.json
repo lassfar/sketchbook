@@ -1,0 +1,9 @@
+{
+  // Astro's strict settings (they allow `.ts` import paths and check every file, scripts
+  // included), with React's JSX for the islands.
+  "extends": "astro/tsconfigs/strict",
+  "compilerOptions": {
+    "jsx": "react-jsx",
+    "jsxImportSource": "react"
+  }
+}

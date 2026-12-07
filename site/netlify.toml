@@ -1,0 +1,10 @@
+# Netlify builds the website from this folder: its base directory, set once in Netlify's UI.
+# Node comes from .nvmrc here. npm is pinned in Netlify's UI (NPM_VERSION), as Netlify reads that
+# variable before this file; keep it the npm that wrote package-lock.json.
+[build]
+  command = "npm run build"
+  publish = "dist"
+
+# No usage data sent to Astro from the build.
+[build.environment]
+  ASTRO_TELEMETRY_DISABLED = "1"

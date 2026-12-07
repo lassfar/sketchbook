@@ -1,0 +1,95 @@
+---
+/**
+ * Starlight's hero, replaced: the home page's title, tagline and actions (from its frontmatter,
+ * as Starlight's own hero reads them; its image is left out), then the live book. The book's box
+ * is sized by CSS before the island loads, so nothing shifts.
+ */
+import { LinkButton } from "@astrojs/starlight/components";
+import DraftContentNotice from "@astrojs/starlight/components/DraftContentNotice.astro";
+import HeroBook from "./HeroBook.tsx";
+
+const { data } = Astro.locals.starlightRoute.entry;
+const { title = data.title, tagline, actions = [] } = data.hero || {};
+---
+
+<div class="hero">
+  <div class="copy">
+    <h1 id="_top" data-page-title set:html={title} />
+    {data.draft && <DraftContentNotice />}
+    {tagline && <p class="tagline" set:html={tagline} />}
+    {
+      actions.length > 0 && (
+        <div class="actions">
+          {actions.map(({ link, text, variant, icon, attrs }) => (
+            <LinkButton href={link} variant={variant} icon={icon?.name} {...attrs}>
+              {text}
+              {icon?.html && <Fragment set:html={icon.html} />}
+            </LinkButton>
+          ))}
+        </div>
+      )
+    }
+  </div>
+  <div class="sb-hero">
+    <HeroBook client:load />
+  </div>
+</div>
+
+<style>
+  .hero {
+    display: grid;
+    gap: 2rem;
+    padding-block: clamp(1rem, calc(0.25rem + 3vmin), 2.5rem) 1rem;
+  }
+  .copy {
+    display: grid;
+    justify-items: center;
+    align-content: center;
+    gap: 1rem;
+    text-align: center;
+  }
+  .copy > * {
+    max-width: 52ch;
+  }
+  h1 {
+    font-size: clamp(var(--sl-text-3xl), calc(0.25rem + 5vw), var(--sl-text-6xl));
+    line-height: var(--sl-line-height-headings);
+    font-weight: 600;
+    color: var(--sl-color-white);
+  }
+  .tagline {
+    font-size: clamp(var(--sl-text-base), calc(0.0625rem + 2vw), var(--sl-text-xl));
+    color: var(--sl-color-gray-2);
+  }
+  .actions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 1rem 1.5rem;
+  }
+
+  /* Wide screens: the words on the left, the book beside them, as tall as the first screen
+     allows. The hero leaves the content column (up to 84rem, centred) so the book can show two
+     pages (from about 74rem; just above 72rem its column is under 720px, so it shows one); 4rem of
+     slack keeps it clear of a scrollbar. */
+  @media (min-width: 72rem) {
+    .hero {
+      --hero-width: min(100vw - 4rem, 84rem);
+      width: var(--hero-width);
+      margin-inline: calc((100% - var(--hero-width)) / 2);
+      grid-template-columns: minmax(16rem, 22rem) 1fr;
+      align-items: center;
+      gap: 3rem;
+    }
+    .copy {
+      justify-items: start;
+      text-align: start;
+    }
+    .copy h1 {
+      font-size: var(--sl-text-5xl);
+    }
+    .actions {
+      justify-content: flex-start;
+    }
+  }
+</style>

@@ -13,6 +13,9 @@ A sketchbook whose paper pages fold from the corner you pull, published to npm a
 - `./react` the `<Sketchbook>` component (`src/react/`), `"use client"` at the top of its build.
 - `./style.css` plain CSS, tuned with `--sb-*` variables.
 
+Beside the package, `site/` is the website (Astro + Starlight, deployed by Netlify): a private
+package of its own that installs the latest release from npm. It never ships in the tarball.
+
 The source is TypeScript; tsdown builds `dist/` (ESM only, with `.d.ts`). `exports` points at
 `dist/`, so run `npm run build` (or `npm run check`) before testing an install.
 
@@ -27,6 +30,7 @@ npm run format         # Prettier
 npm run typecheck      # every file, then what ships
 npm run check          # types, build, "use client", the tarball, publint, attw, size budget
 npm run ci             # all of it, as CI runs it
+cd site && npm run dev # the website, on :4321 (`npm ci` there first)
 ```
 
 ## Rules
@@ -49,6 +53,10 @@ Most are enforced by a test or a check; don't work around them.
 - **Public API** = what the README's Stability section lists. Anything else in `src/core/` is
   internal: don't export it from `src/index.ts` without a reason.
 - **No lifecycle scripts** in `package.json` (`prepare`, `prepack`…): `npm pack` would run them.
+- **The website stays apart.** Its dependencies live in `site/package.json` only (a new one needs
+  the maintainer's OK too), it imports the package by its public names, and its pages describe
+  released behaviour only. Root lint and Prettier cover it, except `.astro` files (`astro check`
+  types those).
 - Prettier owns the formatting (`printWidth` 100). Don't hand-format.
 
 ## Commits, versions, releases

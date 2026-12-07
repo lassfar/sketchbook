@@ -1,0 +1,214 @@
+/*
+ * The site's own styles, on top of Starlight. The site stays neutral; the paper and kraft live
+ * only in the book (the hero) and the demos.
+ */
+
+/* A warm accent (links, buttons, the current page), kept at WCAG AA or better in both themes. */
+:root {
+  --sl-color-accent-low: hsl(28, 40%, 20%);
+  --sl-color-accent: hsl(28, 60%, 55%);
+  --sl-color-accent-high: hsl(30, 70%, 82%);
+}
+:root[data-theme="light"] {
+  --sl-color-accent-low: hsl(30, 60%, 90%);
+  --sl-color-accent: hsl(26, 65%, 33%);
+  --sl-color-accent-high: hsl(26, 60%, 25%);
+}
+
+/* ---------- The book: the hero and the demos ---------- */
+
+/* The book's own variables, set on its root (a parent's class doesn't reach them). */
+:is(.sb-hero, .demo) .sb {
+  /* The paper: a soft drawing paper with faint fibres, a seamless grey tile centred on mid-grey,
+     so overlay keeps the cream. One image covers each page. */
+  --sb-paper-image: url("/textures/paper.jpg");
+  --sb-paper-size: cover;
+  /* The boards' leatherette: a Firefly swatch, used as it is (no filter). It is near mid-grey, so
+     overlay keeps the board's own colour. One image covers each board (no tiling, no seam). */
+  --sb-board-image: url("/textures/leather.webp");
+  --sb-board-size: cover;
+}
+:root[data-theme="dark"] :is(.sb-hero, .demo) .sb {
+  --sb-ground: rgb(0 0 0 / 0.5);
+}
+/* Forced colours: the textures are decoration, and the theme's own colours replace the paper's,
+   so the images go (the text keeps the theme's contrast). */
+@media (forced-colors: active) {
+  :is(.sb-hero, .demo) .sb {
+    --sb-paper-image: none;
+    --sb-board-image: none;
+  }
+}
+
+/* The hero's box is sized before the book loads (no shift): wide for two pages, tall for one.
+   The book switches at 720px of its own width, as the container query does. */
+.sb-hero {
+  container-type: inline-size;
+}
+.tour {
+  display: grid;
+  gap: 1.5rem;
+}
+.tour-box {
+  width: 100%;
+  aspect-ratio: 3 / 2;
+  max-height: min(80svh, 46rem);
+}
+@container (width < 720px) {
+  .tour-box {
+    aspect-ratio: 4 / 5;
+  }
+}
+/* Beside the words (see Hero.astro): the whole first screen's height, minus the header, the
+   paddings and gaps above and below the book, and the bar under it. */
+@media (min-width: 72rem) {
+  .tour-box {
+    aspect-ratio: auto;
+    height: max(24rem, min(calc(100svh - var(--sl-nav-height) - 9rem), 50rem));
+    max-height: none;
+  }
+}
+
+/* The tour's pages: the page's own ink on paper (the book sets no text colour). Each page is a
+   size container, so its text follows the page's width (cqi), within bounds that follow the
+   reader's own font size (rem). */
+.tour-page,
+.tour-inside {
+  position: absolute;
+  inset: 0;
+  container-type: inline-size;
+  color: #2a2622;
+  font-family: "Iowan Old Style", "Palatino Linotype", Georgia, serif;
+}
+.tour-body {
+  height: 100%;
+  box-sizing: border-box;
+}
+.tour-page .tour-body {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 0.5em;
+  padding: 10% 12%;
+  font-size: clamp(0.75rem, 5.4cqi, 1.25rem);
+  line-height: 1.45;
+}
+.tour-page h2 {
+  margin: 0;
+  color: inherit;
+  font: inherit;
+  font-size: 1.55em;
+  font-weight: 600;
+  line-height: 1.15;
+}
+.tour-page p {
+  margin: 0;
+}
+.tour-page kbd {
+  padding: 0 0.3em;
+  border: 1px solid currentColor;
+  border-radius: 0.25em;
+  font-family: system-ui, sans-serif;
+  font-size: 0.85em;
+}
+.tour-number {
+  position: absolute;
+  top: 7%;
+  right: 9%;
+  font-size: 0.85em;
+  color: #4a4540; /* 7.5:1 on the paper */
+}
+.tour-doodle {
+  width: 62%;
+  max-width: 11em;
+  margin-bottom: 0.4em;
+}
+.tour-inside .tour-body {
+  display: grid;
+  place-content: center;
+  gap: 0.6em;
+  padding: 12%;
+  text-align: center;
+  font-size: clamp(0.75rem, 5.6cqi, 1.25rem);
+  font-style: italic;
+}
+.tour-inside p {
+  margin: 0;
+}
+.tour-inside code {
+  font-style: normal;
+  font-size: 0.75em;
+  overflow-wrap: anywhere;
+}
+.tour-cover {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  container-type: inline-size;
+}
+.tour-label {
+  padding: 0.8em 1.4em;
+  border-radius: 2px;
+  background: #f3ecdd;
+  color: #2a2622;
+  font:
+    italic clamp(1rem, 4cqi, 1.5rem) Georgia,
+    serif;
+  box-shadow:
+    0 1px 1px rgb(0 0 0 / 0.25),
+    0 3px 8px -2px rgb(0 0 0 / 0.25);
+  transform: rotate(-1.6deg);
+}
+.tour-label-small {
+  align-self: end;
+  margin-bottom: 12%;
+  font-size: clamp(0.7rem, 3cqi, 0.875rem);
+}
+
+/* The bar a project adds under its book: Previous, the line, Next. */
+.tour-bar,
+.demo-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 0.75rem;
+}
+.tour-line {
+  min-width: 14ch;
+  color: var(--sl-color-gray-2);
+  font-size: var(--sl-text-sm);
+  text-align: center;
+}
+:is(.tour-bar, .demo-bar) button {
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0 1rem;
+  border: 1px solid var(--sl-color-gray-3); /* 3:1 or more on the page, both themes */
+  border-radius: 999px;
+  background: var(--sl-color-black);
+  color: var(--sl-color-white);
+  font: inherit;
+  font-size: var(--sl-text-sm);
+  cursor: pointer;
+}
+:is(.tour-bar, .demo-bar) button:hover {
+  border-color: var(--sl-color-white);
+}
+/* Unavailable at the ends: dimmed, and the pointer says so. Still focusable (aria-disabled). */
+:is(.tour-bar, .demo-bar) button[aria-disabled="true"] {
+  opacity: 0.45;
+  cursor: default;
+}
+
+/* A live demo inside a docs page: a quiet desk for the book, its bar underneath. */
+.demo {
+  display: grid;
+  gap: 1.25rem;
+  margin-block: 1.5rem;
+  padding: clamp(1rem, 3vw, 2rem);
+  border: 1px solid var(--sl-color-hairline);
+  border-radius: 0.5rem;
+  background: var(--sl-color-bg-nav);
+}
