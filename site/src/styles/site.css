@@ -18,7 +18,7 @@
 /* ---------- The book: the hero and the demos ---------- */
 
 /* The book's own variables, set on its root (a parent's class doesn't reach them). */
-:is(.sb-hero, .demo) .sb {
+:is(.tour-hero, .demo) .sb {
   /* The paper: a soft drawing paper with faint fibres, a seamless grey tile centred on mid-grey,
      so overlay keeps the cream. One image covers each page. */
   --sb-paper-image: url("/textures/paper.jpg");
@@ -28,13 +28,13 @@
   --sb-board-image: url("/textures/leather.webp");
   --sb-board-size: cover;
 }
-:root[data-theme="dark"] :is(.sb-hero, .demo) .sb {
+:root[data-theme="dark"] :is(.tour-hero, .demo) .sb {
   --sb-ground: rgb(0 0 0 / 0.5);
 }
 /* Forced colours: the textures are decoration, and the theme's own colours replace the paper's,
    so the images go (the text keeps the theme's contrast). */
 @media (forced-colors: active) {
-  :is(.sb-hero, .demo) .sb {
+  :is(.tour-hero, .demo) .sb {
     --sb-paper-image: none;
     --sb-board-image: none;
   }
@@ -42,7 +42,7 @@
 
 /* The hero's box is sized before the book loads (no shift): wide for two pages, tall for one.
    The book switches at 720px of its own width, as the container query does. */
-.sb-hero {
+.tour-hero {
   container-type: inline-size;
 }
 .tour {

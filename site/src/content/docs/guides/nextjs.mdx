@@ -1,0 +1,63 @@
+---
+title: Next.js and server rendering
+description: Use the book in a Next.js app (or any React Server Components setup) and render it on the server.
+sidebar:
+  label: Next.js
+  order: 6
+---
+
+The book works with server rendering. Its React entry starts with `"use client"`, so an app with
+React Server Components, such as the Next.js App Router, can import it from a server file.
+
+## Where `"use client"` goes
+
+- **The package's entry already has it.** You can render `<Sketchbook>` from a server component
+  if you pass it only plain props.
+- **Your own component that uses hooks needs it too.** A book with buttons keeps a `ref` and a
+  state, so its file starts with `"use client"`:
+
+```tsx
+// app/diary/Diary.tsx
+"use client";
+
+import { useRef, useState } from "react";
+import { Sketchbook, type SketchbookHandle, type SketchbookState } from "@lassfar/sketchbook/react";
+
+export function Diary({ pages }: { pages: React.ReactNode[] }) {
+  const book = useRef<SketchbookHandle>(null);
+  const [state, setState] = useState<SketchbookState | null>(null);
+  // … the book and its buttons, as in "Your own controls"
+}
+```
+
+```tsx
+// app/diary/page.tsx (a server component)
+import "@lassfar/sketchbook/style.css";
+import { Diary } from "./Diary";
+
+export default function Page() {
+  return <Diary pages={[/* … */]} />;
+}
+```
+
+Import the styles once, anywhere: a layout or a page both work.
+
+## What happens on the server
+
+- **The book renders hidden.** It shows once it has measured its box in the browser, so the
+  server never guesses a size.
+- **Motion is assumed until hydration.** The server can't read the device's "reduce motion"
+  setting; the book reads it as soon as it runs in the browser.
+- **Reserve the box** so the page doesn't move when the book appears. See
+  [Sizing](/guides/sizing/#reserve-the-space).
+
+## Other frameworks
+
+Any setup that renders React 19 works the same way, for example a plain Vite app, or Astro (this
+site uses it, with the book as a React island). Without React, the framework-free core gives you the
+book model and the fold's geometry: see [the core](/reference/core/).
+
+## See also
+
+- [Getting started](/getting-started/): install and a first book.
+- [Your own controls](/guides/your-own-controls/): the buttons around the book.

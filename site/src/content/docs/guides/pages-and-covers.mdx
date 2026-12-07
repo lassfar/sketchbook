@@ -1,0 +1,84 @@
+---
+title: Pages and covers
+description: How a book is put together, in which order it reads, and how to lay out each page.
+sidebar:
+  order: 1
+---
+
+A book is your pages, between two boards. Each board has an outside and an inside, so a book has
+five kinds of faces. All of them are optional except the pages.
+
+| Prop              | The face                                        |
+| ----------------- | ----------------------------------------------- |
+| `cover`           | The front board, outside                        |
+| `insideCover`     | The front board, inside: left of the first page |
+| `pages`           | Your pages, in order                            |
+| `insideBackCover` | The back board, inside: right of the last page  |
+| `backCover`       | The back board, outside                         |
+
+```tsx
+<Sketchbook
+  cover={<Title />}
+  insideCover={<Dedication />}
+  pages={pages}
+  insideBackCover={<Notes />}
+  backCover={<Barcode />}
+  aria-label="My sketchbook"
+/>
+```
+
+## The reading order
+
+From the front, the book goes:
+
+1. Closed, showing `cover`.
+2. `insideCover` beside page 1.
+3. The pages, two by two (or one at a time).
+4. The last page beside `insideBackCover`.
+5. Closed, showing `backCover`.
+
+To open the book somewhere else, pass `defaultPage`: a page index (0-based), or `"front"` or
+`"back"` for a closed book.
+
+## Two pages or one
+
+With `layout="auto"` (the default), the book shows two pages side by side when its box is wide,
+and one at a time when the box is narrower than `singleBelow` (720 px). You can also fix the
+layout with `layout="spread"` or `layout="single"`.
+
+- **Two pages** (`"spread"`): each leaf of paper has two sides, so with an odd number of pages a
+  blank page is added before the back board.
+- **One page** (`"single"`): each page turns over toward the spine, and its back is blank paper.
+  The insides of both boards get a stop of their own. Between `insideCover` and page 1 the book
+  slides across instead of turning: those two faces look at each other.
+
+## Laying out a page
+
+A page's content fills a box the size of the page, clipped at its edges. Place it with
+`position: absolute; inset: 0`, or `height: 100%`:
+
+```tsx
+const pages = days.map((day) => (
+  <article key={day} style={{ position: "absolute", inset: 0, padding: "12%" }}>
+    <h2>{day}</h2>
+  </article>
+));
+```
+
+- **Set a text colour.** The book sets none, so a page takes your site's colour. In a dark theme
+  that's light text on paper.
+- **Keep it inside.** What overflows the page is cut off, so make sure the content still fits at
+  200 % text size.
+- **The board faces work the same way.** The insides are already inset by the board's turn-in
+  (`--sb-turn-in`).
+
+## Only what's on screen is mounted
+
+The book mounts the pages you can see and the ones turning, nothing else. When a page leaves the
+screen, its React state goes with it. Keep anything that must last (a form's input, a counter) in
+your app's state, not in the page.
+
+## See also
+
+- [Component reference](/reference/component/): every prop, with its type and default.
+- [Your own controls](/guides/your-own-controls/): buttons and a page line around the book.

@@ -21,8 +21,15 @@ export default defineConfig({
           href: "https://lassfar.github.io/sketchbook",
         },
       ],
-      // A group appears as its pages land: Starlight fails the build on an entry with no page.
-      sidebar: [{ label: "Start here", items: ["getting-started"] }],
+      // Guides are written by hand; the reference, How it works and the changelog are generated
+      // from the installed release (scripts/generate.ts). Starlight fails the build on an entry
+      // with no page.
+      sidebar: [
+        { label: "Start here", items: ["getting-started"] },
+        { label: "Guides", items: [{ autogenerate: { directory: "guides" } }] },
+        { label: "Reference", items: [{ autogenerate: { directory: "reference" } }] },
+        { label: "More", items: ["how-it-works", "changelog"] },
+      ],
       components: { Hero: "./src/components/Hero.astro" },
       customCss: ["./src/styles/site.css"],
     }),

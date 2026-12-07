@@ -1,0 +1,102 @@
+---
+title: Theming
+description: Colour and texture the paper and the boards, fit a dark page, and set the focus ring, all through CSS variables.
+sidebar:
+  order: 4
+---
+
+The book's look comes from plain CSS, tuned with `--sb-*` variables. What's on the pages is your
+own React and your own CSS; the book itself changes only through its variables.
+
+## Where to set the variables
+
+The book declares its defaults on its own root, the element with the class `sb`. Set yours there:
+
+- **With the `style` prop**, for one book:
+
+  ```tsx
+  <Sketchbook pages={pages} style={{ "--sb-board": "#2f4858" } as React.CSSProperties} />
+  ```
+
+- **With a selector more specific than `.sb`**, for every book on a page or a theme:
+
+  ```css
+  .my-book.sb {
+    --sb-board: #2f4858;
+  }
+  /* or from any parent: */
+  .theme .sb {
+    --sb-board: #2f4858;
+  }
+  ```
+
+A plain class on a parent (`.theme { --sb-board: … }`) doesn't reach the book: its own defaults
+on `.sb` win. A class of the same weight (`.my-book { … }` with `className="my-book"`) wins only
+if your CSS loads after the package's.
+
+## Colours
+
+| Variable            | The part                                   |
+| ------------------- | ------------------------------------------ |
+| `--sb-paper`        | The paper                                  |
+| `--sb-blank`        | A blank page                               |
+| `--sb-board`        | The boards' covering                       |
+| `--sb-board-inside` | The boards' insides                        |
+| `--sb-edge-light`   | The page block's edges, between the leaves |
+| `--sb-edge-dark`    | The lines between the leaves               |
+
+The shadows and highlights all come from one warm light at the top left. Change their ink with
+`--sb-shade` and their light with `--sb-light`, as RGB channels with no commas (`52 36 20`).
+
+## Textures
+
+Two images add texture: `--sb-paper-image` over the paper (and the boards' insides), and
+`--sb-board-image` on the boards' covering. Both are blended in `overlay` mode over their colour.
+
+```css
+.my-book.sb {
+  --sb-paper-image: url("/textures/paper.jpg");
+  --sb-paper-size: cover; /* one image per page */
+  --sb-board-image: url("/textures/leather.webp");
+  --sb-board-size: 400px; /* a tile, repeated */
+}
+```
+
+- **Use a grey-centred image.** In `overlay` mode, mid-grey keeps the colour under it, darker
+  greys darken it and lighter ones lighten it. A grey image works with any `--sb-paper` or
+  `--sb-board`.
+- **One image or a tile.** `cover` scales one image to fill each page or board, so there's no
+  seam. A length (the default is `512px`) repeats it as a tile: the image must then be seamless.
+- **Keep the paper quiet.** Your text sits on it: check its contrast on the darkest part of the
+  texture, not on the average.
+
+## A dark page
+
+The book keeps its paper colours in a dark theme, so only the shadow under it needs a change. On
+a dark background the warm shadow barely shows; make it darker:
+
+```css
+[data-theme="dark"] .sb {
+  --sb-ground: rgb(0 0 0 / 0.5);
+}
+```
+
+Remember that your pages' text needs its own colour: the book sets none, so in a dark theme a page
+would take your site's light text.
+
+## The focus ring
+
+The focus ring follows the text colour by default (`--sb-focus: currentColor`). If that doesn't
+stand out from your page, set it, on the book or any parent:
+
+```css
+.sb {
+  --sb-focus: #1d4ed8;
+}
+```
+
+## See also
+
+- [CSS variables](/reference/css-variables/): every variable with its default, and the ones the
+  component writes itself (don't set those).
+- [Accessibility](/guides/accessibility/): contrast and the focus ring.

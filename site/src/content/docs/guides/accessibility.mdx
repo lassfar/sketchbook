@@ -1,0 +1,79 @@
+---
+title: Accessibility
+description: What the book does for keyboard and screen-reader users, what's left to you, labels in another language, and reduced motion.
+sidebar:
+  order: 5
+---
+
+The book works with a keyboard, a screen reader, touch and reduced motion. A few things are yours
+to add around it.
+
+## What the book does
+
+- **It's a named group.** The book has `role="group"`, is described as a "book"
+  (`aria-roledescription`), and is named by `aria-label`, `aria-labelledby` or `labels.book`.
+  It's focusable and lists its keys in `aria-keyshortcuts`.
+- **Keys.** On the focused book, ← and → step back and forward; Home goes to the first open
+  position, End to the last. Keys with a modifier, and keys pressed in a field or a widget with
+  its own arrow keys inside a page, are left alone.
+- **Only what's open can be reached.** Hidden pages and board sides are `inert`, and so is
+  everything while a move plays.
+- **A live line.** After each move, a polite live region reads where the book is: "Front cover",
+  "Pages 3–4 of 12", "Inside back cover"… It stays silent on load and on a layout change.
+- **Focus is never lost.** When a move starts, focus inside a page or a board moves onto the
+  book, so it doesn't vanish with a face that goes away.
+- **Forced colours.** In Windows' high-contrast modes, the pages and boards keep a border.
+
+## What's left to you
+
+- **Buttons to turn the pages.** A screen reader keeps the arrow keys for itself, so visible
+  buttons are how its users move. See [Your own controls](/guides/your-own-controls/).
+- **Content that fits at 200 % text size.** The pages clip what overflows (WCAG 1.4.4). Size the
+  text in `rem`, and leave room.
+- **Enough contrast** between your text and the paper, on the darkest part of any texture.
+- **A focus ring that shows** on your page: set `--sb-focus` (it follows the text colour by
+  default). See [Theming](/guides/theming/#the-focus-ring).
+
+## Labels in another language
+
+The words read to assistive technology come from `labels`. Pass your own for a book in another
+language:
+
+```tsx
+<Sketchbook
+  pages={pages}
+  labels={{
+    book: "Carnet",
+    roledescription: "carnet",
+    status: (s) =>
+      s.closed ? "Couverture" : s.pages.length ? `Page ${s.pages[0]! + 1} sur ${s.total}` : "",
+  }}
+/>
+```
+
+`status` gets the book's state and returns the live line's text.
+
+## Reduced motion
+
+By default the book follows the device's "reduce motion" setting, and follows it live when it
+changes. With reduced motion:
+
+- every move is a single short fade (`fadeMs`, 230 ms by default): no page turns, no board
+  swings, no slide;
+- nothing follows the pointer, and no corner peeks;
+- taps, swipes, keys and the handle still step through the book.
+
+A site with its own motion switch can override the device with the `reduceMotion` prop:
+
+```tsx
+<Sketchbook pages={pages} reduceMotion={siteSettings.calm} aria-label="My book" />
+```
+
+Leave `reduceMotion` unset to follow the device.
+
+## See also
+
+- [Component reference](/reference/component/#interaction): every way to turn a page, by mouse,
+  touch and keyboard.
+- [Compatibility](/reference/compatibility/#browser-support): `inert` and the other features the
+  book relies on.

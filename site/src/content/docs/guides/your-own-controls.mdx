@@ -1,0 +1,110 @@
+---
+title: Your own controls
+description: Add Previous and Next buttons, a visible page line and chapter tabs, built on the book's handle and onChange.
+sidebar:
+  order: 2
+---
+
+The book draws only itself: the paper, the boards, and a hidden line read to screen readers.
+Buttons, a visible "page 3 of 12" line, chapter tabs: those are yours, styled like the rest of
+your page. You build them on two things:
+
+- **The handle** (`ref`): the book's moves, `next()`, `prev()`, `goToPage(i)`, `open()`,
+  `close()`.
+- **`onChange`**: where the book is, after each move.
+
+## Previous and Next
+
+```tsx
+"use client";
+
+import { useRef, useState } from "react";
+import { Sketchbook, type SketchbookHandle, type SketchbookState } from "@lassfar/sketchbook/react";
+
+export function Book({ pages }: { pages: React.ReactNode[] }) {
+  const book = useRef<SketchbookHandle>(null);
+  const [state, setState] = useState<SketchbookState | null>(null);
+
+  return (
+    <>
+      <Sketchbook ref={book} pages={pages} aria-label="My book" onChange={setState} />
+      <button
+        type="button"
+        aria-disabled={!state?.canPrev}
+        onClick={() => void (state?.canPrev && book.current?.prev())}
+      >
+        Previous
+      </button>
+      <button
+        type="button"
+        aria-disabled={!state?.canNext}
+        onClick={() => void (state?.canNext && book.current?.next())}
+      >
+        Next
+      </button>
+    </>
+  );
+}
+```
+
+- **Always add buttons.** A screen reader keeps the arrow keys for itself, so buttons are how its
+  users turn the pages.
+- **At the ends, use `aria-disabled="true"`**, not `disabled`: a disabled button drops the
+  keyboard's focus.
+- **Make them easy to hit:** a visible label, and a target of at least 24 × 24 px (44 is kinder).
+
+## A visible page line
+
+`onChange` gives a `SketchbookState`. Turn it into words:
+
+```tsx
+function line(s: SketchbookState | null): string {
+  if (!s) return "";
+  if (s.closed) return s.closed === "front" ? "Front cover" : "Back cover";
+  if (s.pages.length === 2) return `Pages ${s.pages[0]! + 1}–${s.pages[1]! + 1} of ${s.total}`;
+  if (s.pages.length === 1) return `Page ${s.pages[0]! + 1} of ${s.total}`;
+  return s.inside === "front" ? "Inside front cover" : "Inside back cover";
+}
+```
+
+The book already reads its place to screen readers, after each move. So the visible line is
+plain text: don't make it a live region too, or each move is announced twice.
+
+## Chapter tabs
+
+`goToPage(i)` goes to the spread (or page) that shows page `i`, 0-based:
+
+```tsx
+const chapters = [
+  { title: "Spring", page: 0 },
+  { title: "Summer", page: 6 },
+  { title: "Autumn", page: 12 },
+];
+
+<nav aria-label="Chapters">
+  {chapters.map((c) => (
+    <button key={c.title} type="button" onClick={() => void book.current?.goToPage(c.page)}>
+      {c.title}
+    </button>
+  ))}
+</nav>;
+```
+
+A far move fades to the position just before the target, then plays one real step: a page
+turn. Closed on the front, the board opens first.
+`goToPage` rejects with a `RangeError` for a page the book doesn't have.
+
+## How the moves queue
+
+- Each move returns a promise: `true` once it has played, `false` if there was nothing to do, or
+  if the call was replaced or cancelled.
+- A call made during a move waits for it to end. Only the latest waiting call is kept: three
+  quick `next()` calls play two steps (the first, then the last).
+- Calls made before the book is laid out wait for it.
+- `open()` goes to the first open position; `close()` closes the book on its front cover, from
+  wherever it is.
+
+## See also
+
+- [Component reference](/reference/component/#handle): the handle and the state, in full.
+- [Accessibility](/guides/accessibility/): what the book does for screen readers.
