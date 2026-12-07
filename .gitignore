@@ -17,3 +17,10 @@ CLAUDE.local.md
 # Logs and system files
 *.log
 .DS_Store
+
+# The website's generated pages and their download cache (site/scripts/generate.ts)
+site/.cache/
+site/public/generated/
+site/src/content/docs/reference/
+site/src/content/docs/changelog.md
+site/src/content/docs/how-it-works.md

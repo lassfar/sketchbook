@@ -4,9 +4,11 @@
   "description": "The website of @lassfar/sketchbook: docs, demos and a live book. Never published.",
   "type": "module",
   "scripts": {
-    "dev": "astro dev",
-    "check": "astro check",
-    "build": "astro check && astro build",
+    "generate": "node scripts/generate.ts",
+    "test": "node --test scripts/lib.test.ts",
+    "dev": "npm run generate && astro dev",
+    "check": "npm run generate && astro check",
+    "build": "npm run generate && npm test && astro check && astro build && node scripts/check-links.ts",
     "preview": "astro preview"
   },
   "dependencies": {

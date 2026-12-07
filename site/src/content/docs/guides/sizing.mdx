@@ -1,0 +1,99 @@
+---
+title: Sizing
+description: Make the book fit its box, cap its height, set the page's shape, and fill a full-screen dialog.
+sidebar:
+  order: 3
+---
+
+The book measures its box and fits inside it, keeping room for the boards, the focus ring and a
+lifted page. You decide the box; the book does the rest.
+
+## Fit the width (the default)
+
+With `fit="width"`, the book behaves like an image: it takes the width it's given, and its height
+follows from the page's shape.
+
+```tsx
+<div style={{ maxWidth: 960, marginInline: "auto" }}>
+  <Sketchbook pages={pages} aria-label="My book" />
+</div>
+```
+
+## Cap the height
+
+`maxHeight` caps the book's outer height, boards and focus ring included:
+
+| Value                  | The book                                                       |
+| ---------------------- | -------------------------------------------------------------- |
+| `"viewport"` (default) | Never taller than the window: the pages shrink to stay in view |
+| A number, like `480`   | Never taller than that many pixels                             |
+| `"none"`               | As tall as the width asks, even past the window                |
+
+## The page's size and shape
+
+- **`maxPageWidth`** (520 px by default): the widest a page grows.
+- **`pageRatio`** (0.71 by default): a page's width over its height. A square sketchbook is `1`;
+  a landscape one is above 1.
+- **`singleBelow`** (720 px): with `layout="auto"`, the box width below which the book shows one
+  page.
+
+```tsx
+<Sketchbook pages={pages} pageRatio={1} maxPageWidth={420} aria-label="Square sketchbook" />
+```
+
+## A full-screen dialog
+
+With `fit="contain"`, the book also fits the box's **height**. The box must have one, as a
+full-screen dialog does:
+
+```tsx
+<dialog open style={{ width: "100vw", height: "100dvh", maxWidth: "none", maxHeight: "none" }}>
+  <div style={{ height: "100%" }}>
+    <Sketchbook pages={pages} fit="contain" maxHeight="none" aria-label="My book" />
+  </div>
+</dialog>
+```
+
+`maxHeight="none"` lets the dialog's height decide, rather than the window's.
+
+## The scrollbar loop
+
+If the book's height brings up a scrollbar in its container, the box gets narrower, the book
+shrinks, the scrollbar goes, and so on. The book catches that loop and keeps the narrower size.
+You can also give the scrolling container `scrollbar-gutter: stable`, so its width doesn't
+change.
+
+## Reserve the space
+
+The book shows once it has measured its box in the browser. With `fit="width"`, the page around it
+grows when it appears. To avoid that jump, size the box in CSS from the start and let the book
+fill it with `fit="contain"`. This site's home page does it this way:
+
+```tsx
+<div className="book-wrap">
+  <div className="book-box">
+    <Sketchbook pages={pages} fit="contain" maxHeight="none" aria-label="My book" />
+  </div>
+</div>
+```
+
+```css
+.book-wrap {
+  container-type: inline-size; /* the box follows its own width, as the book does */
+}
+.book-box {
+  aspect-ratio: 3 / 2; /* two pages side by side */
+  max-height: 80svh;
+}
+@container (width < 720px) {
+  .book-box {
+    aspect-ratio: 4 / 5; /* one page, below singleBelow */
+  }
+}
+```
+
+## See also
+
+- [Component reference](/reference/component/#props): `fit`, `maxHeight`, `pageRatio` and the
+  rest.
+- [Pages and covers](/guides/pages-and-covers/): two pages or one.

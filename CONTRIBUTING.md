@@ -84,7 +84,8 @@ its own (`"private": true`): its dependencies stay in `site/`, and nothing in it
 cd site
 npm ci
 npm run dev       # the site, on http://localhost:4321
-npm run build     # astro check, then the static site in site/dist/
+npm test          # the generator's tests
+npm run build     # generate, test, astro check, build, then check every internal link
 npm run preview   # serves site/dist/
 ```
 
@@ -92,6 +93,15 @@ npm run preview   # serves site/dist/
   exact version, and imports it by its public names only. Dependabot bumps it after each release.
 - **Its pages describe released behaviour.** A change merged on `main` reaches the site's pages
   after its release, with that bump.
+- **The reference is generated, not written.** `npm run generate` (part of `dev` and `build`)
+  writes the reference pages from the installed release's README, the changelog from its
+  `CHANGELOG.md`, and the core and "How it works" pages from `docs/` at the release's git tag.
+  The output is git-ignored. The generator fails on a missing README section, a link the site
+  has no page for, or a core export without a row in `docs/core.md`; after the build, every
+  internal link and `#anchor` must resolve. A README heading or link that moves needs its entry
+  in `site/scripts/lib.ts` (`README_ANCHORS`).
+- **Guides are hand-written** (`site/src/content/docs/guides/`), task by task, and link to the
+  reference rather than repeat it.
 - The root's `npm run lint` and `npm run format:check` cover `site/` too, except its `.astro`
   files: `npm run build` type-checks those (`astro check`).
 
