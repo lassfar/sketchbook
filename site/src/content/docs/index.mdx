@@ -3,45 +3,26 @@ title: Sketchbook
 description: A sketchbook for the web. Paper pages fold from the corner you pull, between two boards that swing on their hinge.
 template: splash
 hero:
-  tagline: A sketchbook for the web. Paper pages fold from the corner you pull, between two boards that swing on their hinge.
+  title: Paper pages that fold from the corner you pull
+  tagline: A React component for books with paper pages and boards that swing on their hinge. It works with the keyboard, screen readers and reduced motion. No dependencies.
   actions:
     - text: Get started
       link: /getting-started/
       variant: primary
-    - text: See every state in Storybook
-      link: https://lassfar.github.io/sketchbook
-      variant: minimal
+    - text: Browse the demos
+      link: /demos/
+      variant: secondary
 ---
 
-import { Card, CardGrid, LinkCard } from "@astrojs/starlight/components";
+import HomeFeatures from "../../components/HomeFeatures.astro";
+import HomeNext from "../../components/HomeNext.astro";
+import HomeStart from "../../components/HomeStart.astro";
+import TemplateShelf from "../../components/TemplateShelf.astro";
 
-```sh
-npm install @lassfar/sketchbook
-```
+<HomeFeatures />
 
-<CardGrid>
-  <Card title="A real page turn" icon="open-book">
-    Pull any of the four corners. The paper follows your hand along a true fold line, then turns or
-    falls back when you let go.
-  </Card>
-  <Card title="For everyone" icon="approve-check">
-    Keyboard, screen readers, touch, and reduced motion, where every move becomes a short fade.
-  </Card>
-  <Card title="Small and free-standing" icon="puzzle">
-    No dependencies. A framework-free core, a React component built on it, and plain CSS tuned with
-    variables. Works with server rendering.
-  </Card>
-</CardGrid>
+<TemplateShelf />
 
-<CardGrid>
-  <LinkCard
-    title="Getting started"
-    description="Install it, show your first book, add your own buttons."
-    href="/getting-started/"
-  />
-  <LinkCard
-    title="The source on GitHub"
-    description="The README, the core, and how the fold is drawn."
-    href="https://github.com/lassfar/sketchbook"
-  />
-</CardGrid>
+<HomeStart />
+
+<HomeNext />

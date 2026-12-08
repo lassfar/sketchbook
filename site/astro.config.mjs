@@ -12,6 +12,9 @@ export default defineConfig({
       description:
         "A sketchbook for the web: paper pages that fold from the corner you pull. A React component and a framework-free core, with no dependencies.",
       favicon: "/favicon.svg",
+      // The site has its own dark theme. Dark Reader's recolouring made the book's ink unreadable on
+      // its paper, so the extension leaves the site alone.
+      head: [{ tag: "meta", attrs: { name: "darkreader-lock" } }],
       social: [
         { icon: "github", label: "GitHub", href: "https://github.com/lassfar/sketchbook" },
         { icon: "npm", label: "npm", href: "https://www.npmjs.com/package/@lassfar/sketchbook" },

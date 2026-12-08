@@ -1,10 +1,10 @@
 ---
 /**
  * Starlight's hero, replaced: the home page's title, tagline and actions (from its frontmatter,
- * as Starlight's own hero reads them; its image is left out), then the live book. The book's box
- * is sized by CSS before the island loads, so nothing shifts.
+ * as Starlight's own hero reads them; its image is left out), the install line, then the live
+ * book. The book's box is sized by CSS before the island loads, so nothing shifts.
  */
-import { LinkButton } from "@astrojs/starlight/components";
+import { Code, LinkButton } from "@astrojs/starlight/components";
 import DraftContentNotice from "@astrojs/starlight/components/DraftContentNotice.astro";
 import HeroBook from "./HeroBook.tsx";
 
@@ -29,6 +29,9 @@ const { title = data.title, tagline, actions = [] } = data.hero || {};
         </div>
       )
     }
+    <div class="install">
+      <Code code="npm install @lassfar/sketchbook" lang="sh" frame="code" />
+    </div>
   </div>
   <div class="tour-hero">
     <HeroBook client:load />
@@ -45,21 +48,44 @@ const { title = data.title, tagline, actions = [] } = data.hero || {};
     display: grid;
     justify-items: center;
     align-content: center;
-    gap: 1rem;
+    gap: var(--demo-gap-l);
     text-align: center;
   }
   .copy > * {
     max-width: 52ch;
   }
   h1 {
-    font-size: clamp(var(--sl-text-3xl), calc(0.25rem + 5vw), var(--sl-text-6xl));
-    line-height: var(--sl-line-height-headings);
+    font-family: var(--demo-serif);
+    font-size: clamp(2rem, 1.25rem + 3vw, 3rem);
+    line-height: 1.1;
+    letter-spacing: -0.01em;
     font-weight: 600;
+    text-wrap: balance;
     color: var(--sl-color-white);
   }
-  .tagline {
-    font-size: clamp(var(--sl-text-base), calc(0.0625rem + 2vw), var(--sl-text-xl));
+  /* After .copy > * (52ch), and as specific: the tagline and the install line are narrower. */
+  .copy > .tagline {
+    max-width: 42ch;
+    font-size: var(--sl-text-lg);
+    line-height: 1.6;
     color: var(--sl-color-gray-2);
+  }
+  /* Starlight's buttons, with the demos' corners, a 44px target and eased states. */
+  .actions :global(.sl-link-button) {
+    min-height: 44px;
+    border-radius: var(--demo-radius-box);
+    transition:
+      background-color var(--demo-fast) ease,
+      border-color var(--demo-fast) ease,
+      color var(--demo-fast) ease;
+  }
+  .copy > .install {
+    width: 100%;
+    max-width: 26rem;
+    text-align: start;
+  }
+  .install :global(.expressive-code) {
+    margin: 0;
   }
   .actions {
     display: flex;
@@ -77,7 +103,7 @@ const { title = data.title, tagline, actions = [] } = data.hero || {};
       --hero-width: min(100vw - 4rem, 84rem);
       width: var(--hero-width);
       margin-inline: calc((100% - var(--hero-width)) / 2);
-      grid-template-columns: minmax(16rem, 22rem) 1fr;
+      grid-template-columns: minmax(18rem, 26rem) 1fr;
       align-items: center;
       gap: 3rem;
     }
@@ -86,7 +112,7 @@ const { title = data.title, tagline, actions = [] } = data.hero || {};
       text-align: start;
     }
     .copy h1 {
-      font-size: var(--sl-text-5xl);
+      font-size: 2.75rem;
     }
     .actions {
       justify-content: flex-start;

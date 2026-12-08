@@ -15,7 +15,7 @@ const choices: { value: Motion; label: string; reduceMotion: boolean | undefined
 ];
 
 const pages = ["Morning", "Noon", "Evening", "Night"].map((time) => (
-  <article key={time} style={{ position: "absolute", inset: 0, padding: "14%", color: "#2a2622" }}>
+  <article key={time} className="demo-page">
     <p style={{ margin: 0, fontSize: "1.25em", fontWeight: 600 }}>{time}</p>
   </article>
 ));

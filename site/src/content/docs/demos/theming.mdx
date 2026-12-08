@@ -1,17 +1,22 @@
 ---
-title: "Colours"
-description: "The boards, the paper and the focus ring, set with CSS variables through the style prop."
+title: "Templates"
+description: "Eight sketchbook templates: the boards, the paper and the ink set with CSS variables through the style prop, and a cover of plain markup each."
 sidebar:
   order: 5
 ---
 
 import Demo from "../../../components/Demo.astro";
-import Navy from "../../../demos/theming/Demo.tsx";
+import Templates from "../../../demos/theming/Demo.tsx";
 
-The boards, the paper and the focus ring, set with CSS variables through the `style` prop.
+Eight sketchbooks from one component: kraft, forest linen, a watercolour pad with stickers, a
+riso zine, an architect's blueprint, a vintage ledger, a black artist book and a night book with
+black pages. Each template is a few CSS variables set through the `style` prop, and a cover of
+plain markup and CSS. The colours ease from one template to the next, and the book fades back in.
+On this site most templates also bring their own textures, set through `--sb-board-image` and
+`--sb-paper-image`.
 
 <Demo name="theming" open>
-  <Navy client:visible />
+  <Templates client:visible />
 </Demo>
 
 The guide that explains it: [Theming](/guides/theming/).

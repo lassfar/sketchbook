@@ -1,19 +1,119 @@
 /*
- * The demos' own styles: the bar of buttons, the option groups, the covers and the dialog. The
- * site loads this file, and each demo's StackBlitz project gets a copy, so the controls and covers
- * look the same in both. The site's colours (--sl-*) have plain fallbacks for StackBlitz; the
- * paper and leather textures are the site's own (site.css), so StackBlitz shows flat colours.
+ * The demos' own styles: the tokens, the buttons, the option groups, the covers and the dialog.
+ * The site loads this file on every page (the home book uses it too), and each demo's StackBlitz
+ * project gets a copy, so both look the same. The site's colours (--sl-*) have plain fallbacks
+ * here, once each, for StackBlitz; the paper and leather textures are the site's own (site.css),
+ * so StackBlitz shows flat colours.
  */
+
+/* ---------- Tokens ---------- */
+
+:root {
+  /* The book's palette: ink, paper labels and boards. Mode-stable: the book is paper either way. */
+  --demo-ink: #2a2622;
+  --demo-ink-soft: #4a4540; /* 7.5:1 on the paper */
+  --demo-label: #f3ecdd;
+  --demo-cream: #f3eee3;
+  --demo-plate: #efe6d2;
+  --demo-plate-rule: #7a5a36;
+  --demo-kraft: #b38b5d;
+  --demo-leather-dark: #5c3d26;
+  --demo-foil: #e8cc94; /* 6.5:1 on the dark leather (flat colour) */
+  --demo-sticker-red: #c2410c;
+  --demo-sticker-blue: #2f4858;
+  --demo-sticker-gold: #f4c84a;
+  --demo-sticker-note: #fff6bf;
+  --demo-band-red: #b33a2c;
+  --demo-paint-blue: #7fa7c9;
+  --demo-paint-pink: #e39b8f;
+  --demo-paint-yellow: #f2d27a;
+  --demo-riso-pink: #ff48b0;
+  --demo-riso-blue: #005a9c;
+  --demo-blueprint-line: #f2f6fa;
+  --demo-gold: #d9b871;
+
+  /* The controls: the site's theme colours, with one fallback each for StackBlitz. */
+  --demo-text: var(--sl-color-white, #1c1c1c);
+  --demo-text-dim: var(--sl-color-gray-2, #555);
+  --demo-line: var(--sl-color-gray-3, #767676); /* 3:1 or more on the page */
+  --demo-line-dim: var(--sl-color-gray-5, #d6d6d6);
+  --demo-surface: var(--sl-color-black, #fff);
+  --demo-accent: var(--sl-color-text-accent, #8a4b14);
+  --demo-on-accent: var(--sl-color-black, #fff); /* as on Starlight's primary button */
+  --demo-bg: var(--sl-color-bg, #fff);
+  --demo-text-sm: var(--sl-text-sm, 0.875rem);
+
+  --demo-serif: "Iowan Old Style", "Palatino Linotype", Georgia, serif;
+  --demo-sans: system-ui, sans-serif;
+
+  --demo-radius-box: 0.5rem; /* Starlight's own corners: search, cards, code */
+  --demo-radius-tag: 4px;
+  --demo-radius-label: 2px;
+
+  --demo-shadow-label: 0 1px 1px rgb(0 0 0 / 0.25), 0 3px 8px -2px rgb(0 0 0 / 0.25);
+  --demo-shadow-stuck: 0 2px 4px rgb(0 0 0 / 0.25);
+
+  --demo-gap-s: 0.5rem;
+  --demo-gap-m: 0.75rem;
+  --demo-gap-l: 1.25rem;
+  --demo-gap-xl: 1.5rem;
+
+  /* Nothing changes at once: hover and state changes ease, content fades. */
+  --demo-fast: 0.15s;
+  --demo-fade: 0.35s;
+  --demo-slow: 0.45s;
+}
 
 /* StackBlitz only: the page around the demo (on the site, the docs page is that). */
 main.demo {
   display: grid;
-  gap: 1.25rem;
+  gap: var(--demo-gap-l);
   max-width: 960px;
   margin: 0 auto;
   padding: 2rem 1rem;
-  font-family: system-ui, sans-serif;
+  font-family: var(--demo-sans);
 }
+
+/* The books in the demos speak in the book's serif. */
+.demo .sb {
+  font-family: var(--demo-serif);
+}
+
+/* A demo's page: the page's own ink on paper (the book sets no text colour). */
+.demo-page {
+  position: absolute;
+  inset: 0;
+  padding: 14%;
+  background: var(--demo-page-lines, none); /* ruled or grid pages: a template sets them */
+  color: var(--demo-ink);
+  transition: color var(--demo-slow) ease; /* a template changes the ink */
+}
+/* A book that changes its look all at once (a template) fades back in from half-visible. Two
+   names, used in turn, restart the animation on every change. */
+.demo-refresh-0 {
+  animation: demo-refresh-0 var(--demo-fade) ease backwards; /* no hold after: the book owns its opacity */
+}
+.demo-refresh-1 {
+  animation: demo-refresh-1 var(--demo-fade) ease backwards;
+}
+@keyframes demo-refresh-0 {
+  from {
+    opacity: 0.35;
+  }
+}
+@keyframes demo-refresh-1 {
+  from {
+    opacity: 0.35;
+  }
+}
+
+/* A book with controls above or below it. */
+.demo-stack {
+  display: grid;
+  gap: var(--demo-gap-l);
+}
+
+/* ---------- Buttons ---------- */
 
 /* A row of controls under or over a book. */
 .demo-bar {
@@ -21,57 +121,97 @@ main.demo {
   flex-wrap: wrap;
   align-items: center;
   justify-content: center;
-  gap: 0.75rem;
+  gap: var(--demo-gap-m);
 }
-.demo-bar button {
+
+/* Every button: the bars' plain buttons, and .demo-button elsewhere. All states live here. */
+:is(.demo-bar button, .demo-button) {
   min-width: 44px;
   min-height: 44px;
   padding: 0 1rem;
-  border: 1px solid var(--sl-color-gray-3, #767676); /* 3:1 or more on the page */
-  border-radius: 999px;
-  background: var(--sl-color-black, #fff);
-  color: var(--sl-color-white, #1c1c1c);
+  border: 1px solid var(--demo-line);
+  border-radius: var(--demo-radius-box);
+  background: var(--demo-surface);
+  color: var(--demo-text);
   font: inherit;
-  font-size: var(--sl-text-sm, 0.875rem);
+  font-size: var(--demo-text-sm);
   cursor: pointer;
+  transition:
+    border-color var(--demo-fast) ease,
+    color var(--demo-fast) ease,
+    background-color var(--demo-fast) ease;
 }
-.demo-bar button:hover {
-  border-color: var(--sl-color-white, #1c1c1c);
+/* Quiet: no fill at rest (a secondary action, such as Open in StackBlitz). */
+.demo-button.demo-button--quiet {
+  background: transparent;
 }
-.demo-bar button:focus-visible {
-  outline: 2px solid var(--sl-color-white, #1c1c1c); /* the full text colour, even when dimmed */
+:is(.demo-bar button, .demo-button):hover {
+  border-color: var(--demo-text);
+}
+:is(.demo-bar button, .demo-button):focus-visible {
+  outline: 2px solid var(--demo-text); /* the full text colour, even when dimmed */
   outline-offset: 2px;
 }
-/* The current chapter. */
-.demo-bar button[aria-current="true"] {
-  border-color: var(--sl-color-white, #1c1c1c);
-  font-weight: 600;
+/* The current one (a chapter): filled with the accent, as the sidebar marks the current page. */
+:is(.demo-bar button, .demo-button)[aria-current="true"] {
+  border-color: var(--demo-accent);
+  background: var(--demo-accent);
+  color: var(--demo-on-accent);
 }
-/* Unavailable at the ends: dimmed by colour (not opacity, which would dim the focus ring too),
-   and the pointer says so. Still focusable (aria-disabled). */
-.demo-bar button[aria-disabled="true"] {
-  border-color: var(--sl-color-gray-5, #d6d6d6);
-  color: var(--sl-color-gray-3, #8a8a8a);
+/* Unavailable at the ends: flat on the desk and dimmed by colour (not opacity, which would dim
+   the focus ring too), and the pointer says so. Still focusable (aria-disabled). */
+:is(.demo-bar button, .demo-button)[aria-disabled="true"] {
+  border-color: var(--demo-line-dim);
+  background: transparent;
+  color: var(--demo-line);
   cursor: default;
 }
-/* The visible page line: plain text (the book reads its own place to screen readers). */
-.demo-line {
-  min-width: 14ch;
-  color: var(--sl-color-gray-2, #555);
-  font-size: var(--sl-text-sm, 0.875rem);
-  text-align: center;
+/* Forced colours replace the fill and the dim: the system's own colours mark both states. */
+@media (forced-colors: active) {
+  :is(.demo-bar button, .demo-button)[aria-current="true"] {
+    forced-color-adjust: none;
+    border-color: Highlight;
+    background: Highlight;
+    color: HighlightText;
+  }
+  :is(.demo-bar button, .demo-button)[aria-current="true"]:focus-visible {
+    outline-color: CanvasText;
+  }
+  :is(.demo-bar button, .demo-button)[aria-disabled="true"] {
+    border-color: GrayText;
+    color: GrayText;
+  }
 }
 
-/* A choice between a few settings: native radio buttons in a fieldset. */
+/* The visible page line: plain text (the book reads its own place to screen readers). Wide enough
+   for "Pages 10–11 of 12", with even digits, so the buttons beside it don't move. */
+.demo-line {
+  min-width: 18ch;
+  color: var(--demo-text-dim);
+  font-size: var(--demo-text-sm);
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+}
+/* A narrow bar: the line on its own row above the buttons, rather than wrapping one button. */
+@media (max-width: 30rem) {
+  .demo-line {
+    flex-basis: 100%;
+    order: -1;
+    min-width: 0;
+  }
+}
+
+/* A choice between a few settings: native radio buttons in a fieldset, drawn as Starlight's tabs
+   (an underline, the accent under the chosen one). The radios stay real: arrow keys move the
+   choice, and the group keeps its name. */
 .demo-options {
   display: flex;
   flex-wrap: wrap;
   justify-content: center;
-  gap: 0 0.5rem;
   margin: 0;
   padding: 0;
   border: 0;
-  font-size: var(--sl-text-sm, 0.875rem);
+  font-size: var(--demo-text-sm);
 }
 .demo-options legend {
   width: 100%;
@@ -81,23 +221,61 @@ main.demo {
   text-align: center;
 }
 .demo-options label {
+  position: relative;
   display: inline-flex;
   align-items: center;
-  gap: 0.45rem;
   min-height: 44px;
-  padding: 0 0.5rem;
+  padding: 0 1.25rem;
+  border-bottom: 2px solid var(--demo-line-dim);
+  color: var(
+    --demo-text-dim
+  ); /* not gray-3, as Starlight's tabs: that is 4.49:1 on the dark desk */
+  cursor: pointer;
+  transition:
+    border-color var(--demo-fast) ease,
+    color var(--demo-fast) ease;
+}
+/* The radio itself is hidden from sight, not from the keyboard or assistive technology. */
+.demo-options input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
   cursor: pointer;
 }
-.demo-options input {
-  width: 1.1rem;
-  height: 1.1rem;
-  margin: 0;
-  accent-color: var(--sl-color-accent, #8a4b14);
+.demo-options label:hover {
+  color: var(--demo-text);
+}
+.demo-options label:has(input:checked) {
+  border-bottom-color: var(--demo-accent);
+  color: var(--demo-text);
+}
+.demo-options label:has(input:focus-visible) {
+  outline: 2px solid var(--demo-text);
+  outline-offset: 2px;
+}
+/* Narrow: tighter tabs, so short choices stay on one row (long ones wrap, each keeps its line). */
+@media (max-width: 30rem) {
+  .demo-options label {
+    padding: 0 0.75rem;
+  }
+}
+@media (forced-colors: active) {
+  .demo-options label:has(input:checked) {
+    border-bottom-color: Highlight;
+  }
 }
 
 /* ---------- The full-screen dialog demo ---------- */
 
+/* It fades in and out, and so does its backdrop. Browsers without discrete transitions open with
+   the fade (the animation below) and close at once. */
 .demo-dialog {
+  /* Its own place and layout, not only while [open]: they hold through the fade-out too. */
+  position: fixed;
+  inset: 0;
   box-sizing: border-box;
   width: 100%; /* the viewport, without the page's scrollbar (100vw would include it) */
   height: 100%;
@@ -106,20 +284,59 @@ main.demo {
   margin: 0;
   padding: 1rem;
   border: 0;
-  background: var(--sl-color-bg, #fff);
-  color: var(--sl-color-white, #1c1c1c);
-}
-.demo-dialog[open] {
-  display: grid;
+  background: var(--demo-bg);
+  color: var(--demo-text);
   /* The book keeps at least 16rem: on a very short window (400 % zoom, a phone on its side) the
      dialog scrolls rather than shrinking the book to nothing. */
   grid-template-rows: auto minmax(16rem, 1fr) auto;
   overflow: auto;
-  gap: 1rem;
-  animation: demo-fade-in 0.2s ease both;
+  gap: var(--demo-gap-m);
+  opacity: 0;
+  transition:
+    opacity var(--demo-fast) ease,
+    display var(--demo-fast) allow-discrete,
+    overlay var(--demo-fast) allow-discrete;
+}
+.demo-dialog[open] {
+  display: grid;
+  opacity: 1;
+}
+/* Only where discrete transitions are missing: the animation would also cancel the fade-out. */
+@supports not (transition-behavior: allow-discrete) {
+  .demo-dialog[open] {
+    animation: demo-fade-in var(--demo-fast) ease both;
+  }
 }
 .demo-dialog::backdrop {
-  background: rgb(0 0 0 / 0.6);
+  background-color: rgb(0 0 0 / 0);
+  transition:
+    background-color var(--demo-fast) ease,
+    display var(--demo-fast) allow-discrete,
+    overlay var(--demo-fast) allow-discrete;
+}
+.demo-dialog[open]::backdrop {
+  background-color: rgb(0 0 0 / 0.6);
+}
+@starting-style {
+  .demo-dialog[open] {
+    opacity: 0;
+  }
+  .demo-dialog[open]::backdrop {
+    background-color: rgb(0 0 0 / 0);
+  }
+}
+/* The top bar: the dialog's title, and Close. */
+.demo-dialog-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--demo-gap-m);
+}
+.demo-dialog-title {
+  margin: 0;
+  font-size: 1.125em;
+  font-weight: 600;
 }
 /* The book's box: the dialog's height, less its two bars. */
 .demo-dialog-book {
@@ -127,23 +344,64 @@ main.demo {
   height: 100%;
 }
 
+/* ---------- Paper labels: the home book's covers and the Covers demo ---------- */
+
+.paper-label {
+  padding: 0.75em 1.35em;
+  border-radius: var(--demo-radius-label);
+  background: var(--demo-label);
+  color: var(--demo-ink);
+  font-family: var(--demo-serif);
+  font-style: italic;
+  line-height: normal;
+  box-shadow: var(--demo-shadow-label);
+  transform: rotate(-1.6deg);
+}
+
 /* ---------- The Covers demo: four front covers, plain markup and CSS in the cover slot ---------- */
 
-/* The board's colour, registered so it can ease from one style to the next. */
+/* The book's colours, registered (with the package's defaults) so they can ease from one cover
+   style or template to the next. */
 @property --sb-board {
   syntax: "<color>";
   inherits: true;
   initial-value: #a07c55;
 }
-.demo-covers {
-  display: grid;
-  gap: 1.25rem;
+@property --sb-board-inside {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: #e2d9c6;
 }
-/* The package's own fade stays; the board colour eases too. */
-.demo-covers .sb {
+@property --sb-paper {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: #ece4d4;
+}
+@property --sb-blank {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: #e6dece;
+}
+@property --sb-edge-light {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: #eee6d6;
+}
+@property --sb-edge-dark {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: #ddd3c1;
+}
+/* The package's own fade stays; the colours ease too. */
+.demo-stack .sb {
   transition:
     opacity var(--sb-fade) ease,
-    --sb-board 0.45s ease;
+    --sb-board var(--demo-slow) ease,
+    --sb-board-inside var(--demo-slow) ease,
+    --sb-paper var(--demo-slow) ease,
+    --sb-blank var(--demo-slow) ease,
+    --sb-edge-light var(--demo-slow) ease,
+    --sb-edge-dark var(--demo-slow) ease;
 }
 
 /* A cover fills the board; its content fades in when the style changes (a new key). */
@@ -155,9 +413,9 @@ main.demo {
   place-content: center;
   justify-items: center;
   gap: 0.35em;
-  color: #2a2622; /* the board's own ink, not the page's text colour */
-  font-family: "Iowan Old Style", "Palatino Linotype", Georgia, serif;
-  animation: demo-fade-in 0.35s ease both;
+  color: var(--demo-ink); /* the board's own ink, not the page's text colour */
+  font-family: var(--demo-serif);
+  animation: demo-fade-in var(--demo-fade) ease both;
 }
 @keyframes demo-fade-in {
   from {
@@ -173,31 +431,20 @@ main.demo {
   letter-spacing: 0.22em;
   text-transform: uppercase;
 }
+.cover .paper-label {
+  font-size: clamp(0.9rem, 6cqi, 1.4rem);
+}
+.cover .paper-label--small {
+  font-size: clamp(0.7rem, 4cqi, 0.9rem);
+}
 
 /* Debossed: gold foil pressed into the leather (a dark edge above, a light one below). */
 .cover-title--pressed,
 .cover-sub--pressed {
-  color: #e8cc94; /* 6.5:1 on the dark leather (flat colour) */
+  color: var(--demo-foil);
   text-shadow:
     0 -1px 0 rgb(0 0 0 / 0.5),
     0 1px 0 rgb(255 255 255 / 0.14);
-}
-
-/* A paper label, as on the home page's book. */
-.cover-label {
-  padding: 0.7em 1.3em;
-  border-radius: 2px;
-  background: #f3ecdd;
-  color: #2a2622;
-  font-size: clamp(0.9rem, 6cqi, 1.4rem);
-  font-style: italic;
-  box-shadow:
-    0 1px 1px rgb(0 0 0 / 0.25),
-    0 3px 8px -2px rgb(0 0 0 / 0.25);
-  transform: rotate(-1.6deg);
-}
-.cover-label--small {
-  font-size: clamp(0.7rem, 4cqi, 0.9rem);
 }
 
 /* Elastic band: a dark strap near the opening edge, with its shadow on the board. */
@@ -218,9 +465,9 @@ main.demo {
   position: absolute;
   display: grid;
   place-items: center;
-  font-family: system-ui, sans-serif;
+  font-family: var(--demo-sans);
   font-weight: 700;
-  box-shadow: 0 2px 4px rgb(0 0 0 / 0.25);
+  box-shadow: var(--demo-shadow-stuck);
 }
 .sticker--round {
   top: 16%;
@@ -228,7 +475,7 @@ main.demo {
   width: 34cqi;
   aspect-ratio: 1;
   border-radius: 50%;
-  background: #c2410c;
+  background: var(--demo-sticker-red);
   color: #fff; /* 5:1 */
   font-size: clamp(0.75rem, 6.5cqi, 1.1rem);
   transform: rotate(-12deg);
@@ -236,7 +483,7 @@ main.demo {
 .sticker--star {
   top: 18%;
   right: 16%;
-  color: #f4c84a;
+  color: var(--demo-sticker-gold);
   font-size: clamp(1.5rem, 20cqi, 3.5rem);
   box-shadow: none;
   text-shadow: 0 2px 3px rgb(0 0 0 / 0.3);
@@ -246,9 +493,9 @@ main.demo {
   bottom: 30%;
   left: 18%;
   padding: 0.35em 0.8em;
-  border-radius: 4px;
-  background: #2f4858;
-  color: #f3eee3; /* 8:1 */
+  border-radius: var(--demo-radius-tag);
+  background: var(--demo-sticker-blue);
+  color: var(--demo-cream); /* 8:1 */
   font-size: clamp(0.75rem, 6cqi, 1.1rem);
   transform: rotate(6deg);
 }
@@ -256,8 +503,8 @@ main.demo {
   bottom: 13%;
   right: 10%;
   padding: 0.6em 0.9em;
-  background: #fff6bf;
-  color: #2a2622;
+  background: var(--demo-sticker-note);
+  color: var(--demo-ink);
   font-size: clamp(0.65rem, 4.5cqi, 0.9rem);
   font-style: italic;
   font-weight: 400;
@@ -274,10 +521,237 @@ main.demo {
   justify-items: center;
   gap: 0.3em;
   padding: 0.9em 1.5em;
-  border: 3px double #7a5a36;
-  background: #efe6d2;
-  color: #2a2622;
-  box-shadow: 0 2px 6px rgb(0 0 0 / 0.3);
+  border: 3px double var(--demo-plate-rule);
+  background: var(--demo-plate);
+  color: var(--demo-ink);
+  box-shadow: var(--demo-shadow-stuck);
+}
+
+/* ---------- The Theming demo's templates (the covers not shared with the Covers demo) ---------- */
+
+/* Forest: a title framed in a cream rule, stamped on the cloth. */
+.cover-frame {
+  padding: 0.6em 1.1em;
+  border: 2px solid var(--demo-cream);
+  color: var(--demo-cream);
+  font-size: clamp(0.9rem, 7cqi, 1.5rem);
+  font-style: italic;
+  letter-spacing: 0.04em;
+}
+
+/* Black: a number pressed into the board without foil (blind), and a red band. */
+.cover-title--blind {
+  color: #a3a3a3; /* 6:1 on the black board (flat colour) */
+  text-shadow:
+    0 -1px 0 rgb(0 0 0 / 0.6),
+    0 1px 0 rgb(255 255 255 / 0.12);
+}
+.cover-band--red {
+  background: linear-gradient(90deg, #7a2219, var(--demo-band-red) 45%, #7a2219);
+}
+
+/* Watercolour: soft paint blots under three cute stickers and a strip of washi tape. */
+.blot {
+  position: absolute;
+  border-radius: 48% 52% 45% 55% / 55% 45% 55% 45%;
+  /* A wash: pale in the middle, the paint pooled at the edge, then a soft fade. */
+  background: radial-gradient(
+    closest-side,
+    color-mix(in srgb, var(--paint) 55%, transparent) 55%,
+    var(--paint) 86%,
+    transparent 100%
+  );
+  opacity: 0.75;
+  mix-blend-mode: multiply;
+}
+.blot--blue {
+  top: 12%;
+  left: 10%;
+  width: 46cqi;
+  aspect-ratio: 1.1;
+  --paint: var(--demo-paint-blue);
+}
+.blot--pink {
+  top: 38%;
+  left: 42%;
+  width: 40cqi;
+  aspect-ratio: 1;
+  --paint: var(--demo-paint-pink);
+  transform: rotate(20deg);
+}
+.blot--yellow {
+  bottom: 12%;
+  left: 14%;
+  width: 32cqi;
+  aspect-ratio: 1.2;
+  --paint: var(--demo-paint-yellow);
+  transform: rotate(-15deg);
+}
+.cute {
+  position: absolute;
+  height: auto;
+  filter: drop-shadow(0 1px 2px rgb(0 0 0 / 0.25));
+}
+.cute--cloud {
+  top: 9%;
+  right: 7%;
+  width: 38cqi;
+  transform: rotate(6deg);
+}
+.cute--heart {
+  bottom: 11%;
+  right: 13%;
+  width: 24cqi;
+  transform: rotate(10deg);
+}
+.cute--sparkle {
+  top: 44%;
+  left: 8%;
+  width: 17cqi;
+  transform: rotate(-12deg);
+}
+.tape {
+  position: relative; /* above the blots */
+  padding: 0.35em 1em;
+  background: repeating-linear-gradient(
+    45deg,
+    rgb(255 255 255 / 0.7) 0 6px,
+    rgb(255 236 240 / 0.7) 6px 12px
+  );
+  color: var(--demo-ink);
+  font-size: clamp(0.85rem, 6.5cqi, 1.3rem);
+  font-style: italic;
+  box-shadow: 0 1px 2px rgb(0 0 0 / 0.15);
+  transform: rotate(-4deg);
+}
+
+/* Riso: a pink halftone sun and bold blue type printed slightly out of register. */
+.riso-sun {
+  position: absolute;
+  top: -6%;
+  right: -10%;
+  width: 62cqi;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: radial-gradient(circle, var(--demo-riso-pink) 0 35%, transparent 37%) 0 0 / 7px 7px;
+  mix-blend-mode: multiply;
+}
+.riso-title {
+  position: absolute;
+  left: 12%;
+  bottom: 22%;
+  max-width: 2.2ch; /* two letters a line: ZI / NE */
+  color: var(--demo-riso-blue); /* 6:1 on the card; the pink never carries text (2.6:1) */
+  font: 900 clamp(2rem, 26cqi, 4.5rem) / 0.9 var(--demo-sans);
+  overflow-wrap: anywhere;
+  text-transform: uppercase;
+  text-shadow: 3px 2px 0 var(--demo-riso-pink);
+}
+.riso-issue {
+  position: absolute;
+  left: 13%;
+  bottom: 10%;
+  color: var(--demo-riso-blue);
+  font: 600 clamp(0.6rem, 4.5cqi, 0.85rem) var(--demo-sans);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+/* Blueprint: a white grid over the cloth, a drawing in thin lines, a title block. */
+.cover--blueprint {
+  background:
+    linear-gradient(rgb(255 255 255 / 0.14) 1px, transparent 1px) 0 0 / 10% 7.14%,
+    linear-gradient(90deg, rgb(255 255 255 / 0.14) 1px, transparent 1px) 0 0 / 10% 7.14%;
+  /* Percentages of the cover itself: square cells on a 5:7 board (cqi here would measure the
+     window, as the cover is its own container). */
+  color: var(--demo-blueprint-line); /* 8:1 on the board */
+}
+.plan-drawing {
+  position: absolute;
+  top: 12%;
+  left: 12%;
+  width: 60cqi;
+}
+.plan-block {
+  position: absolute;
+  right: 8%;
+  bottom: 8%;
+  display: grid;
+  width: 52cqi;
+  border: 1.5px solid currentColor;
+  font-family: var(--demo-sans);
+  text-align: center;
+}
+.plan-title {
+  padding: 0.3em 0;
+  font-family: var(--demo-serif);
+  font-size: clamp(1rem, 10cqi, 2rem);
+}
+.plan-sheet {
+  padding: 0.4em 0;
+  border-top: 1.5px solid currentColor;
+  font-size: clamp(0.5rem, 3.6cqi, 0.75rem);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+/* Ledger: leather corners at the opening edge and a black label ruled in gold. */
+.ledger-corner {
+  position: absolute;
+  right: 0;
+  width: 26cqi;
+  aspect-ratio: 1;
+  background: linear-gradient(135deg, rgb(255 255 255 / 0.08), transparent 60%) #3a1818;
+}
+.ledger-corner--top {
+  top: 0;
+  clip-path: polygon(0 0, 100% 0, 100% 100%);
+}
+.ledger-corner--bottom {
+  bottom: 0;
+  clip-path: polygon(100% 0, 100% 100%, 0 100%);
+}
+.cover--ledger {
+  place-content: start center;
+  padding-top: 24%;
+}
+.ledger-label {
+  display: grid;
+  justify-items: center;
+  gap: 0.35em;
+  padding: 0.9em 1.4em;
+  border: 3px double var(--demo-gold);
+  background: #1c1a17;
+  color: var(--demo-gold); /* 9:1 on the label */
+}
+.ledger-title {
+  font-size: clamp(0.9rem, 8cqi, 1.6rem);
+  letter-spacing: 0.3em;
+  text-transform: uppercase;
+}
+.ledger-sub {
+  font-size: clamp(0.55rem, 3.8cqi, 0.8rem);
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+}
+
+/* Nocturne: a moon and a constellation over the night-blue board. */
+.night-sky {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.cover--nocturne {
+  place-content: end center;
+  padding-bottom: 16%;
+}
+.night-title {
+  position: relative;
+  color: #ece8df; /* 11:1 on the board */
+  font-size: clamp(0.8rem, 6cqi, 1.3rem);
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
 }
 
 /* The back cover: the same small label for every style. */

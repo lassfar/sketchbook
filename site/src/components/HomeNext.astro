@@ -1,0 +1,30 @@
+---
+/** The home page's last section: where to go from here. */
+import { CardGrid, LinkCard } from "@astrojs/starlight/components";
+---
+
+<section class="home-section home-next not-content" aria-labelledby="where-next">
+  <h2 id="where-next" class="home-h2">Where next</h2>
+  <CardGrid>
+    <LinkCard
+      title="Getting started"
+      description="Install it, show your first book, add your own buttons."
+      href="/getting-started/"
+    />
+    <LinkCard
+      title="All demos"
+      description="Eight live books, each with its source and Open in StackBlitz."
+      href="/demos/"
+    />
+    <LinkCard
+      title="Every state in Storybook"
+      description="Every state of the book, to try by hand."
+      href="https://lassfar.github.io/sketchbook"
+    />
+    <LinkCard
+      title="The source on GitHub"
+      description="The README, the core, and how the fold is drawn."
+      href="https://github.com/lassfar/sketchbook"
+    />
+  </CardGrid>
+</section>
