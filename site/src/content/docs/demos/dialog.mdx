@@ -1,0 +1,17 @@
+---
+title: "Full screen"
+description: "A button opens the book in a full-screen dialog."
+sidebar:
+  order: 4
+---
+
+import Demo from "../../../components/Demo.astro";
+import FullScreen from "../../../demos/dialog/Demo.tsx";
+
+A button opens the book in a full-screen dialog. Esc or Close brings you back, with the focus on the button.
+
+<Demo name="dialog" open>
+  <FullScreen client:visible />
+</Demo>
+
+The guide that explains it: [Sizing](/guides/sizing/).

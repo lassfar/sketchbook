@@ -6,7 +6,7 @@ import "@lassfar/sketchbook/style.css";
 
 const pages = ["Monday", "Tuesday", "Wednesday", "Thursday"].map((day) => (
   <article key={day} style={{ position: "absolute", inset: 0, padding: "12%", color: "#2a2622" }}>
-    <h3>{day}</h3>
+    <p style={{ margin: 0, fontSize: "1.25em", fontWeight: 600 }}>{day}</p>
   </article>
 ));
 
@@ -29,7 +29,7 @@ const cover = (
   </p>
 );
 
-export function Diary() {
+export default function Diary() {
   const book = useRef<SketchbookHandle>(null);
   const [state, setState] = useState<SketchbookState | null>(null);
 

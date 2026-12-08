@@ -1,0 +1,17 @@
+---
+title: "Covers"
+description: "Four front covers, each plain markup and CSS in the cover slot."
+sidebar:
+  order: 6
+---
+
+import Demo from "../../../components/Demo.astro";
+import Covers from "../../../demos/covers/Demo.tsx";
+
+Four front covers, each plain markup and CSS in the `cover` slot. Two of them also change the boards' colour, which eases from one to the next.
+
+<Demo name="covers" open>
+  <Covers client:visible />
+</Demo>
+
+The guide that explains it: [Theming](/guides/theming/#covers).

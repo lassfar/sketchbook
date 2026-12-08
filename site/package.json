@@ -5,7 +5,7 @@
   "type": "module",
   "scripts": {
     "generate": "node scripts/generate.ts",
-    "test": "node --test scripts/lib.test.ts",
+    "test": "node --test scripts/lib.test.ts src/lib/stackblitz.test.ts",
     "dev": "npm run generate && astro dev",
     "check": "npm run generate && astro check",
     "build": "npm run generate && npm test && astro check && astro build && node scripts/check-links.ts",

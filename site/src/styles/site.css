@@ -166,9 +166,9 @@
   font-size: clamp(0.7rem, 3cqi, 0.875rem);
 }
 
-/* The bar a project adds under its book: Previous, the line, Next. */
-.tour-bar,
-.demo-bar {
+/* The bar a project adds under its book: Previous, the line, Next. (The demos' own bar is in
+   src/demos/demo.css, shared with their StackBlitz projects.) */
+.tour-bar {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
@@ -181,7 +181,7 @@
   font-size: var(--sl-text-sm);
   text-align: center;
 }
-:is(.tour-bar, .demo-bar) button {
+.tour-bar button {
   min-width: 44px;
   min-height: 44px;
   padding: 0 1rem;
@@ -193,17 +193,21 @@
   font-size: var(--sl-text-sm);
   cursor: pointer;
 }
-:is(.tour-bar, .demo-bar) button:hover {
+.tour-bar button:hover {
   border-color: var(--sl-color-white);
 }
 /* Unavailable at the ends: dimmed, and the pointer says so. Still focusable (aria-disabled). */
-:is(.tour-bar, .demo-bar) button[aria-disabled="true"] {
-  opacity: 0.45;
+.tour-bar button[aria-disabled="true"] {
+  border-color: var(--sl-color-gray-5);
+  color: var(--sl-color-gray-3);
   cursor: default;
 }
 
 /* A live demo inside a docs page: a quiet desk for the book, its bar underneath. */
 .demo {
+  /* A two-page book closed on its back cover shifts half a page right (a known package issue, to
+     be fixed in the package): clipped here so the docs page never scrolls sideways. */
+  overflow-x: clip;
   display: grid;
   gap: 1.25rem;
   margin-block: 1.5rem;
@@ -211,4 +215,41 @@
   border: 1px solid var(--sl-color-hairline);
   border-radius: 0.5rem;
   background: var(--sl-color-bg-nav);
+}
+
+/* Under a demo: Open in StackBlitz (a form button, styled as a link-like pill) and the GitHub link. */
+.demo-links {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 1.25rem;
+  margin-top: -0.75rem;
+  margin-bottom: 1rem;
+  font-size: var(--sl-text-sm);
+}
+.demo-links form {
+  margin: 0;
+}
+.demo-links button {
+  min-height: 44px;
+  padding: 0 1rem;
+  border: 1px solid var(--sl-color-gray-3);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--sl-color-white);
+  font: inherit;
+  cursor: pointer;
+}
+.demo-links button:hover {
+  border-color: var(--sl-color-white);
+}
+.demo-links a {
+  color: var(--sl-color-text-accent);
+}
+.demo-source {
+  margin-bottom: 1.5rem;
+}
+.demo-source summary {
+  cursor: pointer;
+  font-size: var(--sl-text-sm);
 }

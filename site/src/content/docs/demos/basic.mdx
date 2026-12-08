@@ -1,0 +1,17 @@
+---
+title: "A first book"
+description: "The quick start: a diary with a cover, and Previous and Next under it."
+sidebar:
+  order: 1
+---
+
+import Demo from "../../../components/Demo.astro";
+import Diary from "../../../demos/basic/Demo.tsx";
+
+The quick start: a diary with a cover, and Previous and Next under it. Pull a corner, or use the buttons.
+
+<Demo name="basic" open>
+  <Diary client:visible />
+</Demo>
+
+The guide that explains it: [Getting started](/getting-started/).

@@ -3,9 +3,9 @@ title: Getting started
 description: Install the package, show your first book, and add your own buttons to turn its pages.
 ---
 
-import { Aside, Code, Steps } from "@astrojs/starlight/components";
-import { Diary } from "../../demos/basic/Demo.tsx";
-import diarySource from "../../demos/basic/Demo.tsx?raw";
+import { Aside, Steps } from "@astrojs/starlight/components";
+import Demo from "../../components/Demo.astro";
+import Diary from "../../demos/basic/Demo.tsx";
 
 ## Install
 
@@ -21,11 +21,9 @@ works without it.
 A book is a list of pages, and a cover if you like. Here is a small diary, with buttons to turn
 its pages. Pull a corner, or use the buttons:
 
-<div class="demo not-content">
+<Demo name="basic" open>
   <Diary client:visible />
-</div>
-
-<Code code={diarySource} lang="tsx" title="Diary.tsx" />
+</Demo>
 
 <Steps>
 
@@ -42,7 +40,7 @@ its pages. Pull a corner, or use the buttons:
 
 <Aside title="In a Next.js app">
   The package's React entry starts with `"use client"`, so a server file can import it. A file of
-  your own that uses hooks, like `Diary.tsx` above, needs `"use client"` at its top too.
+  your own that uses hooks, like the demo's file above, needs `"use client"` at its top too.
 </Aside>
 
 ## Your own buttons

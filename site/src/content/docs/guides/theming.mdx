@@ -5,8 +5,16 @@ sidebar:
   order: 4
 ---
 
+import Demo from "../../../components/Demo.astro";
+import Navy from "../../../demos/theming/Demo.tsx";
+import Covers from "../../../demos/covers/Demo.tsx";
+
 The book's look comes from plain CSS, tuned with `--sb-*` variables. What's on the pages is your
 own React and your own CSS; the book itself changes only through its variables.
+
+<Demo name="theming">
+  <Navy client:visible />
+</Demo>
 
 ## Where to set the variables
 
@@ -92,6 +100,32 @@ stand out from your page, set it, on the book or any parent:
 ```css
 .sb {
   --sb-focus: #1d4ed8;
+}
+```
+
+## Covers
+
+A cover is your own markup in the `cover` slot: a title, a label, stickers, a band. Lay it out
+like a page (`position: absolute; inset: 0`), and change the boards themselves through the
+variables. Here, four styles share one book; two of them also set `--sb-board`:
+
+<Demo name="covers">
+  <Covers client:visible />
+</Demo>
+
+The board's colour eases from one style to the next because the demo registers it as a colour
+and adds it to the book's `transition`, keeping the package's own `opacity` fade:
+
+```css
+@property --sb-board {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: #a07c55;
+}
+.my-covers .sb {
+  transition:
+    opacity var(--sb-fade) ease,
+    --sb-board 0.45s ease;
 }
 ```
 

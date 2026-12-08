@@ -1,0 +1,287 @@
+/*
+ * The demos' own styles: the bar of buttons, the option groups, the covers and the dialog. The
+ * site loads this file, and each demo's StackBlitz project gets a copy, so the controls and covers
+ * look the same in both. The site's colours (--sl-*) have plain fallbacks for StackBlitz; the
+ * paper and leather textures are the site's own (site.css), so StackBlitz shows flat colours.
+ */
+
+/* StackBlitz only: the page around the demo (on the site, the docs page is that). */
+main.demo {
+  display: grid;
+  gap: 1.25rem;
+  max-width: 960px;
+  margin: 0 auto;
+  padding: 2rem 1rem;
+  font-family: system-ui, sans-serif;
+}
+
+/* A row of controls under or over a book. */
+.demo-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 0.75rem;
+}
+.demo-bar button {
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0 1rem;
+  border: 1px solid var(--sl-color-gray-3, #767676); /* 3:1 or more on the page */
+  border-radius: 999px;
+  background: var(--sl-color-black, #fff);
+  color: var(--sl-color-white, #1c1c1c);
+  font: inherit;
+  font-size: var(--sl-text-sm, 0.875rem);
+  cursor: pointer;
+}
+.demo-bar button:hover {
+  border-color: var(--sl-color-white, #1c1c1c);
+}
+.demo-bar button:focus-visible {
+  outline: 2px solid var(--sl-color-white, #1c1c1c); /* the full text colour, even when dimmed */
+  outline-offset: 2px;
+}
+/* The current chapter. */
+.demo-bar button[aria-current="true"] {
+  border-color: var(--sl-color-white, #1c1c1c);
+  font-weight: 600;
+}
+/* Unavailable at the ends: dimmed by colour (not opacity, which would dim the focus ring too),
+   and the pointer says so. Still focusable (aria-disabled). */
+.demo-bar button[aria-disabled="true"] {
+  border-color: var(--sl-color-gray-5, #d6d6d6);
+  color: var(--sl-color-gray-3, #8a8a8a);
+  cursor: default;
+}
+/* The visible page line: plain text (the book reads its own place to screen readers). */
+.demo-line {
+  min-width: 14ch;
+  color: var(--sl-color-gray-2, #555);
+  font-size: var(--sl-text-sm, 0.875rem);
+  text-align: center;
+}
+
+/* A choice between a few settings: native radio buttons in a fieldset. */
+.demo-options {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0 0.5rem;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  font-size: var(--sl-text-sm, 0.875rem);
+}
+.demo-options legend {
+  width: 100%;
+  margin-bottom: 0.25rem;
+  padding: 0;
+  font-weight: 600;
+  text-align: center;
+}
+.demo-options label {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  min-height: 44px;
+  padding: 0 0.5rem;
+  cursor: pointer;
+}
+.demo-options input {
+  width: 1.1rem;
+  height: 1.1rem;
+  margin: 0;
+  accent-color: var(--sl-color-accent, #8a4b14);
+}
+
+/* ---------- The full-screen dialog demo ---------- */
+
+.demo-dialog {
+  box-sizing: border-box;
+  width: 100%; /* the viewport, without the page's scrollbar (100vw would include it) */
+  height: 100%;
+  max-width: none;
+  max-height: none;
+  margin: 0;
+  padding: 1rem;
+  border: 0;
+  background: var(--sl-color-bg, #fff);
+  color: var(--sl-color-white, #1c1c1c);
+}
+.demo-dialog[open] {
+  display: grid;
+  /* The book keeps at least 16rem: on a very short window (400 % zoom, a phone on its side) the
+     dialog scrolls rather than shrinking the book to nothing. */
+  grid-template-rows: auto minmax(16rem, 1fr) auto;
+  overflow: auto;
+  gap: 1rem;
+  animation: demo-fade-in 0.2s ease both;
+}
+.demo-dialog::backdrop {
+  background: rgb(0 0 0 / 0.6);
+}
+/* The book's box: the dialog's height, less its two bars. */
+.demo-dialog-book {
+  min-height: 0;
+  height: 100%;
+}
+
+/* ---------- The Covers demo: four front covers, plain markup and CSS in the cover slot ---------- */
+
+/* The board's colour, registered so it can ease from one style to the next. */
+@property --sb-board {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: #a07c55;
+}
+.demo-covers {
+  display: grid;
+  gap: 1.25rem;
+}
+/* The package's own fade stays; the board colour eases too. */
+.demo-covers .sb {
+  transition:
+    opacity var(--sb-fade) ease,
+    --sb-board 0.45s ease;
+}
+
+/* A cover fills the board; its content fades in when the style changes (a new key). */
+.cover {
+  position: absolute;
+  inset: 0;
+  container-type: inline-size;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 0.35em;
+  color: #2a2622; /* the board's own ink, not the page's text colour */
+  font-family: "Iowan Old Style", "Palatino Linotype", Georgia, serif;
+  animation: demo-fade-in 0.35s ease both;
+}
+@keyframes demo-fade-in {
+  from {
+    opacity: 0;
+  }
+}
+.cover-title {
+  font-size: clamp(1.1rem, 11cqi, 2.4rem);
+  letter-spacing: 0.05em;
+}
+.cover-sub {
+  font-size: clamp(0.7rem, 4.5cqi, 0.95rem);
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+}
+
+/* Debossed: gold foil pressed into the leather (a dark edge above, a light one below). */
+.cover-title--pressed,
+.cover-sub--pressed {
+  color: #e8cc94; /* 6.5:1 on the dark leather (flat colour) */
+  text-shadow:
+    0 -1px 0 rgb(0 0 0 / 0.5),
+    0 1px 0 rgb(255 255 255 / 0.14);
+}
+
+/* A paper label, as on the home page's book. */
+.cover-label {
+  padding: 0.7em 1.3em;
+  border-radius: 2px;
+  background: #f3ecdd;
+  color: #2a2622;
+  font-size: clamp(0.9rem, 6cqi, 1.4rem);
+  font-style: italic;
+  box-shadow:
+    0 1px 1px rgb(0 0 0 / 0.25),
+    0 3px 8px -2px rgb(0 0 0 / 0.25);
+  transform: rotate(-1.6deg);
+}
+.cover-label--small {
+  font-size: clamp(0.7rem, 4cqi, 0.9rem);
+}
+
+/* Elastic band: a dark strap near the opening edge, with its shadow on the board. */
+.cover-band {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  right: 11%;
+  width: 5.5%;
+  background: linear-gradient(90deg, #1d1a17, #3b342e 45%, #1d1a17);
+  box-shadow:
+    -2px 0 4px rgb(0 0 0 / 0.35),
+    2px 0 3px rgb(0 0 0 / 0.2);
+}
+
+/* Stickers on kraft: each a small shape of its own. */
+.sticker {
+  position: absolute;
+  display: grid;
+  place-items: center;
+  font-family: system-ui, sans-serif;
+  font-weight: 700;
+  box-shadow: 0 2px 4px rgb(0 0 0 / 0.25);
+}
+.sticker--round {
+  top: 16%;
+  left: 14%;
+  width: 34cqi;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: #c2410c;
+  color: #fff; /* 5:1 */
+  font-size: clamp(0.75rem, 6.5cqi, 1.1rem);
+  transform: rotate(-12deg);
+}
+.sticker--star {
+  top: 18%;
+  right: 16%;
+  color: #f4c84a;
+  font-size: clamp(1.5rem, 20cqi, 3.5rem);
+  box-shadow: none;
+  text-shadow: 0 2px 3px rgb(0 0 0 / 0.3);
+  transform: rotate(10deg);
+}
+.sticker--tag {
+  bottom: 30%;
+  left: 18%;
+  padding: 0.35em 0.8em;
+  border-radius: 4px;
+  background: #2f4858;
+  color: #f3eee3; /* 8:1 */
+  font-size: clamp(0.75rem, 6cqi, 1.1rem);
+  transform: rotate(6deg);
+}
+.sticker--note {
+  bottom: 13%;
+  right: 10%;
+  padding: 0.6em 0.9em;
+  background: #fff6bf;
+  color: #2a2622;
+  font-size: clamp(0.65rem, 4.5cqi, 0.9rem);
+  font-style: italic;
+  font-weight: 400;
+  transform: rotate(-4deg);
+}
+
+/* Title plate: a framed paper plate in the upper third. */
+.cover--plate {
+  place-content: start center;
+  padding-top: 22%;
+}
+.cover-plate {
+  display: grid;
+  justify-items: center;
+  gap: 0.3em;
+  padding: 0.9em 1.5em;
+  border: 3px double #7a5a36;
+  background: #efe6d2;
+  color: #2a2622;
+  box-shadow: 0 2px 6px rgb(0 0 0 / 0.3);
+}
+
+/* The back cover: the same small label for every style. */
+.cover--back {
+  place-content: end center;
+  padding-bottom: 12%;
+}

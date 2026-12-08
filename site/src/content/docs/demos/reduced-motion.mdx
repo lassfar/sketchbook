@@ -1,0 +1,17 @@
+---
+title: "Reduced motion"
+description: "A site's own motion switch."
+sidebar:
+  order: 7
+---
+
+import Demo from "../../../components/Demo.astro";
+import Motion from "../../../demos/reduced-motion/Demo.tsx";
+
+A site's own motion switch. "Calm" turns every move into a short fade; "Device setting" follows your system, live.
+
+<Demo name="reduced-motion" open>
+  <Motion client:visible />
+</Demo>
+
+The guide that explains it: [Accessibility](/guides/accessibility/#reduced-motion).
