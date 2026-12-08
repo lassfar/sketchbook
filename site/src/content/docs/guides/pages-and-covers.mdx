@@ -5,6 +5,9 @@ sidebar:
   order: 1
 ---
 
+import Demo from "../../../components/Demo.astro";
+import Layouts from "../../../demos/layout/Demo.tsx";
+
 A book is your pages, between two boards. Each board has an outside and an inside, so a book has
 five kinds of faces. All of them are optional except the pages.
 
@@ -51,6 +54,12 @@ layout with `layout="spread"` or `layout="single"`.
 - **One page** (`"single"`): each page turns over toward the spine, and its back is blank paper.
   The insides of both boards get a stop of their own. Between `insideCover` and page 1 the book
   slides across instead of turning: those two faces look at each other.
+
+Try it: switch the layout, or narrow the window under "Auto".
+
+<Demo name="layout">
+  <Layouts client:visible />
+</Demo>
 
 ## Laying out a page
 

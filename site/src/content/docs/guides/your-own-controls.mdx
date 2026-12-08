@@ -5,6 +5,9 @@ sidebar:
   order: 2
 ---
 
+import Demo from "../../../components/Demo.astro";
+import Seasons from "../../../demos/controls/Demo.tsx";
+
 The book draws only itself: the paper, the boards, and a hidden line read to screen readers.
 Buttons, a visible "page 3 of 12" line, chapter tabs: those are yours, styled like the rest of
 your page. You build them on two things:
@@ -15,37 +18,22 @@ your page. You build them on two things:
 
 ## Previous and Next
 
+Here is a book with its own controls: chapter buttons on top, then Previous, a visible page line
+and Next under it. Its full source is under the demo. The buttons come down to this:
+
 ```tsx
-"use client";
-
-import { useRef, useState } from "react";
-import { Sketchbook, type SketchbookHandle, type SketchbookState } from "@lassfar/sketchbook/react";
-
-export function Book({ pages }: { pages: React.ReactNode[] }) {
-  const book = useRef<SketchbookHandle>(null);
-  const [state, setState] = useState<SketchbookState | null>(null);
-
-  return (
-    <>
-      <Sketchbook ref={book} pages={pages} aria-label="My book" onChange={setState} />
-      <button
-        type="button"
-        aria-disabled={!state?.canPrev}
-        onClick={() => void (state?.canPrev && book.current?.prev())}
-      >
-        Previous
-      </button>
-      <button
-        type="button"
-        aria-disabled={!state?.canNext}
-        onClick={() => void (state?.canNext && book.current?.next())}
-      >
-        Next
-      </button>
-    </>
-  );
-}
+<button
+  type="button"
+  aria-disabled={!state?.canNext}
+  onClick={() => void (state?.canNext && book.current?.next())}
+>
+  Next
+</button>
 ```
+
+<Demo name="controls">
+  <Seasons client:visible />
+</Demo>
 
 - **Always add buttons.** A screen reader keeps the arrow keys for itself, so buttons are how its
   users turn the pages.
@@ -75,20 +63,24 @@ plain text: don't make it a live region too, or each move is announced twice.
 `goToPage(i)` goes to the spread (or page) that shows page `i`, 0-based:
 
 ```tsx
+// The first page of each season, 0-based (three pages per season).
 const chapters = [
   { title: "Spring", page: 0 },
-  { title: "Summer", page: 6 },
-  { title: "Autumn", page: 12 },
+  { title: "Summer", page: 3 },
+  { title: "Autumn", page: 6 },
+  { title: "Winter", page: 9 },
 ];
 
-<nav aria-label="Chapters">
+<div role="group" aria-label="Chapters">
   {chapters.map((c) => (
     <button key={c.title} type="button" onClick={() => void book.current?.goToPage(c.page)}>
       {c.title}
     </button>
   ))}
-</nav>;
+</div>;
 ```
+
+The demo also marks the chapter showing with `aria-current="true"`.
 
 A far move fades to the position just before the target, then plays one real step: a page
 turn. Closed on the front, the board opens first.

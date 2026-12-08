@@ -5,6 +5,10 @@ sidebar:
   order: 5
 ---
 
+import Demo from "../../../components/Demo.astro";
+import Carnet from "../../../demos/labels/Demo.tsx";
+import Motion from "../../../demos/reduced-motion/Demo.tsx";
+
 The book works with a keyboard, a screen reader, touch and reduced motion. A few things are yours
 to add around it.
 
@@ -43,7 +47,7 @@ language:
 <Sketchbook
   pages={pages}
   labels={{
-    book: "Carnet",
+    book: "Mon carnet",
     roledescription: "carnet",
     status: (s) =>
       s.closed ? "Couverture" : s.pages.length ? `Page ${s.pages[0]! + 1} sur ${s.total}` : "",
@@ -51,7 +55,12 @@ language:
 />
 ```
 
-`status` gets the book's state and returns the live line's text.
+`status` gets the book's state and returns the live line's text. Put `lang` on the book or a
+parent, so screen readers read it in that language:
+
+<Demo name="labels">
+  <Carnet client:visible />
+</Demo>
 
 ## Reduced motion
 
@@ -65,9 +74,9 @@ changes. With reduced motion:
 
 A site with its own motion switch can override the device with the `reduceMotion` prop:
 
-```tsx
-<Sketchbook pages={pages} reduceMotion={siteSettings.calm} aria-label="My book" />
-```
+<Demo name="reduced-motion">
+  <Motion client:visible />
+</Demo>
 
 Leave `reduceMotion` unset to follow the device.
 

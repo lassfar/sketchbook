@@ -1,0 +1,55 @@
+---
+title: "Demos"
+description: "Live books to try, each with its source, Open in StackBlitz and View source on GitHub."
+sidebar:
+  label: All demos
+  order: 0
+---
+
+import { CardGrid, LinkCard } from "@astrojs/starlight/components";
+
+Each demo is one file: the live book on its page, its source under it, and the same file in
+StackBlitz, with the version of the package this site installs.
+
+<CardGrid>
+  <LinkCard
+    title="A first book"
+    description="The quick start: a diary with a cover, and Previous and Next under it."
+    href="/demos/basic/"
+  />
+  <LinkCard
+    title="Your own controls"
+    description="Buttons around the book: chapters at the top, Previous, the page line and Next at the bottom."
+    href="/demos/controls/"
+  />
+  <LinkCard
+    title="Two pages or one"
+    description="Change the layout while reading: the book keeps its place."
+    href="/demos/layout/"
+  />
+  <LinkCard
+    title="Full screen"
+    description="A button opens the book in a full-screen dialog."
+    href="/demos/dialog/"
+  />
+  <LinkCard
+    title="Colours"
+    description="The boards, the paper and the focus ring, set with CSS variables through the style prop."
+    href="/demos/theming/"
+  />
+  <LinkCard
+    title="Covers"
+    description="Four front covers, each plain markup and CSS in the cover slot."
+    href="/demos/covers/"
+  />
+  <LinkCard
+    title="Reduced motion"
+    description="A site's own motion switch."
+    href="/demos/reduced-motion/"
+  />
+  <LinkCard
+    title="Another language"
+    description="A French book: screen readers hear its name, its kind and where it is in French."
+    href="/demos/labels/"
+  />
+</CardGrid>

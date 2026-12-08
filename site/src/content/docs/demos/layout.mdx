@@ -1,0 +1,17 @@
+---
+title: "Two pages or one"
+description: "Change the layout while reading: the book keeps its place."
+sidebar:
+  order: 3
+---
+
+import Demo from "../../../components/Demo.astro";
+import Layouts from "../../../demos/layout/Demo.tsx";
+
+Change the layout while reading: the book keeps its place. "Auto" shows one page when the box is narrower than `singleBelow`.
+
+<Demo name="layout" open>
+  <Layouts client:visible />
+</Demo>
+
+The guide that explains it: [Pages and covers](/guides/pages-and-covers/).

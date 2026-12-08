@@ -27,11 +27,12 @@ export default defineConfig({
       sidebar: [
         { label: "Start here", items: ["getting-started"] },
         { label: "Guides", items: [{ autogenerate: { directory: "guides" } }] },
+        { label: "Demos", items: [{ autogenerate: { directory: "demos" } }] },
         { label: "Reference", items: [{ autogenerate: { directory: "reference" } }] },
         { label: "More", items: ["how-it-works", "changelog"] },
       ],
       components: { Hero: "./src/components/Hero.astro" },
-      customCss: ["./src/styles/site.css"],
+      customCss: ["./src/styles/site.css", "./src/demos/demo.css"],
     }),
     react(),
   ],
