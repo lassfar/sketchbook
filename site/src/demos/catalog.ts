@@ -26,9 +26,9 @@ export const DEMOS = {
     description: 'The book in a full-screen dialog, fitting its height with fit="contain".',
   },
   theming: {
-    title: "Colours",
+    title: "Templates",
     description:
-      "A navy sketchbook: the boards, the paper and the focus ring, through CSS variables.",
+      "Eight sketchbook templates, from kraft to a night book: the boards, the paper and the ink through CSS variables, and a cover each.",
   },
   covers: {
     title: "Covers",

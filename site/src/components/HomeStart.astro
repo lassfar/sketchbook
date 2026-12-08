@@ -1,0 +1,59 @@
+---
+/**
+ * The home page's start: a few lines of code beside the facts that matter when choosing it.
+ */
+import { Code } from "@astrojs/starlight/components";
+
+const diary = `import { Sketchbook } from "@lassfar/sketchbook/react";
+import "@lassfar/sketchbook/style.css";
+
+const page = {
+  position: "absolute", inset: 0, padding: "12%",
+  color: "#2a2622", // the book sets no text colour: give the ink
+} as const;
+const pages = ["Monday", "Tuesday", "Wednesday"].map((day) => (
+  <article key={day} style={page}><h2>{day}</h2></article>
+));
+
+export function Diary() {
+  return <Sketchbook pages={pages} aria-label="My diary" />;
+}`;
+---
+
+<section class="home-section home-start not-content" aria-labelledby="start">
+  <div>
+    <h2 id="start" class="home-h2">Start with a list of pages</h2>
+    <p class="home-lede">
+      Each page is your own React. The book draws the paper, the boards and the fold.
+    </p>
+    <Code code={diary} lang="tsx" title="Diary.tsx" />
+    <p class="home-after">
+      Then add your own Previous and Next buttons:{" "}
+      <a href="/getting-started/">Getting started</a>{" "}shows how.
+    </p>
+  </div>
+  <dl class="facts">
+    <div>
+      <dt>0 dependencies</dt>
+      <dd>The core imports nothing. The React component imports only React.</dd>
+    </div>
+    <div>
+      <dt>
+        <span aria-hidden="true">5 · 12 · 3.5 kB</span>
+        <span class="sr-only">Size budgets: 5, 12 and 3.5 kB</span>
+      </dt>
+      <dd>Size budgets for the core, the React component and the CSS (brotli), checked in CI.</dd>
+    </div>
+    <div>
+      <dt>Plain CSS</dt>
+      <dd>Colours and textures are <code>--sb-*</code> variables. No preprocessor.</dd>
+    </div>
+    <div>
+      <dt>Server rendering</dt>
+      <dd>
+        It works with Next.js and other server-rendered React. The book shows once it has measured
+        its box.
+      </dd>
+    </div>
+  </dl>
+</section>

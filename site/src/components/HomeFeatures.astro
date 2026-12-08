@@ -1,0 +1,39 @@
+---
+/**
+ * The home page's features: four paper index cards with the tour's doodles. Rendered on the
+ * server (no `client:`), so they add no JavaScript.
+ */
+import { Boards, Fold, Keys, Layouts } from "./doodles.tsx";
+---
+
+<section class="home-section not-content" aria-labelledby="what-it-does">
+  <h2 id="what-it-does" class="home-h2">What it does</h2>
+  <ul class="features" role="list">
+    <li class="feature">
+      <Fold />
+      <h3>Pull any corner</h3>
+      <p>
+        The paper folds along a true fold line and follows your hand. Let go and it turns, or falls
+        back.
+      </p>
+    </li>
+    <li class="feature">
+      <Boards />
+      <h3>Two boards</h3>
+      <p>The covers swing open and closed on their hinge, and you fill their insides too.</p>
+    </li>
+    <li class="feature">
+      <Layouts />
+      <h3>Two pages or one</h3>
+      <p>Side by side on a wide screen, one at a time on a phone. It switches on its own.</p>
+    </li>
+    <li class="feature">
+      <Keys />
+      <h3>For everyone</h3>
+      <p>
+        Arrow keys, screen readers and touch all work. With reduced motion, every move is a short
+        fade.
+      </p>
+    </li>
+  </ul>
+</section>

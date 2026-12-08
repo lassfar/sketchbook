@@ -1,16 +1,16 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 import { Sketchbook, type SketchbookHandle, type SketchbookState } from "@lassfar/sketchbook/react";
 import "@lassfar/sketchbook/style.css";
 
 const pages = ["Harbour", "Market", "Old town", "Lighthouse"].map((place) => (
-  <article key={place} style={{ position: "absolute", inset: 0, padding: "12%", color: "#2a2622" }}>
+  <article key={place} className="demo-page">
     <p style={{ margin: 0, fontSize: "1.25em", fontWeight: 600 }}>{place}</p>
   </article>
 ));
 
-/** The book and its buttons, mounted only while the dialog is open: it measures its box then. */
+/** The book and its buttons, mounted while the dialog is open or fading (it measures its box). */
 function FullBook() {
   const book = useRef<SketchbookHandle>(null);
   const [state, setState] = useState<SketchbookState | null>(null);
@@ -52,12 +52,16 @@ function FullBook() {
 export default function FullScreen() {
   const dialog = useRef<HTMLDialogElement>(null);
   const [open, setOpen] = useState(false);
+  const closing = useRef<number | undefined>(undefined);
+  const title = useId();
+  useEffect(() => () => window.clearTimeout(closing.current), []);
 
   return (
     <div className="demo-bar">
       <button
         type="button"
         onClick={() => {
+          window.clearTimeout(closing.current); // opened again during the fade-out
           setOpen(true);
           dialog.current?.showModal(); // focus moves in; Esc closes; focus comes back here
         }}
@@ -67,10 +71,16 @@ export default function FullScreen() {
       <dialog
         ref={dialog}
         className="demo-dialog"
-        aria-label="Travel sketches, full screen"
-        onClose={() => setOpen(false)}
+        aria-labelledby={title}
+        // The book goes once the dialog has faded out (0.15s, --demo-fast in demo.css).
+        onClose={() => {
+          closing.current = window.setTimeout(() => setOpen(false), 150);
+        }}
       >
-        <div className="demo-bar">
+        <div className="demo-dialog-bar">
+          <h2 id={title} className="demo-dialog-title">
+            Travel sketches
+          </h2>
           <button type="button" onClick={() => dialog.current?.close()}>
             Close
           </button>

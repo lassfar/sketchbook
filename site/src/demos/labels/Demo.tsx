@@ -12,7 +12,7 @@ import "@lassfar/sketchbook/style.css";
 const jours = ["Lundi", "Mardi", "Mercredi", "Jeudi"];
 
 const pages = jours.map((jour) => (
-  <article key={jour} style={{ position: "absolute", inset: 0, padding: "14%", color: "#2a2622" }}>
+  <article key={jour} className="demo-page">
     <p style={{ margin: 0, fontSize: "1.25em", fontWeight: 600 }}>{jour}</p>
   </article>
 ));
@@ -26,7 +26,7 @@ const cover = (
       placeItems: "center",
       margin: 0,
       fontSize: "1.6em",
-      color: "#2a2622",
+      color: "var(--demo-ink)",
     }}
   >
     Mon carnet
@@ -54,7 +54,7 @@ export default function Carnet() {
 
   // lang="fr": screen readers read the book, its line and the buttons in French.
   return (
-    <div lang="fr" style={{ display: "grid", gap: "1.25rem" }}>
+    <div lang="fr" className="demo-stack">
       <Sketchbook
         ref={book}
         pages={pages}

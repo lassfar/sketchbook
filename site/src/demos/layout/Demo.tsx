@@ -7,7 +7,7 @@ import "@lassfar/sketchbook/style.css";
 type Layout = "auto" | "spread" | "single";
 
 const pages = ["One", "Two", "Three", "Four", "Five"].map((word, i) => (
-  <article key={word} style={{ position: "absolute", inset: 0, padding: "14%", color: "#2a2622" }}>
+  <article key={word} className="demo-page">
     <p style={{ margin: 0, fontSize: "1.25em", fontWeight: 600 }}>Page {i + 1}</p>
     <p>{word}</p>
   </article>
@@ -21,7 +21,7 @@ const insideCover = (
       display: "grid",
       placeItems: "center",
       margin: 0,
-      color: "#2a2622",
+      color: "var(--demo-ink)",
     }}
   >
     Inside the cover

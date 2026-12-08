@@ -1,0 +1,21 @@
+---
+/**
+ * The home page's shelf: the eight templates as closed books on a band, with a way into the
+ * Templates demo. No `client:`: the books are plain HTML.
+ */
+import { LinkButton } from "@astrojs/starlight/components";
+import ShelfBooks from "./ShelfBooks.tsx";
+---
+
+<section class="home-section home-band not-content" aria-labelledby="templates">
+  <h2 id="templates" class="home-h2">Eight templates, one component</h2>
+  <p class="home-lede">
+    Each one is a few CSS variables, often a texture, and a cover of plain markup. Make your own the same
+    way.
+  </p>
+  <ShelfBooks />
+  <div class="home-actions">
+    <LinkButton href="/demos/theming/" variant="secondary">Try the templates</LinkButton>
+    <a class="home-link" href="/guides/theming/">Read the theming guide</a>
+  </div>
+</section>

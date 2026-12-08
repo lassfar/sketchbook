@@ -52,7 +52,7 @@ const github = `https://github.com/lassfar/sketchbook/blob/main/site/src/demos/$
 <div class="demo-links not-content">
   <form method="post" action="https://stackblitz.com/run?file=src/Demo.tsx" target="_blank">
     {formFields(project).map(([field, value]) => <input type="hidden" name={field} value={value} />)}
-    <button type="submit">
+    <button type="submit" class="demo-button demo-button--quiet">
       Open in StackBlitz<span class="sr-only"> (opens in a new tab)</span>
     </button>
   </form>

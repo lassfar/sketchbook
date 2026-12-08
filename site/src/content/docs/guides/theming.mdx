@@ -6,14 +6,15 @@ sidebar:
 ---
 
 import Demo from "../../../components/Demo.astro";
-import Navy from "../../../demos/theming/Demo.tsx";
+import Templates from "../../../demos/theming/Demo.tsx";
 import Covers from "../../../demos/covers/Demo.tsx";
 
 The book's look comes from plain CSS, tuned with `--sb-*` variables. What's on the pages is your
-own React and your own CSS; the book itself changes only through its variables.
+own React and your own CSS; the book itself changes only through its variables. Here, eight
+templates share one book: each sets a few colours and brings its own cover.
 
 <Demo name="theming">
-  <Navy client:visible />
+  <Templates client:visible />
 </Demo>
 
 ## Where to set the variables

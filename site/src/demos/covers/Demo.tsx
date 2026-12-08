@@ -11,7 +11,7 @@ type Style = "debossed" | "band" | "stickers" | "plate";
 const styles: Record<Style, { label: string; vars?: CSSProperties; art: ReactNode }> = {
   debossed: {
     label: "Debossed title",
-    vars: { "--sb-board": "#5c3d26" } as CSSProperties, // a darker leather
+    vars: { "--sb-board": "var(--demo-leather-dark)" } as CSSProperties, // a darker leather
     art: (
       <>
         <span className="cover-title cover-title--pressed">Sketchbook</span>
@@ -23,14 +23,14 @@ const styles: Record<Style, { label: string; vars?: CSSProperties; art: ReactNod
     label: "Elastic band",
     art: (
       <>
-        <span className="cover-label">Sketchbook</span>
+        <span className="paper-label">Sketchbook</span>
         <span className="cover-band" />
       </>
     ),
   },
   stickers: {
     label: "Stickers",
-    vars: { "--sb-board": "#b38b5d", "--sb-board-image": "none" } as CSSProperties, // kraft
+    vars: { "--sb-board": "var(--demo-kraft)", "--sb-board-image": "none" } as CSSProperties, // kraft
     art: (
       <>
         <span className="sticker sticker--round">hello!</span>
@@ -56,12 +56,12 @@ const styles: Record<Style, { label: string; vars?: CSSProperties; art: ReactNod
 // The back cover stays the same for every style.
 const backCover = (
   <div className="cover cover--back">
-    <span className="cover-label cover-label--small">Back cover</span>
+    <span className="paper-label paper-label--small">Back cover</span>
   </div>
 );
 
 const pages = ["First", "Second", "Third", "Fourth"].map((word) => (
-  <article key={word} style={{ position: "absolute", inset: 0, padding: "14%", color: "#2a2622" }}>
+  <article key={word} className="demo-page">
     <p style={{ margin: 0, fontSize: "1.25em", fontWeight: 600 }}>{word} page</p>
   </article>
 ));
@@ -74,7 +74,7 @@ export default function Covers() {
   const chosen = styles[style];
 
   return (
-    <div className="demo-covers">
+    <div className="demo-stack">
       <fieldset className="demo-options">
         <legend>Front cover</legend>
         {(Object.keys(styles) as Style[]).map((s) => (

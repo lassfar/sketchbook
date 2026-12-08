@@ -70,12 +70,22 @@ const pages = stops.map(({ title, text, doodle: Doodle }, i) => (
       <h2>{title}</h2>
       <p>{text}</p>
     </div>
+    {i === 0 && (
+      // The first page shows where to pull. The text already says it, so screen readers skip it.
+      <span className="tour-hint" aria-hidden="true">
+        pull here
+        <svg viewBox="0 0 60 40">
+          <path d="M4 6c14 0 30 6 40 24" />
+          <path d="m36 29 8 3 2-9" />
+        </svg>
+      </span>
+    )}
   </article>
 ));
 
 const cover = (
   <div className="tour-cover">
-    <span className="tour-label">Sketchbook</span>
+    <span className="paper-label">Sketchbook</span>
   </div>
 );
 const insideCover = (
@@ -98,7 +108,7 @@ const insideBackCover = (
 );
 const backCover = (
   <div className="tour-cover">
-    <span className="tour-label tour-label-small">MIT licence</span>
+    <span className="paper-label paper-label--small">MIT licence</span>
   </div>
 );
 
@@ -129,13 +139,14 @@ export default function HeroBook(): ReactElement {
           insideCover={insideCover}
           insideBackCover={insideBackCover}
           backCover={backCover}
+          defaultPage={0} // open on the first page: the fold shows at once
           fit="contain"
           maxHeight="none"
           aria-label="A tour of Sketchbook"
           onChange={setState}
         />
       </div>
-      <div className="tour-bar">
+      <div className="demo-bar">
         <button
           type="button"
           aria-disabled={!state?.canPrev}
@@ -143,7 +154,7 @@ export default function HeroBook(): ReactElement {
         >
           Previous
         </button>
-        <span className="tour-line">{where(state)}</span>
+        <span className="demo-line">{where(state)}</span>
         <button
           type="button"
           aria-disabled={!state?.canNext}

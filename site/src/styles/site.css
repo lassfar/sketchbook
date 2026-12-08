@@ -1,6 +1,7 @@
 /*
  * The site's own styles, on top of Starlight. The site stays neutral; the paper and kraft live
- * only in the book (the hero) and the demos.
+ * only in the book (the hero) and the demos. The tokens (--demo-*), the buttons and the paper
+ * labels are in src/demos/demo.css, which every page loads too.
  */
 
 /* A warm accent (links, buttons, the current page), kept at WCAG AA or better in both themes. */
@@ -18,7 +19,8 @@
 /* ---------- The book: the hero and the demos ---------- */
 
 /* The book's own variables, set on its root (a parent's class doesn't reach them). */
-:is(.tour-hero, .demo) .sb {
+:is(.tour-hero, .demo) .sb,
+.shelf-book {
   /* The paper: a soft drawing paper with faint fibres, a seamless grey tile centred on mid-grey,
      so overlay keeps the cream. One image covers each page. */
   --sb-paper-image: url("/textures/paper.jpg");
@@ -31,23 +33,64 @@
 :root[data-theme="dark"] :is(.tour-hero, .demo) .sb {
   --sb-ground: rgb(0 0 0 / 0.5);
 }
+/* The Theming demo's templates: each its own material. The images are levelled to mid-grey, so
+   `overlay` keeps the template's colours and adds only the grain. */
+:is(.demo .sb, .shelf-book).template--kraft {
+  --sb-board-image: url("/textures/kraft.webp"); /* seamless: a tile */
+  --sb-board-size: 384px;
+}
+:is(.demo .sb, .shelf-book).template--forest {
+  --sb-board-image: url("/textures/cloth.webp");
+}
+:is(.demo .sb, .shelf-book).template--watercolour {
+  --sb-paper-image: url("/textures/cold-press.webp"); /* the boards keep the site's leather */
+}
+:is(.demo .sb, .shelf-book).template--riso {
+  --sb-board-image: url("/textures/cold-press.webp");
+  --sb-paper-image: url("/textures/cold-press.webp");
+}
+:is(.demo .sb, .shelf-book):is(.template--ledger, .template--black) {
+  --sb-board-image: url("/textures/fine-pebble.webp");
+}
+
 /* Forced colours: the textures are decoration, and the theme's own colours replace the paper's,
-   so the images go (the text keeps the theme's contrast). */
+   so the images go (the text keeps the theme's contrast). After the templates, and as strong. */
 @media (forced-colors: active) {
-  :is(.tour-hero, .demo) .sb {
+  :is(.tour-hero, .demo) .sb,
+  :is(.demo .sb, .shelf-book)[class*="template--"] {
     --sb-paper-image: none;
     --sb-board-image: none;
+  }
+  .feature {
+    background-image: none;
+  }
+  .tour-hero::before {
+    display: none;
   }
 }
 
 /* The hero's box is sized before the book loads (no shift): wide for two pages, tall for one.
    The book switches at 720px of its own width, as the container query does. */
 .tour-hero {
+  position: relative;
+  isolation: isolate;
   container-type: inline-size;
+}
+/* A soft warm light on the desk under the book (decoration). */
+.tour-hero::before {
+  content: "";
+  position: absolute;
+  inset: -3rem -1rem; /* less sideways: the hero reaches near the window's edge */
+  z-index: -1;
+  pointer-events: none;
+  background: radial-gradient(60% 55% at 50% 50%, rgb(179 139 93 / 0.16), transparent 100%);
+}
+:root[data-theme="light"] .tour-hero::before {
+  background: radial-gradient(60% 55% at 50% 50%, rgb(179 139 93 / 0.12), transparent 100%);
 }
 .tour {
   display: grid;
-  gap: 1.5rem;
+  gap: var(--demo-gap-xl);
 }
 .tour-box {
   width: 100%;
@@ -77,8 +120,8 @@
   position: absolute;
   inset: 0;
   container-type: inline-size;
-  color: #2a2622;
-  font-family: "Iowan Old Style", "Palatino Linotype", Georgia, serif;
+  color: var(--demo-ink);
+  font-family: var(--demo-serif);
 }
 .tour-body {
   height: 100%;
@@ -108,7 +151,7 @@
   padding: 0 0.3em;
   border: 1px solid currentColor;
   border-radius: 0.25em;
-  font-family: system-ui, sans-serif;
+  font-family: var(--demo-sans);
   font-size: 0.85em;
 }
 .tour-number {
@@ -116,7 +159,7 @@
   top: 7%;
   right: 9%;
   font-size: 0.85em;
-  color: #4a4540; /* 7.5:1 on the paper */
+  color: var(--demo-ink-soft);
 }
 .tour-doodle {
   width: 62%;
@@ -147,60 +190,14 @@
   place-items: center;
   container-type: inline-size;
 }
-.tour-label {
-  padding: 0.8em 1.4em;
-  border-radius: 2px;
-  background: #f3ecdd;
-  color: #2a2622;
-  font:
-    italic clamp(1rem, 4cqi, 1.5rem) Georgia,
-    serif;
-  box-shadow:
-    0 1px 1px rgb(0 0 0 / 0.25),
-    0 3px 8px -2px rgb(0 0 0 / 0.25);
-  transform: rotate(-1.6deg);
+/* The covers' paper labels (.paper-label in demo.css), at the hero's sizes. */
+.tour-cover .paper-label {
+  font-size: clamp(1rem, 4cqi, 1.5rem);
 }
-.tour-label-small {
+.tour-cover .paper-label--small {
   align-self: end;
   margin-bottom: 12%;
   font-size: clamp(0.7rem, 3cqi, 0.875rem);
-}
-
-/* The bar a project adds under its book: Previous, the line, Next. (The demos' own bar is in
-   src/demos/demo.css, shared with their StackBlitz projects.) */
-.tour-bar {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: center;
-  gap: 0.75rem;
-}
-.tour-line {
-  min-width: 14ch;
-  color: var(--sl-color-gray-2);
-  font-size: var(--sl-text-sm);
-  text-align: center;
-}
-.tour-bar button {
-  min-width: 44px;
-  min-height: 44px;
-  padding: 0 1rem;
-  border: 1px solid var(--sl-color-gray-3); /* 3:1 or more on the page, both themes */
-  border-radius: 999px;
-  background: var(--sl-color-black);
-  color: var(--sl-color-white);
-  font: inherit;
-  font-size: var(--sl-text-sm);
-  cursor: pointer;
-}
-.tour-bar button:hover {
-  border-color: var(--sl-color-white);
-}
-/* Unavailable at the ends: dimmed, and the pointer says so. Still focusable (aria-disabled). */
-.tour-bar button[aria-disabled="true"] {
-  border-color: var(--sl-color-gray-5);
-  color: var(--sl-color-gray-3);
-  cursor: default;
 }
 
 /* A live demo inside a docs page: a quiet desk for the book, its bar underneath. */
@@ -209,47 +206,290 @@
      be fixed in the package): clipped here so the docs page never scrolls sideways. */
   overflow-x: clip;
   display: grid;
-  gap: 1.25rem;
-  margin-block: 1.5rem;
+  gap: var(--demo-gap-l);
+  margin-block: var(--demo-gap-xl);
   padding: clamp(1rem, 3vw, 2rem);
-  border: 1px solid var(--sl-color-hairline);
-  border-radius: 0.5rem;
+  border: 1px solid var(--sl-color-gray-5); /* the edge of Starlight's own cards */
+  border-radius: var(--demo-radius-box);
   background: var(--sl-color-bg-nav);
 }
 
-/* Under a demo: Open in StackBlitz (a form button, styled as a link-like pill) and the GitHub link. */
+/* Under a demo: Open in StackBlitz (a quiet .demo-button) and the GitHub link. */
 .demo-links {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 0.5rem 1.25rem;
-  margin-top: -0.75rem;
+  gap: var(--demo-gap-s) var(--demo-gap-l);
+  margin-top: calc(-1 * var(--demo-gap-m));
   margin-bottom: 1rem;
   font-size: var(--sl-text-sm);
 }
 .demo-links form {
   margin: 0;
 }
-.demo-links button {
-  min-height: 44px;
-  padding: 0 1rem;
-  border: 1px solid var(--sl-color-gray-3);
-  border-radius: 999px;
-  background: transparent;
-  color: var(--sl-color-white);
-  font: inherit;
-  cursor: pointer;
-}
-.demo-links button:hover {
-  border-color: var(--sl-color-white);
-}
 .demo-links a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
   color: var(--sl-color-text-accent);
 }
 .demo-source {
-  margin-bottom: 1.5rem;
+  margin-bottom: var(--demo-gap-xl);
 }
 .demo-source summary {
   cursor: pointer;
   font-size: var(--sl-text-sm);
+}
+
+/* The first tour page's hint: where to pull. Hidden when motion is reduced, since then nothing
+   follows the pointer. */
+.tour-hint {
+  position: absolute;
+  right: 9%;
+  bottom: 7%;
+  display: flex;
+  align-items: flex-end;
+  gap: 0.25em;
+  color: var(--demo-ink-soft);
+  font-family: var(--demo-serif);
+  font-size: clamp(0.75rem, 4.2cqi, 1rem);
+  font-style: italic;
+  pointer-events: none;
+  animation: demo-fade-in var(--demo-slow) ease 0.8s both;
+}
+.tour-hint svg {
+  width: 3em;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+@media (prefers-reduced-motion: reduce) {
+  .tour-hint {
+    display: none;
+  }
+}
+
+/* ---------- The home page's sections ---------- */
+
+.home-section {
+  margin-top: 0; /* Starlight spaces content blocks; the sections' own padding does it here */
+  padding-block: clamp(2.5rem, 6vw, 4.5rem);
+}
+.home-start + .home-next {
+  padding-top: 0;
+}
+.home-h2 {
+  margin: 0 0 var(--demo-gap-s);
+  color: var(--sl-color-white);
+  font-family: var(--demo-serif);
+  font-size: clamp(var(--sl-text-2xl), 1rem + 1.6vw, var(--sl-text-3xl));
+  font-weight: 600;
+  line-height: 1.2;
+}
+.home-lede {
+  max-width: 60ch;
+  margin: 0 0 var(--demo-gap-xl);
+  color: var(--sl-color-gray-2);
+  font-size: var(--sl-text-lg);
+}
+/* A band across the whole window, without making the page wider. */
+.home-band {
+  background: var(--sl-color-bg-nav);
+  box-shadow: 0 0 0 100vmax var(--sl-color-bg-nav);
+  clip-path: inset(0 -100vmax);
+  text-align: center;
+}
+.home-band .home-lede {
+  margin-inline: auto;
+}
+:root[data-theme="light"] .home-band {
+  background: var(--sl-color-gray-6); /* bg-nav is too close to white to show the band */
+  box-shadow: 0 0 0 100vmax var(--sl-color-gray-6);
+}
+.home-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: var(--demo-gap-m) var(--demo-gap-l);
+  margin-top: 2.5rem;
+}
+.home-actions .sl-link-button {
+  margin: 0; /* Starlight's own block margin would weigh down the band's bottom */
+  min-height: 44px;
+  border-radius: var(--demo-radius-box);
+  transition:
+    background-color var(--demo-fast) ease,
+    border-color var(--demo-fast) ease,
+    color var(--demo-fast) ease;
+}
+.home-link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  color: var(--sl-color-text-accent);
+}
+
+/* What it does: paper index cards. */
+.features {
+  display: grid;
+  gap: var(--demo-gap-l);
+  margin: 1.5rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+@media (min-width: 36rem) {
+  .features {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (min-width: 64rem) {
+  .features {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+.feature {
+  padding: 1.5rem;
+  border: 1px solid transparent; /* an edge in forced colours */
+  border-radius: var(--demo-radius-label);
+  background: var(--demo-cream) url("/textures/paper.jpg") center / cover;
+  background-blend-mode: overlay;
+  box-shadow: var(--demo-shadow-label);
+  color: var(--demo-ink);
+}
+.feature .tour-doodle {
+  width: 6rem;
+  max-width: none;
+  margin: 0;
+}
+.feature h3 {
+  margin: 0.75rem 0 0.375rem;
+  color: inherit;
+  font-family: var(--demo-serif);
+  font-size: 1.25rem;
+  font-weight: 600;
+  line-height: 1.2;
+}
+.feature p {
+  margin: 0;
+  color: var(--demo-ink-soft);
+  line-height: 1.5;
+}
+/* On a phone: the doodle beside the words, so four cards don't take a screen and a half. */
+@media (max-width: 35.99rem) {
+  .feature {
+    display: grid;
+    grid-template-columns: 4rem 1fr;
+    column-gap: 1rem;
+  }
+  .feature .tour-doodle {
+    grid-row: span 2;
+    width: 4rem;
+  }
+  .feature h3 {
+    margin-top: 0;
+  }
+}
+
+/* The shelf: each template as a closed book. */
+.shelf {
+  /* Its textures load when it nears the screen. On the list, not the band: this contains paint,
+     and the band paints past its box. */
+  content-visibility: auto;
+  contain-intrinsic-size: auto 30rem;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 10rem));
+  justify-content: center;
+  gap: 2rem 1.5rem;
+  margin: 0;
+  padding: 0 0.75rem; /* room for the books' shadows inside the painted area */
+  list-style: none;
+}
+@media (min-width: 36rem) {
+  .shelf {
+    grid-template-columns: repeat(4, minmax(0, 11rem));
+  }
+}
+.shelf-book {
+  position: relative;
+  aspect-ratio: 5 / 7;
+  overflow: hidden;
+  border: 1px solid transparent; /* an edge in forced colours */
+  border-radius: 2px 7px 7px 2px; /* as the package's boards */
+  background:
+    var(--sb-board-image) center / var(--sb-board-size),
+    var(--sb-board);
+  background-blend-mode: overlay;
+  box-shadow:
+    inset 5px 0 0 rgb(0 0 0 / 0.14),
+    inset 6px 0 0 rgb(255 255 255 / 0.08),
+    0 12px 20px -10px rgb(0 0 0 / 0.5);
+}
+.shelf-name {
+  display: block;
+  margin-top: var(--demo-gap-s);
+  color: var(--sl-color-gray-2);
+  font-size: var(--sl-text-sm);
+  text-align: center;
+}
+
+/* Start with a list of pages: the code beside the facts. */
+.home-start {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr); /* the code block scrolls inside, the page doesn't */
+  gap: 3rem;
+}
+@media (min-width: 64rem) {
+  .home-start {
+    grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+    align-items: center;
+  }
+}
+.home-after {
+  margin: 1rem 0 0;
+  color: var(--sl-color-gray-2);
+}
+.home-after a {
+  color: var(--sl-color-text-accent);
+  text-decoration: underline; /* a link inside a sentence: not by colour alone */
+  text-underline-offset: 0.2em;
+}
+.facts {
+  display: grid;
+  margin: 0;
+}
+@media (min-width: 36rem) and (max-width: 63.99rem) {
+  .facts {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: 2rem;
+  }
+}
+.facts > div {
+  padding-top: 1rem;
+  border-top: 1px solid var(--sl-color-gray-5);
+}
+.facts dt {
+  color: var(--sl-color-white);
+  font-family: var(--demo-serif);
+  font-size: 1.5rem;
+  font-weight: 600;
+}
+.facts dd {
+  margin: 0.25rem 0 1.25rem;
+  color: var(--sl-color-gray-2);
+}
+.facts > div:last-child dd {
+  margin-bottom: 0;
+}
+
+/* Where next: Starlight's link cards, with an eased hover. */
+.home-next .card-grid {
+  margin-top: var(--demo-gap-xl);
+}
+.home-next .sl-link-card {
+  transition:
+    border-color var(--demo-fast) ease,
+    background-color var(--demo-fast) ease;
 }

@@ -6,13 +6,10 @@ import "@lassfar/sketchbook/style.css";
 
 const seasons = ["Spring", "Summer", "Autumn", "Winter"];
 
-// Twelve pages, three per season. Each page sets its own text colour: the book sets none.
+// Twelve pages, three per season. Their ink comes from .demo-page (demo.css).
 const pages = seasons.flatMap((season) =>
   [1, 2, 3].map((n) => (
-    <article
-      key={`${season}-${n}`}
-      style={{ position: "absolute", inset: 0, padding: "14%", color: "#2a2622" }}
-    >
+    <article key={`${season}-${n}`} className="demo-page">
       <p style={{ margin: 0, fontSize: "1.25em", fontWeight: 600 }}>{season}</p>
       <p>Sketch {n}</p>
     </article>
@@ -38,8 +35,10 @@ function line(s: SketchbookState | null): string {
 export default function Seasons() {
   const book = useRef<SketchbookHandle>(null);
   const [state, setState] = useState<SketchbookState | null>(null);
-  const first = state?.pages[0];
-  const current = first === undefined ? -1 : Math.floor(first / 3);
+  // The season of the last page showing: a spread can end one season and open the next, and the
+  // chapter you went to is then the page on the right.
+  const last = state?.pages[state.pages.length - 1];
+  const current = last === undefined ? -1 : Math.floor(last / 3);
 
   return (
     <>
@@ -48,7 +47,6 @@ export default function Seasons() {
           <button
             key={c.title}
             type="button"
-            // The season of the first page showing is the current chapter.
             aria-current={current === c.page / 3 ? "true" : undefined}
             onClick={() => void book.current?.goToPage(c.page)}
           >
