@@ -1,0 +1,72 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 630" width="1200" height="630">
+  <!-- The social image's source (shared links on Slack, X, LinkedIn…). public/og.jpg is this
+       file rendered at 1200 × 630; render it again after a change. Drawn for macOS's renderer:
+       one <text> per line, italics as a slant (skewX), no italic face. Colours: the site's desk
+       (#17181c), accent, code block, and the book's board and paper (the tokens
+       sl-color-accent, sb-board, sb-paper; no double hyphen in an XML comment). -->
+  <defs>
+    <radialGradient id="glow" cx="0.66" cy="0.52" r="0.5">
+      <stop offset="0" stop-color="#b38b5d" stop-opacity="0.22"/>
+      <stop offset="1" stop-color="#b38b5d" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="gutter" x1="0" x2="1">
+      <stop offset="0" stop-color="#000" stop-opacity="0"/>
+      <stop offset="0.5" stop-color="#000" stop-opacity="0.16"/>
+      <stop offset="1" stop-color="#000" stop-opacity="0"/>
+    </linearGradient>
+    <linearGradient id="flap" x1="0" y1="0.4" x2="1" y2="0.6">
+      <stop offset="0" stop-color="#e2d6bd"/>
+      <stop offset="1" stop-color="#f8f3e8"/>
+    </linearGradient>
+  </defs>
+
+  <!-- The desk -->
+  <rect width="1200" height="630" fill="#17181c"/>
+  <rect width="1200" height="630" fill="url(#glow)"/>
+
+  <!-- Words -->
+  <text x="72" y="104" font-family="Iowan Old Style, Palatino, Georgia, serif" font-size="30" fill="#d18847">Sketchbook</text>
+  <text x="72" y="214" font-family="Iowan Old Style, Palatino, Georgia, serif" font-size="60" font-weight="600" fill="#f3eee3">Paper pages</text>
+  <text x="72" y="282" font-family="Iowan Old Style, Palatino, Georgia, serif" font-size="60" font-weight="600" fill="#f3eee3">that fold from</text>
+  <text x="72" y="350" font-family="Iowan Old Style, Palatino, Georgia, serif" font-size="60" font-weight="600" fill="#f3eee3">the corner</text>
+  <text x="72" y="418" font-family="Iowan Old Style, Palatino, Georgia, serif" font-size="60" font-weight="600" fill="#f3eee3">you pull</text>
+  <rect x="72" y="466" width="405" height="62" rx="8" fill="#23262f"/>
+  <text x="94" y="505" font-family="Menlo, monospace" font-size="24" fill="#d18847">npm</text>
+  <text x="152" y="505" font-family="Menlo, monospace" font-size="24" fill="#c1c3c8">i @lassfar/sketchbook</text>
+
+  <!-- The book, 72px from the right edge like the words from the left -->
+  <g transform="translate(-18 0)">
+    <!-- Its shadow, the board, two pages -->
+    <rect x="568" y="128" width="590" height="420" rx="12" fill="#000" opacity="0.35"/>
+    <rect x="556" y="112" width="590" height="420" rx="12" fill="#a07c55"/>
+    <rect x="556" y="112" width="590" height="420" rx="12" fill="none" stroke="#7a5a36" stroke-width="2"/>
+    <rect x="572" y="126" width="279" height="392" fill="#e6ddcb"/>
+    <path d="M851 126h279v392H851z" fill="#ece4d4"/>
+    <rect x="821" y="126" width="60" height="392" fill="url(#gutter)"/>
+
+    <!-- Left page -->
+    <text transform="translate(711 306) skewX(-11)" text-anchor="middle" font-family="Iowan Old Style, Palatino, Georgia, serif" font-size="21" fill="#4a4540">A tour in eight pages.</text>
+    <text transform="translate(711 346) skewX(-11)" text-anchor="middle" font-family="Iowan Old Style, Palatino, Georgia, serif" font-size="21" fill="#4a4540">Turn the page.</text>
+
+    <!-- Right page: the fold doodle, the title, the text, the page number -->
+    <text x="1104" y="160" font-family="Iowan Old Style, Palatino, Georgia, serif" font-size="16" fill="#6b6259">1</text>
+    <g transform="translate(882 168) scale(0.82)" fill="none" stroke="#2a2622" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M30 8h64v42L72 72H30z"/>
+      <path d="M94 50 72 72l3-25z"/>
+      <path d="M40 22h34M40 32h24"/>
+    </g>
+    <text x="884" y="268" font-family="Iowan Old Style, Palatino, Georgia, serif" font-size="34" font-weight="600" fill="#2a2622">Pull a corner</text>
+    <text x="884" y="306" font-family="Iowan Old Style, Palatino, Georgia, serif" font-size="18" fill="#4a4540">Press on the outer part</text>
+    <text x="884" y="332" font-family="Iowan Old Style, Palatino, Georgia, serif" font-size="18" fill="#4a4540">of a page and pull its</text>
+    <text x="884" y="358" font-family="Iowan Old Style, Palatino, Georgia, serif" font-size="18" fill="#4a4540">corner. The paper folds.</text>
+
+    <!-- The corner, folding over a tilted line: the next page under it, the flap's back lifted
+         over the page (the corner, reflected across the fold, lands at 1020,444) -->
+    <path d="M1130 400V518H1050z" fill="#d6c9ae"/>
+    <path d="M1126 406L1046 524L1016 450z" fill="#2a2622" opacity="0.18"/>
+    <path d="M1130 400L1050 518L1020 444z" fill="url(#flap)"/>
+    <path d="M1130 400L1050 518L1020 444z" fill="none" stroke="#b9a684" stroke-width="1.5" stroke-linejoin="round"/>
+    <path d="M1130 400L1050 518" stroke="#fbf7ee" stroke-width="1.5" opacity="0.8"/>
+    <text transform="translate(1004 488) skewX(-11)" text-anchor="end" font-family="Iowan Old Style, Palatino, Georgia, serif" font-size="15" fill="#6b6259">pull here</text>
+  </g>
+</svg>

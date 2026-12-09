@@ -56,7 +56,8 @@ Most are enforced by a test or a check; don't work around them.
 - **The website stays apart.** Its dependencies live in `site/package.json` only (a new one needs
   the maintainer's OK too), it imports the package by its public names, and its pages describe
   released behaviour only. Root lint and Prettier cover it, except `.astro` files (`astro check`
-  types those).
+  types those). Its Content Security Policy is generated at build (no `'unsafe-inline'`):
+  no inline handlers, no `javascript:` links, no `setAttribute("style")`.
 - Prettier owns the formatting (`printWidth` 100). Don't hand-format.
 
 ## Commits, versions, releases

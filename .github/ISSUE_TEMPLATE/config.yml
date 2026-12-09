@@ -3,6 +3,6 @@ contact_links:
   - name: Security vulnerability
     url: https://github.com/lassfar/sketchbook/security/advisories/new
     about: Please report security issues privately, never in a public issue.
-  - name: The demo
-    url: https://lassfar.github.io/sketchbook
-    about: Every state of the book, to try before you ask.
+  - name: The docs
+    url: https://sketchbook.lassfar.com
+    about: Guides, live demos and the reference, to read before you ask.

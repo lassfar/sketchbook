@@ -39,13 +39,17 @@ const { title = data.title, tagline, actions = [] } = data.hero || {};
 </div>
 
 <style>
+  /* minmax(0, …) tracks: a long line (the install command) scrolls in its own box instead of
+     widening the page on a phone or with large text. */
   .hero {
     display: grid;
+    grid-template-columns: minmax(0, 1fr);
     gap: 2rem;
     padding-block: clamp(1rem, calc(0.25rem + 3vmin), 2.5rem) 1rem;
   }
   .copy {
     display: grid;
+    grid-template-columns: minmax(0, 1fr);
     justify-items: center;
     align-content: center;
     gap: var(--demo-gap-l);
@@ -69,15 +73,6 @@ const { title = data.title, tagline, actions = [] } = data.hero || {};
     font-size: var(--sl-text-lg);
     line-height: 1.6;
     color: var(--sl-color-gray-2);
-  }
-  /* Starlight's buttons, with the demos' corners, a 44px target and eased states. */
-  .actions :global(.sl-link-button) {
-    min-height: 44px;
-    border-radius: var(--demo-radius-box);
-    transition:
-      background-color var(--demo-fast) ease,
-      border-color var(--demo-fast) ease,
-      color var(--demo-fast) ease;
   }
   .copy > .install {
     width: 100%;
@@ -103,7 +98,7 @@ const { title = data.title, tagline, actions = [] } = data.hero || {};
       --hero-width: min(100vw - 4rem, 84rem);
       width: var(--hero-width);
       margin-inline: calc((100% - var(--hero-width)) / 2);
-      grid-template-columns: minmax(18rem, 26rem) 1fr;
+      grid-template-columns: minmax(18rem, 26rem) minmax(0, 1fr);
       align-items: center;
       gap: 3rem;
     }
