@@ -660,6 +660,27 @@ export function Sketchbook(props: SketchbookProps): ReactElement {
     : null;
   const shift = bookShift(book, Math.min(view.at, book.closedBack));
   const square = boardSquare(page, settings);
+  // A glide (the book easing to a new place at rest: a resize, a layout or fit change, a stopped
+  // swing) passes the frame like a swing: the root says so while it runs, so the frame's sideways
+  // clip waits (style.css).
+  const restX = shift * page.width;
+  const glide = useRef(0);
+  useLayoutEffect(() => {
+    const root = rootRef.current;
+    // Not on a commit a corrected view replaces before paint (a new layout or page count): reading
+    // styles there would let the book ease from it (the first measure).
+    if (!root || !measured || live.current.at !== view.at) return;
+    const run = bookRef.current
+      ?.getAnimations?.()
+      .find((a) => (a as CSSTransition).transitionProperty === "transform");
+    if (!run) return;
+    const id = ++glide.current;
+    root.setAttribute("data-gliding", "");
+    const done = () => {
+      if (glide.current === id) root.removeAttribute("data-gliding");
+    };
+    run.finished.then(done, done);
+  }, [restX, view, measured]);
   const peek = view.move?.type === "turn" && view.move.peek;
   // A turning page has left its side already, from the moment its corner lifts (a peek too).
   const edges = turn
@@ -696,6 +717,7 @@ export function Sketchbook(props: SketchbookProps): ReactElement {
       data-reduce-motion={reduced ? "" : undefined}
       data-fit={fit}
       data-layout={book.layout}
+      data-swinging={swing?.board}
       role="group"
       aria-roledescription={labels?.roledescription ?? "book"}
       aria-label={
