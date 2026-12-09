@@ -1,5 +1,12 @@
 # @lassfar/sketchbook
 
+## 0.1.2
+
+Two fixes: the shadow under the book falls from what is drawn, and a closed book no longer makes the page scroll sideways.
+
+- **Styles:** a two-page book closed on its back cover no longer makes the page scroll sideways, and the empty half beside a closed book (front or back) no longer catches clicks meant for what sits next to it. At rest, `.sb` on two pages now clips sideways as on one page, over an `overflow` you set on it with a plain class ([#19](https://github.com/lassfar/sketchbook/pull/19), closes [#18](https://github.com/lassfar/sketchbook/issues/18)).
+- **Book:** the shadow under the book now falls from exactly what is drawn, so no empty shadowed box slides under it on load or when one page slides to the inside cover; on load the book fades in where it stands, with nothing sliding into place (the layout shift that slide caused is gone); on one page, the strip down the left edge is gone and the focus ring hugs the spine. The shadow is now a `filter` on `.sb`, still coloured by `--sb-ground`: a `filter` you set on `.sb` replaces it (set yours on a wrapper to keep both), and on one page `.sb` cuts what is drawn past its left and right edges, such as a border or a box-shadow you give it ([#15](https://github.com/lassfar/sketchbook/pull/15), closes [#12](https://github.com/lassfar/sketchbook/issues/12)).
+
 ## 0.1.1
 
 A fix: a page lifted or turning at its corner no longer makes the page around the book scroll longer.
