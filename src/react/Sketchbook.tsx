@@ -137,7 +137,7 @@ const ringAt = (book: Book, at: number, pw: number, sq: number): SwingGround => 
   );
 };
 
-/** The focus ring's edges during a move, around the ground's box (see ringInsets). */
+/** The focus ring's edges during a move, around the book's footprint (see ringInsets). */
 const setRing = (bookEl: HTMLElement, g: SwingGround) => {
   const [left, right] = ringInsets(g);
   bookEl.style.setProperty("--sb-ring-l", left);
@@ -323,7 +323,7 @@ export function Sketchbook(props: SketchbookProps): ReactElement {
   const stage = useMemo<Stage>(() => {
     const el = (selector: string) => bookRef.current?.querySelector<HTMLElement>(selector) ?? null;
     /**
-     * The focus ring's footprint in a move: the ground's box, but on one page the boards'
+     * The focus ring's footprint in a move: the book's, but on one page the boards'
      * alone (page 1 lies outside the frame on the inside front board). `t`: a swing's angle in
      * degrees, or a slide's progress (0…1).
      */
@@ -417,52 +417,18 @@ export function Sketchbook(props: SketchbookProps): ReactElement {
         const place = placeStyle(
           shiftPx / Math.max(1, live.current.page.width),
           live.current.page.width,
-          live.current.book.layout,
         );
         bookEl.style.transform = place.transform;
-        // The ground follows the board's reach over the table, not the book's slide.
-        const ground = el(".sb-ground");
-        if (ground) {
-          const g = boardGround(
-            move.board,
-            degrees,
-            live.current.page.width,
-            boardSquare(live.current.page, live.current.settings).x,
-            live.current.book.layout,
-          );
-          ground.style.left = `${g.groundLeft}px`;
-          ground.style.right = `${g.groundRight}px`;
-          ground.style.setProperty("--sb-gsl", `${g.squareLeft}px`);
-          ground.style.setProperty("--sb-gsr", `${g.squareRight}px`);
-        }
         setRing(bookEl, ringGround(move, degrees, live.current.at));
       },
       slide: (move: SlideMove, shiftPx: number, e: number) => {
         const bookEl = bookRef.current;
         if (!bookEl) return;
-        const { book, page, settings } = live.current;
+        const { page } = live.current;
         bookEl.style.transform = placeStyle(
           shiftPx / Math.max(1, page.width),
           page.width,
-          book.layout,
         ).transform;
-        // The ground eases between where the slide starts and where it lands.
-        const ground = el(".sb-ground");
-        if (ground) {
-          const sq = boardSquare(page, settings).x;
-          const at = live.current.at;
-          const from = singleRest(book, at);
-          const to = singleRest(book, move.to);
-          const g = mixGround(
-            singleGround(from.left, from.right, page.width, sq),
-            singleGround(to.left, to.right, page.width, sq),
-            e,
-          );
-          ground.style.left = `${g.groundLeft}px`;
-          ground.style.right = `${g.groundRight}px`;
-          ground.style.setProperty("--sb-gsl", `${g.squareLeft}px`);
-          ground.style.setProperty("--sb-gsr", `${g.squareRight}px`);
-        }
         setRing(bookEl, ringGround(move, e, live.current.at));
         // The inside of the front board fades with the slide, leaving or coming back.
         const o = slideCoverOpacity(e, move.to !== 1).toFixed(3);
@@ -474,7 +440,7 @@ export function Sketchbook(props: SketchbookProps): ReactElement {
         if (out) keepFocus();
         const bookEl = bookRef.current;
         if (!bookEl) return;
-        // The boards, ground and edges fade too only if the book's outline changes.
+        // The boards and edges fade too only if the book's outline changes.
         const { book } = live.current;
         const at = Math.min(live.current.at, book.closedBack);
         const outline =
@@ -513,7 +479,7 @@ export function Sketchbook(props: SketchbookProps): ReactElement {
       }
       bookEl
         .querySelectorAll<HTMLElement>(
-          ".sb-face, .sb-paper, .sb-strip, .sb-board, .sb-side, .sb-tint, .sb-cast, .sb-ground, .sb-castbox",
+          ".sb-face, .sb-paper, .sb-strip, .sb-board, .sb-side, .sb-tint, .sb-cast, .sb-castbox",
         )
         .forEach((e) => {
           e.removeAttribute("style");
@@ -687,18 +653,12 @@ export function Sketchbook(props: SketchbookProps): ReactElement {
   // in as the book slides to it, out as it slides away).
   const single = book.layout === "single";
   const frontInside = single && shownAt === 1;
-  // The ground on one page, at rest: what lies either side of the spine (see singleGround).
-  const rest = singleRest(book, Math.min(view.at, book.closedBack));
-  const ground = single
-    ? singleGround(rest.left, rest.right, page.width, boardSquare(page, settings).x)
-    : null;
   const ringRest = single
     ? ringInsets(
         ringAt(book, Math.min(view.at, book.closedBack), page.width, boardSquare(page, settings).x),
       )
     : null;
   const shift = bookShift(book, Math.min(view.at, book.closedBack));
-  const place = placeStyle(shift, page.width, book.layout);
   const square = boardSquare(page, settings);
   const peek = view.move?.type === "turn" && view.move.peek;
   // A turning page has left its side already, from the moment its corner lifts (a peek too).
@@ -768,10 +728,6 @@ export function Sketchbook(props: SketchbookProps): ReactElement {
         style={
           {
             "--sb-shift": `${shift * page.width}px`,
-            "--sb-ground-l": ground ? `${ground.groundLeft}px` : place.groundLeft,
-            "--sb-ground-r": ground ? `${ground.groundRight}px` : place.groundRight,
-            "--sb-gsl": ground ? `${ground.squareLeft}px` : undefined,
-            "--sb-gsr": ground ? `${ground.squareRight}px` : undefined,
             "--sb-rl": ringRest?.[0],
             "--sb-rr": ringRest?.[1],
             "--sb-square": `${square.x}px`,
@@ -779,7 +735,6 @@ export function Sketchbook(props: SketchbookProps): ReactElement {
           } as CSSProperties
         }
       >
-        <div className="sb-ground" />
         <div
           className="sb-edge sb-edge--left"
           style={

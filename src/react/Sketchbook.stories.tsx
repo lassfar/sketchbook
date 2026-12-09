@@ -47,6 +47,38 @@ const parts = ({ canvasElement, canvas }: StoryContext<Args>) => {
 };
 
 const wait = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
+const frame = () => new Promise((resolve) => requestAnimationFrame(resolve));
+
+/** The transitions each story's load ran (`class:property`), by canvas. */
+const loads = new WeakMap<HTMLElement, string[]>();
+
+/**
+ * A story's `beforeEach`: lists the transitions that run as the book loads. Before the render,
+ * without `mount` in the play function, so the docs pages still show the story.
+ */
+const watchLoad = ({ canvasElement }: StoryContext<Args>) => {
+  const seen: string[] = [];
+  loads.set(canvasElement, seen);
+  const listen = (e: TransitionEvent) => {
+    const el = e.target as Element;
+    seen.push(`${el.classList[0] ?? el.tagName}${e.pseudoElement}:${e.propertyName}`);
+  };
+  canvasElement.addEventListener("transitionrun", listen, true);
+  return () => canvasElement.removeEventListener("transitionrun", listen, true);
+};
+
+/**
+ * On load the book shows in place: only the root fades in, nothing in it moves. Read once the
+ * first state shows, three frames on (its transitions start at the next style recalc; their
+ * events follow a frame later, and one more frame is the margin).
+ */
+const expectNoLoadMove = async (canvasElement: HTMLElement) => {
+  await frame();
+  await frame();
+  await frame();
+  const seen = [...(loads.get(canvasElement) ?? ["no beforeEach"])];
+  await expect(seen.filter((t) => t !== "sb:opacity")).toEqual([]);
+};
 
 const key = (root: HTMLElement, name: string) =>
   root.dispatchEvent(new KeyboardEvent("keydown", { key: name, bubbles: true }));
@@ -70,9 +102,13 @@ const pointer = (book: HTMLElement, type: string, x: number, y: number, pointerT
 
 /** Closed on its front cover: the pages wait under the board, out of reach. → or a tap opens it. */
 export const Default: Story = {
+  beforeEach: watchLoad,
   play: async (context) => {
     const { root, book, line, status, pages } = parts(context);
     await waitFor(() => expect(line).toHaveTextContent("Closed on the front"), SETTLED);
+    await expectNoLoadMove(context.canvasElement);
+    // After the load, the book still glides to its place (a resize, a layout or fit change).
+    await expect(getComputedStyle(book).transitionProperty).toBe("transform");
     await expect(status).toBeEmptyDOMElement();
     await expect(pages).toHaveAttribute("inert");
     // Never taller than the viewport: the book with its margins (boards and focus ring).
@@ -90,9 +126,11 @@ export const Default: Story = {
 /** Open on a spread: only its two pages are mounted. Home and End reach the first and last spreads. */
 export const Open: Story = {
   args: { defaultPage: 4 },
+  beforeEach: watchLoad,
   play: async (context) => {
     const { root, line, status, pages } = parts(context);
     await waitFor(() => expect(line).toHaveTextContent("Page 4–5 of 12"), SETTLED);
+    await expectNoLoadMove(context.canvasElement);
     await expect(pages.querySelectorAll("article")).toHaveLength(2);
     root.focus();
     key(root, "Home");
@@ -115,11 +153,16 @@ export const Textured: Story = {
 
 /** Calls made during a move wait; only the latest is kept: three quick Nexts play two steps. */
 export const Queued: Story = {
-  args: { defaultPage: 4 },
+  // `auto`, as most projects use it: the unmeasured first render is one page, every real width a
+  // spread.
+  args: { defaultPage: 4, layout: "auto", singleBelow: 1 },
+  beforeEach: watchLoad,
   play: async (context) => {
     const { line, status } = parts(context);
     const next = context.canvas.getByRole("button", { name: "Next" });
     await waitFor(() => expect(line).toHaveTextContent("Page 4–5 of 12"), SETTLED);
+    // The first measure turns the book from one page into a spread: it still shows in place.
+    await expectNoLoadMove(context.canvasElement);
     next.click();
     next.click();
     next.click();
@@ -132,9 +175,11 @@ export const Queued: Story = {
 /** One page at a time, as on a phone: a page turns over toward the spine, the previous one comes back. Swipe up or down to turn with the finger. */
 export const Single: Story = {
   args: { layout: "single", defaultPage: 2 },
+  beforeEach: watchLoad,
   play: async (context) => {
     const { root, book, line, status } = parts(context);
     await waitFor(() => expect(line).toHaveTextContent("Page 3 of 12"), SETTLED);
+    await expectNoLoadMove(context.canvasElement);
     // The back board lies under the page, its edge around it, as on two pages.
     const backInside = book.querySelector<HTMLElement>(".sb-board--back .sb-side--inside")!;
     await expect(getComputedStyle(backInside).visibility).toBe("visible");

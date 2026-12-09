@@ -13,7 +13,7 @@ import {
   type ShadeLine,
   type SwingGround,
 } from "../core/geometry";
-import type { Direction, Layout, Point, Size } from "../core/types";
+import type { Direction, Point, Size } from "../core/types";
 
 /**
  * The core's geometry as CSS: strings for clip-paths, transforms and shading gradients.
@@ -145,7 +145,7 @@ export function slideCoverOpacity(e: number, leaving: boolean): number {
   return leaving ? 1 - step(0.3, 0.85) : step(0.15, 0.7);
 }
 
-/** The focus ring's left and right insets around a ground's box (4 px outside it). */
+/** The focus ring's left and right insets around the book's footprint (4 px outside it). */
 export function ringInsets(g: SwingGround): readonly [string, string] {
   return [`${n(g.groundLeft + g.squareLeft - 4)}px`, `${n(g.groundRight + g.squareRight - 4)}px`];
 }
@@ -169,21 +169,14 @@ export function boardStyle(degrees: number): BoardStyle {
   };
 }
 
-/** Where the book sits: its offset, and the ground shadow under each side. */
+/** Where the book sits: its offset. */
 export interface PlaceStyle {
   readonly transform: string;
-  readonly groundLeft: string;
-  readonly groundRight: string;
 }
 
 /** The book shifted by `shiftPages` page widths (a closed book centres its board). */
-export function placeStyle(shiftPages: number, pageWidth: number, layout: Layout): PlaceStyle {
-  const p = bookPlacement(shiftPages, pageWidth, layout);
-  return {
-    transform: `translateX(${n(p.x)}px)`,
-    groundLeft: `${n(p.groundLeft)}px`,
-    groundRight: `${n(p.groundRight)}px`,
-  };
+export function placeStyle(shiftPages: number, pageWidth: number): PlaceStyle {
+  return { transform: `translateX(${n(bookPlacement(shiftPages, pageWidth).x)}px)` };
 }
 
 /** A page-block edge: its thickness, and whether it shows. */

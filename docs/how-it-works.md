@@ -117,8 +117,8 @@ As it turns:
 - it darkens edge-on: `tint = 0.2 × |sin θ|`;
 - it casts a shadow on the pages it hangs over: `0.55 × |sin 2θ|`, on the right before it stands
   up (90°), then on the left;
-- the ground shadow under the book follows its reach over the table: the board's
-  side is covered as far as `cos θ` reaches, so a swing ends exactly where the resting shadow is.
+- the shadow under the book is cast by the book's own outline (one `drop-shadow` filter on the
+  root), so it follows the board through the air and lands where the board lands.
 
 A closed book centres its one board: on two pages it slides half a page, and its
 shadow goes with it.

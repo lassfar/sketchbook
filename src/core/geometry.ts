@@ -220,55 +220,42 @@ export function edgeThickness(
   return settings.edgeBase + Math.max(settings.edgeMin, pageWidth * settings.edgeRatio) * share;
 }
 
-/** Where the book sits, and the ground shadow under each side. */
+/** Where the book sits. */
 export interface BookPlacement {
   /** The book's horizontal offset, in pixels. */
   readonly x: number;
-  /** The width of the ground shadow on the left and on the right, in pixels. */
-  readonly groundLeft: number;
-  readonly groundRight: number;
 }
 
 /**
  * Where the book sits for a shift in page widths (see `bookShift` in the book model): a closed
- * book sits centred on its one board, its ground shadow following it.
+ * book sits centred on its one board.
  */
-export function bookPlacement(
-  shiftPages: number,
-  pageWidth: number,
-  layout: Layout,
-): BookPlacement {
-  const x = shiftPages * pageWidth;
-  if (pageWidth <= 0) return { x, groundLeft: 0, groundRight: 0 };
-  // One page: shifted, the book's board lies left of the spine; the ground goes with it.
-  if (layout === "single") return { x, groundLeft: x ? -x : 0, groundRight: x };
-  const half = pageWidth / 2;
-  return {
-    x,
-    groundLeft: Math.max(0, (-x / half) * pageWidth),
-    groundRight: Math.max(0, (x / half) * pageWidth),
-  };
+export function bookPlacement(shiftPages: number, pageWidth: number): BookPlacement {
+  return { x: shiftPages * pageWidth };
 }
 
-/** The ground shadow's box while a board swings (see `boardGround`). */
+/**
+ * The book's footprint on the table (the focus ring's box), at rest or in a move (see
+ * `boardGround`).
+ */
 export interface SwingGround {
-  /** The ground's insets from the book's own frame, as at rest (`bookPlacement`). */
+  /** Its insets from the book's own frame. */
   readonly groundLeft: number;
   readonly groundRight: number;
-  /** Its shadow box's insets from the ground, as the CSS sets them at rest: the boards' square. */
+  /** The boards' square past those insets. */
   readonly squareLeft: number;
   readonly squareRight: number;
 }
 
 /**
- * The ground shadow's box while a board swings: the exact footprint on the table. Two pages:
+ * The book's footprint while a board swings: exactly what covers the table. Two pages:
  * the page block keeps its half and the boards' `square` past its outer edge; the board's side
  * is covered only as far as the board reaches, `(pageWidth + square) × cos θ` once past
  * upright. One page (`layout`): the frame is the right page, the spine at its left edge; page 1
  * stays under the front board, and the back board lies under the pages whenever it's open (its
- * square past them, as on two pages); nothing under the back board but the table; the 4 px hinge
- * strip edges the spine. Written as the CSS writes it at rest (the ground's insets, then its box
- * set out by the square), so a swing ends on the resting values exactly and nothing jumps.
+ * square past them, as on two pages); nothing under the back board but the table. Written as
+ * the resting footprint is (the insets, then set out by the square), so a swing ends on the
+ * resting values exactly and nothing jumps.
  */
 export function boardGround(
   board: Board,
@@ -287,7 +274,7 @@ export function boardGround(
       ? {
           groundLeft: -pageWidth * left,
           groundRight: 0,
-          squareLeft: -(4 + (square - 4) * left),
+          squareLeft: -square * left,
           squareRight: -square, // the back board, open under page 1
         }
       : {
@@ -307,11 +294,11 @@ export function boardGround(
 }
 
 /**
- * One page at a time, the ground at rest, written as `boardGround` writes a swing (so a move
+ * One page at a time, the footprint at rest, written as `boardGround` writes a swing (so a move
  * lands on it exactly): what lies left of the spine (`left`: the inside of the front board or
  * the closed back board, with their square, or the last page) and right of it (`right`: the
  * closed front board or the inside of the back board, or a page, which lies on the open back
- * board: its square shows past it). The 4 px hinge strip edges a bare spine.
+ * board: its square shows past it).
  */
 export function singleGround(
   left: "board" | "page" | null,
@@ -322,12 +309,12 @@ export function singleGround(
   return {
     groundLeft: left ? -pageWidth : 0,
     groundRight: right ? 0 : pageWidth,
-    squareLeft: left === "board" ? -square : left ? 0 : -4,
+    squareLeft: left === "board" ? -square : 0,
     squareRight: right ? -square : 0,
   };
 }
 
-/** Two grounds mixed, `e` of the way from `a` to `b` (a slide's frames). */
+/** Two footprints mixed, `e` of the way from `a` to `b` (a slide's frames). */
 export function mixGround(a: SwingGround, b: SwingGround, e: number): SwingGround {
   const mix = (x: number, y: number) => x + (y - x) * e;
   return {
