@@ -195,13 +195,11 @@ describe("the page block and the book's place", () => {
     expect(edgeThickness(1, 100, DEFAULTS)).toBeCloseTo(1.5 + 3);
   });
 
-  it("centres a closed book with its ground shadow (one page: a whole page, to the back)", () => {
-    expect(bookPlacement(-0.5, W, "spread")).toEqual({ x: -200, groundLeft: W, groundRight: 0 });
-    expect(bookPlacement(0.5, W, "spread")).toEqual({ x: 200, groundLeft: 0, groundRight: W });
-    expect(bookPlacement(0, W, "spread")).toEqual({ x: 0, groundLeft: 0, groundRight: 0 });
-    expect(bookPlacement(0, W, "single")).toEqual({ x: 0, groundLeft: 0, groundRight: 0 });
-    // Closed on the back, one page: the board lies left of the spine, the ground under it.
-    expect(bookPlacement(1, W, "single")).toEqual({ x: W, groundLeft: -W, groundRight: W });
+  it("shifts the book by whole or half pages", () => {
+    expect(bookPlacement(-0.5, W)).toEqual({ x: -200 });
+    expect(bookPlacement(0.5, W)).toEqual({ x: 200 });
+    expect(bookPlacement(0, W)).toEqual({ x: 0 });
+    expect(bookPlacement(1, W)).toEqual({ x: W });
   });
 });
 
@@ -261,7 +259,7 @@ describe("foldShading", () => {
 
 describe("boardGround", () => {
   const sq = 17;
-  /** The shadow box's edges, as insets from the book's frame (negative = past it). */
+  /** The footprint's edges, as insets from the book's frame (negative = past it). */
   const box = (g: ReturnType<typeof boardGround>) => ({
     l: g.groundLeft + g.squareLeft,
     r: g.groundRight + g.squareRight,
@@ -281,9 +279,9 @@ describe("boardGround", () => {
     expect(box(boardGround("front", -90, W, sq)).l).toBeCloseTo(W, 6);
   });
 
-  it("ends every swing on the resting values exactly, written the way the CSS writes them", () => {
-    // At rest: the ground's insets (bookPlacement), its box set out by the square except at a
-    // closed spread's spine.
+  it("ends every swing on the resting values exactly, as the ring's CSS places them", () => {
+    // At rest: the focus ring's box (4 px inside the ring), as the ring's CSS places it: set out
+    // by the square except at a closed spread's spine.
     const rest = {
       closedFront: { groundLeft: W, groundRight: 0, squareLeft: 0, squareRight: -sq },
       closedBack: { groundLeft: 0, groundRight: W, squareLeft: -sq, squareRight: 0 },

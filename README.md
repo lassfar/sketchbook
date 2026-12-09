@@ -264,9 +264,8 @@ the package's.
 | `--sb-focus`        | `currentColor`                  | The focus ring's colour (no default on `.sb`: a parent can set it too)                       |
 
 The component writes these itself, frame by frame; don't set them: `--sb-pw`, `--sb-ph`,
-`--sb-pages`, `--sb-fade`, `--sb-shift`, `--sb-square`, `--sb-square-y`, `--sb-ground-l`,
-`--sb-ground-r`, `--sb-gsl`, `--sb-gsr`, `--sb-rl`, `--sb-rr`, `--sb-ring-l`, `--sb-ring-r`,
-`--sb-thick`, `--sb-leaf`, `--sb-edge-o`.
+`--sb-pages`, `--sb-fade`, `--sb-shift`, `--sb-square`, `--sb-square-y`, `--sb-rl`, `--sb-rr`,
+`--sb-ring-l`, `--sb-ring-r`, `--sb-thick`, `--sb-leaf`, `--sb-edge-o`.
 
 Inside the book, only the root class `.sb` (for your variables) and `data-sb-no-drag` (see
 [Interaction](#interaction)) are part of the API; the other class names and data attributes may

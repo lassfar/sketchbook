@@ -91,13 +91,9 @@ describe("boardStyle", () => {
 });
 
 describe("placeStyle and edgeStyle", () => {
-  it("centres a closed book on its board, its ground shadow following", () => {
-    expect(placeStyle(-0.5, 400, "spread")).toEqual({
-      transform: "translateX(-200.00px)",
-      groundLeft: "400.00px",
-      groundRight: "0.00px",
-    });
-    expect(placeStyle(0.5, 400, "single").transform).toBe("translateX(200.00px)");
+  it("centres a closed book on its board", () => {
+    expect(placeStyle(-0.5, 400)).toEqual({ transform: "translateX(-200.00px)" });
+    expect(placeStyle(0.5, 400).transform).toBe("translateX(200.00px)");
   });
 
   it("hides an empty side of the page block", () => {
@@ -168,7 +164,7 @@ describe("slideCoverOpacity", () => {
 });
 
 describe("ringInsets", () => {
-  it("rings the ground's box 4 px outside it, as the CSS does at rest", () => {
+  it("rings the book's footprint 4 px outside it, as the CSS does at rest", () => {
     // One page, closed on the back: the box from −pw − sq to 0 (insets −pw − sq | pw).
     const g = { groundLeft: -400, groundRight: 400, squareLeft: -17, squareRight: 0 };
     expect(ringInsets(g)).toEqual(["-421.00px", "396.00px"]);

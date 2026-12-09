@@ -32,6 +32,9 @@
   display: grid;
   place-items: center;
   perspective: var(--sb-perspective);
+  /* The shadow under the book: of exactly what is painted (on .sb: on .sb-book it would flatten
+     the boards' 3D). */
+  filter: drop-shadow(3px 6px 4px var(--sb-ground)) drop-shadow(13px 24px 30px var(--sb-ground));
 }
 .sb:focus-visible {
   outline: none;
@@ -54,7 +57,7 @@
 .sb-book[data-layout="spread"][data-back="closed"]:not([data-swinging])::after {
   right: calc(var(--sb-pw) - 4px);
 }
-/* One page: around the ground's box at rest; during a move, around its box frame by frame. */
+/* One page: around the book's footprint at rest; during a move, around it frame by frame. */
 .sb .sb-book[data-layout="single"]::after {
   left: var(--sb-rl);
   right: var(--sb-rr);
@@ -74,6 +77,10 @@
 .sb[data-layout="single"],
 .sb-book[data-layout="spread"] .sb-pages {
   overflow-x: clip;
+}
+/* One page: the shadow ends where the frame cuts the book, as the book does. */
+.sb[data-layout="single"] {
+  clip-path: inset(-100vmax 0);
 }
 .sb {
   transition: opacity var(--sb-fade) ease;
@@ -100,76 +107,10 @@
   user-select: none;
   -webkit-user-select: none;
 }
-.sb-ground {
-  position: absolute;
-  top: 0;
-  bottom: 0;
-  left: var(--sb-ground-l);
-  right: var(--sb-ground-r);
-  pointer-events: none;
-}
-/* The book on the table: layered shadows falling down-right, away from the light. */
-.sb-ground::before {
-  content: "";
-  position: absolute;
-  inset: calc(var(--sb-square-y, 0px) * -1) calc(var(--sb-square, 0px) * -1);
-  border-radius: 7px; /* the boards' corners: no gap beside them */
-  box-shadow:
-    1px 1px 2px var(--sb-ground),
-    3px 5px 8px -2px var(--sb-ground),
-    8px 14px 24px -6px var(--sb-ground),
-    16px 28px 48px -12px var(--sb-ground);
-}
-/* No square at the spine: a closed spread's spine side, and one page's hinge strip. */
-.sb-book[data-layout="spread"][data-front="closed"]:not([data-swinging]) .sb-ground::before {
-  left: 0;
-}
-.sb-book[data-layout="spread"][data-back="closed"]:not([data-swinging]) .sb-ground::before {
-  right: 0;
-}
-/* One page: its sides from singleGround (at rest, on the book; moving, on the ground). A board
-   always lies in the frame (the back one under the pages), so its square shows above and below. */
-.sb-book[data-layout="single"] .sb-ground::before {
-  inset: calc(var(--sb-square-y) * -1) var(--sb-gsr) calc(var(--sb-square-y) * -1) var(--sb-gsl);
-}
-.sb:not([data-reduce-motion]) .sb-book:not([data-swinging], [data-sliding]) .sb-ground::before {
-  transition:
-    top 0.6s var(--sb-ease),
-    bottom 0.6s var(--sb-ease),
-    left 0.6s var(--sb-ease),
-    right 0.6s var(--sb-ease);
-}
-/* Swinging: the box's sides follow the board's reach (written per frame, see boardGround). */
-.sb-book[data-layout][data-swinging] .sb-ground::before {
-  left: var(--sb-gsl);
-  right: var(--sb-gsr);
-}
-.sb-ground {
-  transition: opacity var(--sb-fade) ease;
-}
+/* At rest the book glides to its place (a closed book centres its board). */
 .sb:not([data-reduce-motion])
-  .sb-book:not([data-swinging], [data-sliding], [data-fading="outline"]),
-.sb:not([data-reduce-motion])
-  .sb-book:not([data-swinging], [data-sliding], [data-fading="outline"])
-  .sb-ground {
-  transition:
-    transform 0.6s var(--sb-ease),
-    left 0.6s var(--sb-ease),
-    right 0.6s var(--sb-ease),
-    opacity var(--sb-fade) ease;
-}
-
-/* One page at a time: a strip of the covering at the spine. */
-.sb-book[data-layout="single"]::before {
-  content: "";
-  position: absolute;
-  top: 0;
-  bottom: 0;
-  left: -4px;
-  width: 4px;
-  border-radius: 2px 0 0 2px;
-  background: linear-gradient(90deg, rgb(var(--sb-shade) / 0.25), transparent), var(--sb-board);
-  transition: opacity var(--sb-fade) ease;
+  .sb-book:not([data-swinging], [data-sliding], [data-fading="outline"]) {
+  transition: transform 0.6s var(--sb-ease);
 }
 
 /* The page block's edges, thicker on the side with more pages. */
@@ -508,6 +449,9 @@
   }
   .sb-side--outside {
     background-image: none;
+  }
+  .sb {
+    filter: none;
   }
 }
 
