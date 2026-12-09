@@ -1,0 +1,1 @@
+Two fixes: the shadow under the book falls from what is drawn, and a closed book no longer makes the page scroll sideways.
