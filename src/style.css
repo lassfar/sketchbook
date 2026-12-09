@@ -80,7 +80,7 @@
 }
 /* One page: the shadow ends where the frame cuts the book, as the book does. */
 .sb[data-layout="single"] {
-  clip-path: inset(-100vmax 0);
+  clip-path: inset(-100vmax 0) padding-box;
 }
 .sb {
   transition: opacity var(--sb-fade) ease;
@@ -88,6 +88,11 @@
 .sb:not([data-ready]) {
   opacity: 0;
   visibility: hidden;
+}
+/* Not drawn before the first measure: the book then shows in place (no part eases from the empty
+   first render), as the root fades in. */
+.sb:not([data-ready]) .sb-book {
+  display: none;
 }
 .sb[data-fit="contain"] {
   height: 100%;
