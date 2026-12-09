@@ -406,13 +406,13 @@ its box in the browser. The server assumes motion until the page hydrates.
 Chrome and Edge 102+, Firefox 112+, Safari 16+ (macOS and iOS). The features it relies on, and
 since when they work:
 
-| Feature                                                | Chrome / Edge | Firefox | Safari / iOS | Without it                                             |
-| ------------------------------------------------------ | ------------- | ------- | ------------ | ------------------------------------------------------ |
-| `inert`                                                | 102           | 112     | 15.5         | Hidden pages can be reached with Tab                   |
-| `overflow: clip`                                       | 90            | 81      | 16           | A turning page can bring up a scrollbar                |
-| `@property` (the edges' easing)                        | 85            | 128     | 16.4         | The page block's edges change thickness without easing |
-| `Object.hasOwn`, `:is()`, `inset`                      | 93            | 92      | 15.4         | The book doesn't work                                  |
-| `clip-path: polygon()`, Pointer Events, ResizeObserver | 64            | 69      | 13.1         | The book doesn't work                                  |
+| Feature                                                | Chrome / Edge | Firefox | Safari / iOS | Without it                                                                      |
+| ------------------------------------------------------ | ------------- | ------- | ------------ | ------------------------------------------------------------------------------- |
+| `inert`                                                | 102           | 112     | 15.5         | Hidden pages can be reached with Tab                                            |
+| `overflow: clip`                                       | 90            | 81      | 16           | A turning page, or a two-page book closed on its back, can bring up a scrollbar |
+| `@property` (the edges' easing)                        | 85            | 128     | 16.4         | The page block's edges change thickness without easing                          |
+| `Object.hasOwn`, `:is()`, `inset`                      | 93            | 92      | 15.4         | The book doesn't work                                                           |
+| `clip-path: polygon()`, Pointer Events, ResizeObserver | 64            | 69      | 13.1         | The book doesn't work                                                           |
 
 ## Known limits
 
@@ -424,6 +424,9 @@ since when they work:
 - **A tall book mid-swing.** A swinging board's outer edge stands up toward you, and perspective
   draws it taller than the book: a book as tall as the window can pass its top and bottom for a
   moment.
+- **A wide book moving at the page's edge.** While a board swings or the book glides to a new place,
+  the two-page book isn't clipped at its sides, so nothing is cut: in a frame against the page's
+  edge, the page can scroll sideways for that moment.
 - **Dark Reader** (the browser extension) rewrites `rgb(var(--sb-shade) / …)` into an invalid
   colour, so the warm shadows disappear for its users. A site can opt out with
   `<meta name="darkreader-lock">`.

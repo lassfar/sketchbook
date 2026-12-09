@@ -73,8 +73,10 @@
   right: var(--sb-ring-r);
   transition: none;
 }
-/* A turning page's box never widens the page (no scrollbar mid-turn). */
+/* A turning page's box, or a closed book's empty half, never widens the page (no scrollbar);
+   on two pages, not while a board swings or the book glides, so nothing drawn is cut. */
 .sb[data-layout="single"],
+.sb:not([data-swinging], [data-gliding]),
 .sb-book[data-layout="spread"] .sb-pages {
   overflow-x: clip;
 }

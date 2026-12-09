@@ -250,6 +250,13 @@ export const BackClosed: Story = {
   play: async (context) => {
     const { root, line, status } = parts(context);
     await waitFor(() => expect(line).toHaveTextContent("Closed on the back"), SETTLED);
+    // The empty half beside the board neither widens the page nor catches its clicks.
+    const html = document.documentElement;
+    await expect(html.scrollWidth).toBe(html.clientWidth);
+    const r = root.getBoundingClientRect();
+    const beside = document.elementFromPoint(r.right + 8, r.top + r.height / 2);
+    await expect(beside).not.toBeNull();
+    await expect(root.contains(beside)).toBe(false);
     root.focus();
     key(root, "ArrowLeft");
     await waitFor(() => expect(status).toHaveTextContent("Page 12 of 12"), SETTLED);
@@ -380,5 +387,30 @@ export const InAScrollingBox: Story = {
       await waitFor(() => expect(status).toHaveTextContent("Pages 6–7 of 12"), SETTLED);
     });
     await expect(back).toBe(still);
+
+    // Closed on the back, the box moves half a page right: its empty half never widens the box at
+    // rest. While the board swings, or the book glides to a new place, nothing is clipped (the
+    // root says so), so nothing drawn is cut.
+    const flags = new Set<string>();
+    const watch = new MutationObserver(() => {
+      for (const name of ["data-swinging", "data-gliding"]) {
+        const value = root.getAttribute(name);
+        if (value !== null) flags.add(`${name}=${value}`);
+      }
+    });
+    watch.observe(root, { attributes: true });
+    key(root, "End");
+    await waitFor(() => expect(status).toHaveTextContent("Page 12 of 12"), SETTLED);
+    key(root, "ArrowRight");
+    await waitFor(() => expect(status).toHaveTextContent("Back cover"), SETTLED);
+    await expect(flags).toContain("data-swinging=back");
+    await expect(root).not.toHaveAttribute("data-swinging");
+    await waitFor(() => expect(box.scrollWidth).toBe(box.clientWidth), SETTLED);
+    // A narrower box: the book glides to its new centre, then rests clipped again.
+    box.style.width = `${Math.round(box.clientWidth * 0.8)}px`;
+    await waitFor(() => expect(flags).toContain("data-gliding="), SETTLED);
+    await waitFor(() => expect(root).not.toHaveAttribute("data-gliding"), SETTLED);
+    await expect(box.scrollWidth).toBe(box.clientWidth);
+    watch.disconnect();
   },
 };
