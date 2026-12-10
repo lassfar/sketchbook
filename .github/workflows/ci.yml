@@ -30,6 +30,10 @@ jobs:
         with:
           node-version-file: .nvmrc
           cache: npm
+      # Fail on an invalid or missing entry in the lockfile's tree before installing: `npm ci`
+      # accepts an installed optional peer that is out of range, and Dependabot writes lockfiles
+      # with --force, so a peer conflict could otherwise pass.
+      - run: npm ls --all --package-lock-only > /dev/null
       - run: npm ci
       - run: npx playwright install --with-deps chromium
       - run: npm run ci

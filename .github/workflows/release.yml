@@ -77,6 +77,9 @@ jobs:
         run: node scripts/release.mjs plan
         env:
           GH_TOKEN: ${{ github.token }}
+      # The lockfile's tree must be valid before a release install (see ci.yml).
+      - if: ${{ steps.plan.outputs.release == 'true' }}
+        run: npm ls --all --package-lock-only > /dev/null
       - if: ${{ steps.plan.outputs.release == 'true' }}
         run: npm ci
       - if: ${{ steps.plan.outputs.release == 'true' }}
