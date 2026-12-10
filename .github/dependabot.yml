@@ -1,6 +1,7 @@
 # Monthly, grouped updates of the dev dependencies and the workflows' actions, weekly ones for
 # the website: at most five pull requests open at once each. Security updates don't depend on
-# this file.
+# this file. In the package's dev dependencies, a major comes in its own pull request, or with
+# its family when its packages only install together.
 version: 2
 updates:
   - package-ecosystem: npm
@@ -10,8 +11,34 @@ updates:
     open-pull-requests-limit: 5
     versioning-strategy: increase
     groups:
+      # Families that only install together: every update, majors too, in one PR each.
+      # Dependabot puts a package in the first group it matches, so these come first.
+      storybook:
+        dependency-type: development
+        patterns: ["storybook", "@storybook/*", "eslint-plugin-storybook"]
+      vitest:
+        dependency-type: development
+        patterns: ["vitest", "@vitest/*"]
+      eslint:
+        dependency-type: development
+        patterns: ["eslint", "@eslint/*"]
+      react:
+        dependency-type: development
+        patterns: ["react", "react-dom", "@types/react"]
+      size-limit:
+        dependency-type: development
+        patterns: ["size-limit", "@size-limit/*"]
+      # Everything else: minors and patches together; each other major comes alone.
       dev-dependencies:
         dependency-type: development
+        update-types: ["minor", "patch"]
+    ignore:
+      # typescript-eslint accepts TypeScript below 6.1 only. Raise when its peer range does.
+      - dependency-name: "typescript"
+        versions: [">=6.1"]
+      # Types for the Node version CI runs (.nvmrc: 24). Raise with .nvmrc.
+      - dependency-name: "@types/node"
+        versions: [">=25"]
     commit-message:
       prefix: chore
       include: scope
