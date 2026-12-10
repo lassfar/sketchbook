@@ -1,17 +1,28 @@
 ---
 /**
  * A live demo: the island (the slot) in its frame, then "Open in StackBlitz", "View source on
- * GitHub" and the demo's source. The source is the demo's own file, read as text, so what runs is
- * what the page shows and what StackBlitz gets.
+ * GitHub" and the demo's source. The source is the demo's own files, read as text, so what runs is
+ * what the page shows and what StackBlitz gets: `Demo.tsx`, then any other file of its folder
+ * (folded).
+ *
+ * A demo with variants (the catalog's `variants`, the Templates demo) gets one StackBlitz project
+ * and one source block per variant. Only the picked one shows: a small script follows the radio
+ * picked in the demo (its value is the variant's name).
  *
  *   <Demo name="basic"><Diary client:visible /></Demo>
  */
 import { Code } from "@astrojs/starlight/components";
 import sketchbook from "@lassfar/sketchbook/package.json";
 import site from "../../package.json";
-import { DEMOS, type DemoName } from "../demos/catalog.ts";
+import { DEMOS, type DemoInfo, type DemoName } from "../demos/catalog.ts";
 import demoCss from "../demos/demo.css?raw";
-import { formFields, stackblitzProject } from "../lib/stackblitz.ts";
+import {
+  demoFiles,
+  formFields,
+  stackblitzProject,
+  variantRender,
+  type DemoFile,
+} from "../lib/stackblitz.ts";
 
 interface Props {
   name: DemoName;
@@ -20,20 +31,21 @@ interface Props {
 }
 
 const { name, open = false } = Astro.props;
-const sources = import.meta.glob<string>("../demos/*/Demo.tsx", {
+const sources = import.meta.glob<string>("../demos/*/*.tsx", {
   query: "?raw",
   import: "default",
   eager: true,
 });
-const source = sources[`../demos/${name}/Demo.tsx`];
-if (source === undefined) throw new Error(`No demo file for "${name}"`);
-const { title, description } = DEMOS[name];
-
-const project = stackblitzProject({
-  name,
-  title,
+const files = demoFiles(sources, name);
+const source = files[0]!.text; // Demo.tsx first
+const { title, description, variants }: DemoInfo = DEMOS[name];
+const file = (fileName: string): DemoFile => {
+  const found = files.find((f) => f.name === fileName);
+  if (!found) throw new Error(`No ${fileName} in the "${name}" demo`);
+  return found;
+};
+const common = {
   description,
-  source,
   css: demoCss,
   versions: {
     sketchbook: sketchbook.version,
@@ -42,29 +54,121 @@ const project = stackblitzProject({
     typesReact: site.devDependencies["@types/react"],
     typesReactDom: site.devDependencies["@types/react-dom"],
   },
-});
+};
+
+// Without variants: one project with every file. With: one per variant, holding the entry, the
+// shared files and that variant's own file only.
+const projects = variants
+  ? variants.items.map(([key, label]) => ({
+      key,
+      label,
+      own: file(`${key}.tsx`),
+      opens: `${key}.tsx`,
+      project: stackblitzProject({
+        ...common,
+        name: `${name}-${key}`,
+        title: `${title}: ${label}`,
+        files: [file(variants.entry), ...variants.shared.map(file), file(`${key}.tsx`)],
+        render: variantRender(variants, key),
+      }),
+    }))
+  : [
+      {
+        key: undefined,
+        label: undefined,
+        own: undefined,
+        opens: "Demo.tsx",
+        project: stackblitzProject({ ...common, name, title, files }),
+      },
+    ];
+// Folded under Demo.tsx: the shared files (with variants), or every other file (without).
+const others = variants ? [variants.entry, ...variants.shared].map(file) : files.slice(1);
 const github = `https://github.com/lassfar/sketchbook/blob/main/site/src/demos/${name}/Demo.tsx`;
+const Group = variants ? "div" : Fragment;
 ---
 
-<div class="demo not-content">
-  <slot />
-</div>
-<div class="demo-links not-content">
-  <form method="post" action="https://stackblitz.com/run?file=src/Demo.tsx" target="_blank">
-    {formFields(project).map(([field, value]) => <input type="hidden" name={field} value={value} />)}
-    <button type="submit" class="demo-button">
-      Open in StackBlitz<span class="sr-only"> (opens in a new tab)</span>
-    </button>
-  </form>
-  <a href={github}>View source on GitHub</a>
-</div>
-{
-  open ? (
-    <Code code={source} lang="tsx" title={`demos/${name}/Demo.tsx`} />
-  ) : (
-    <details class="demo-source">
-      <summary>The source of this demo</summary>
+<Group data-demo-variants={variants ? "" : undefined}>
+  <div class="demo not-content">
+    <slot />
+  </div>
+  <div class="demo-links not-content">
+    {
+      projects.map(({ key, label, opens, project }, i) => (
+        <form
+          method="post"
+          action={`https://stackblitz.com/run?file=src/${opens}`}
+          target="_blank"
+          data-variant={key}
+          hidden={i > 0}
+        >
+          {formFields(project).map(([field, value]) => (
+            <input type="hidden" name={field} value={value} />
+          ))}
+          <button type="submit" class="demo-button">
+            {label ? `Open ${label} in StackBlitz` : "Open in StackBlitz"}
+            <span class="sr-only"> (opens in a new tab)</span>
+          </button>
+        </form>
+      ))
+    }
+    <a href={github}>View source on GitHub</a>
+  </div>
+  {
+    open ? (
       <Code code={source} lang="tsx" title={`demos/${name}/Demo.tsx`} />
-    </details>
-  )
-}
+    ) : (
+      <details class="demo-source">
+        <summary>The source of this demo</summary>
+        <Code code={source} lang="tsx" title={`demos/${name}/Demo.tsx`} />
+      </details>
+    )
+  }
+  {
+    others.map((other) => (
+      <details class="demo-source">
+        <summary>The source of {other.name}</summary>
+        <Code code={other.text} lang="tsx" title={`demos/${name}/${other.name}`} />
+      </details>
+    ))
+  }
+  {
+    projects.map(
+      ({ key, label, own }, i) =>
+        own && (
+          <details class="demo-source" data-variant={key} hidden={i > 0}>
+            <summary>The source of the {label} template</summary>
+            <Code code={own.text} lang="tsx" title={`demos/${name}/${own.name}`} />
+          </details>
+        ),
+    )
+  }
+</Group>
+
+<script>
+  // A demo with variants: show the StackBlitz button and the source block of the variant picked in
+  // the demo (the radio's value), hide the others. The source block shown keeps the open or closed
+  // state of the one it replaces.
+  for (const group of document.querySelectorAll<HTMLElement>("[data-demo-variants]")) {
+    const show = (name: string) => {
+      const items = [...group.querySelectorAll<HTMLElement>("[data-variant]")];
+      if (!items.some((item) => item.dataset.variant === name)) return;
+      const open = items.some(
+        (item) => item instanceof HTMLDetailsElement && !item.hidden && item.open,
+      );
+      for (const item of items) {
+        const shown = item.dataset.variant === name;
+        if (shown !== item.hidden) continue;
+        item.hidden = !shown;
+        if (shown && item instanceof HTMLDetailsElement) item.open = open;
+      }
+    };
+    group.addEventListener("change", (event) => {
+      const input = event.target;
+      if (input instanceof HTMLInputElement && input.type === "radio" && input.checked) {
+        show(input.value);
+      }
+    });
+    const checked = group.querySelector<HTMLInputElement>("input[type='radio']:checked");
+    if (checked) show(checked.value);
+  }
+</script>
