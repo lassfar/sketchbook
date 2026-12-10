@@ -85,7 +85,7 @@ const pages = [
   // A train ticket, a stamp and a few lines.
   <Page
     key="2"
-    label="A train ticket from Casablanca to Marrakech, a round Marrakech stamp in Latin and Arabic letters, 2026, and a note: three hours south, fields, then red earth, the red city at the end of the line"
+    label="A train ticket, second class, from Casablanca to Marrakech, number 0427, 12 November; a round Marrakech stamp in Latin and Arabic letters, 2026, and a note: three hours south, fields, then red earth, the red city at the end of the line"
   >
     <g transform="rotate(-6 45 36)">
       <rect

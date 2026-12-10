@@ -73,6 +73,8 @@ export interface Variants {
 
 /** What `src/main.tsx` renders for one variant: `<Book template={kraft} />`. */
 export function variantRender(variants: Variants, name: string): Render {
+  // The name is written into code (`import { kraft }`), so it must be a plain identifier.
+  if (!/^[A-Za-z_$][\w$]*$/.test(name)) throw new Error(`Not a variant name: "${name}"`);
   const component = variants.entry.replace(/\.tsx$/, "");
   return {
     imports: `import ${component} from "./${variants.entry}";\nimport { ${name} } from "./${name}.tsx";`,
@@ -97,6 +99,9 @@ export function stackblitzProject(demo: {
   if (!demo.render && !demo.files.some((f) => f.name === "Demo.tsx")) {
     throw new Error(`No Demo.tsx in the "${demo.name}" demo`);
   }
+  // The project writes these itself: a demo file of the same name would replace them.
+  const taken = demo.files.find((f) => f.name === "main.tsx" || f.name === "demo.css");
+  if (taken) throw new Error(`A demo file can't be named ${taken.name}`);
   const pkg = {
     name: `sketchbook-demo-${demo.name}`,
     private: true,

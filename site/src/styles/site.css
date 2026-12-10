@@ -36,10 +36,9 @@
 /* The Theming demo's templates: each its own material. The images are levelled to mid-grey, so
    `overlay` keeps the template's colours and adds only the grain. */
 :is(.demo .sb, .shelf-book).template--kraft {
+  /* Scaled to cover each board, as the leather (no --sb-board-size of its own): as a 384px tile
+     on a taller board, its second row showed as a light band along the bottom of the cover. */
   --sb-board-image: url("/textures/kraft.webp");
-  /* Scaled to cover the board, as the leather: a 384px tile repeated on a taller board, and its
-     second row showed as a lighter band along the bottom of the cover. */
-  --sb-board-size: cover;
 }
 :is(.demo .sb, .shelf-book).template--forest {
   --sb-board-image: url("/textures/cloth.webp");
@@ -290,11 +289,11 @@
 }
 /* A demo with variants (Templates): the button and the source block of the template picked fade
    in as they replace the last one. With reduced motion, they just appear. */
-[data-variant]:not([hidden]) {
+[data-demo-variants] [data-variant]:not([hidden]) {
   animation: demo-fade-in var(--demo-fade) ease; /* demo.css */
 }
 @media (prefers-reduced-motion: reduce) {
-  [data-variant]:not([hidden]) {
+  [data-demo-variants] [data-variant]:not([hidden]) {
     animation: none;
   }
 }

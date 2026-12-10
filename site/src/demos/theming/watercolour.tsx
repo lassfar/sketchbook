@@ -53,7 +53,7 @@ const pages = [
   // Hills in the morning, with three small value studies.
   <Page
     key="1"
-    label="Hills at seven: a watercolour of hills under the morning sun, and three value studies"
+    label="Hills at seven, on cold press paper, 300 g: a watercolour of hills under the morning sun, and three value studies: light, mid, dark"
   >
     <g filter={wash}>
       <rect x="10" y="14" width="80" height="44" fill={PAINT.blue} opacity="0.45" />

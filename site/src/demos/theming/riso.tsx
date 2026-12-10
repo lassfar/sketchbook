@@ -23,6 +23,8 @@ const pages = [
     </T>
     <circle cx="40" cy="46" r="24" fill={PAINT.riso} opacity="0.9" className="demo-multiply" />
     <circle cx="60" cy="62" r="24" fill={PAINT.risoBlue} opacity="0.85" className="demo-multiply" />
+    {/* Each word twice: pink, then blue on top (the readable layer, about 7:1); the pink is only
+        the riso print's offset, so it may stay pale. */}
     {["MAKE", "MORE", "THINGS"].map((word, i) => (
       <g key={word}>
         <T x={10.8} y={104.6 + i * 13} size={13} font={sans} weight={800} fill={PAINT.riso}>
@@ -72,7 +74,8 @@ const pages = [
         </T>
       ),
     )}
-    <rect x="10" y="122" width="80" height="7" fill={PAINT.riso} />
+    {/* White on the blue ink: about 7:1 (on the pink it was 3.1:1). */}
+    <rect x="10" y="122" width="80" height="7" fill={PAINT.risoBlue} />
     <T x={13} y={127.2} size={3.4} font={sans} weight={700} fill="#fff">
       SPECIMEN · ISSUE 03
     </T>

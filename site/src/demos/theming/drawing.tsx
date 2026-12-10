@@ -19,6 +19,10 @@ export interface Font {
 export const hand: Font = { fontFamily: '"Bradley Hand", "Noteworthy", "Segoe Print", cursive' };
 export const serif: Font = { fontFamily: '"Iowan Old Style", "Palatino Linotype", serif' };
 export const sans: Font = { fontFamily: '"Helvetica Neue", Arial, sans-serif' };
+/** Calligraphy: a Naskh or Thuluth face where there is one (the big words of the Black book). */
+export const calligraphy: Font = {
+  fontFamily: '"DecoType Naskh", "Diwan Thuluth", "Geeza Pro", "Noto Naskh Arabic", serif',
+};
 export const arabic: Font = {
   fontFamily: '"Geeza Pro", "Noto Naskh Arabic", "Segoe UI", Tahoma, sans-serif',
 };
@@ -34,6 +38,7 @@ export const PAINT = {
   ochre: "#c9a24a",
   red: "#b33a2c",
   gold: "#d9b871",
+  moon: "#f1e6c8",
   riso: "#ff48b0",
   risoBlue: "#005a9c",
 };
@@ -119,15 +124,3 @@ export const line = {
   strokeLinecap: "round",
   strokeLinejoin: "round",
 } as const;
-
-/**
- * Four plain pages, the time of day, for the templates whose drawings come later. Temporary: each
- * template gets its own drawn pages.
- */
-export function placeholderPages(): ReactElement[] {
-  return ["Morning", "Noon", "Evening", "Night"].map((time) => (
-    <article key={time} className="demo-page">
-      <p style={{ margin: 0, fontSize: "1.25em", fontWeight: 600 }}>{time}</p>
-    </article>
-  ));
-}

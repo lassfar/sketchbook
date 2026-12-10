@@ -31,11 +31,15 @@ interface Props {
 }
 
 const { name, open = false } = Astro.props;
-const sources = import.meta.glob<string>("../demos/*/*.tsx", {
-  query: "?raw",
-  import: "default",
-  eager: true,
-});
+// A demo's own .tsx files; tests and stories beside them are not demo source.
+const sources = import.meta.glob<string>(
+  ["../demos/*/*.tsx", "!../demos/*/*.test.tsx", "!../demos/*/*.stories.tsx"],
+  {
+    query: "?raw",
+    import: "default",
+    eager: true,
+  },
+);
 const files = demoFiles(sources, name);
 const source = files[0]!.text; // Demo.tsx first
 const { title, description, variants }: DemoInfo = DEMOS[name];
@@ -83,7 +87,10 @@ const projects = variants
     ];
 // Folded under Demo.tsx: the shared files (with variants), or every other file (without).
 const others = variants ? [variants.entry, ...variants.shared].map(file) : files.slice(1);
-const github = `https://github.com/lassfar/sketchbook/blob/main/site/src/demos/${name}/Demo.tsx`;
+// With variants, the source is several files: the link opens the folder.
+const github = variants
+  ? `https://github.com/lassfar/sketchbook/tree/main/site/src/demos/${name}`
+  : `https://github.com/lassfar/sketchbook/blob/main/site/src/demos/${name}/Demo.tsx`;
 const Group = variants ? "div" : Fragment;
 ---
 

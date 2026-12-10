@@ -127,3 +127,22 @@ test("a variant's project: only its own files, and main.tsx renders it", () => {
   assert.match(main, /<Book template=\{riso\} \/>/);
   assert.doesNotMatch(main, /Demo/);
 });
+
+test("a variant name must be an identifier; main.tsx and demo.css are taken", () => {
+  assert.throws(() => variantRender(variants, "night-sky"), /Not a variant name/);
+  assert.throws(
+    () =>
+      stackblitzProject({
+        name: "x",
+        title: "X",
+        description: "",
+        files: [
+          { name: "Demo.tsx", text: "" },
+          { name: "main.tsx", text: "" },
+        ],
+        css: "",
+        versions,
+      }),
+    /can't be named main\.tsx/,
+  );
+});
