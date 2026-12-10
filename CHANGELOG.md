@@ -1,5 +1,12 @@
 # @lassfar/sketchbook
 
+## 0.1.3
+
+A docs release: the npm page gets the logo and the animated preview.
+
+- **Docs:** the README, on npm too, now opens with the logo and an animated preview of the book in
+  eight styles, and the homepage link points to the documentation site. The code is unchanged ([#51](https://github.com/lassfar/sketchbook/pull/51), closes [#50](https://github.com/lassfar/sketchbook/issues/50)).
+
 ## 0.1.2
 
 Two fixes: the shadow under the book falls from what is drawn, and a closed book no longer makes the page scroll sideways.

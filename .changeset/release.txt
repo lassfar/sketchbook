@@ -1,1 +1,0 @@
-A docs release: the npm page gets the logo and the animated preview.
