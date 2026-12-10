@@ -1,3 +1,10 @@
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/lassfar/sketchbook/HEAD/docs/logo-lockup-dark.svg">
+    <img src="https://raw.githubusercontent.com/lassfar/sketchbook/HEAD/docs/logo-lockup-light.svg" alt="Sketchbook" width="390" height="80">
+  </picture>
+</p>
+
 # @lassfar/sketchbook
 
 [![Docs](https://img.shields.io/badge/docs-sketchbook.lassfar.com-8a4b14)](https://sketchbook.lassfar.com)
