@@ -1,9 +1,9 @@
 /*
  * The demos' own styles: the tokens, the buttons, the option groups, the covers and the dialog.
  * The site loads this file on every page (the home book uses it too), and each demo's StackBlitz
- * project gets a copy, so both look the same. The site's colours (--sl-*) have plain fallbacks
- * here, once each, for StackBlitz; the paper and leather textures are the site's own (site.css),
- * so StackBlitz shows flat colours.
+ * project gets a copy, so both look the same. The controls take the site's colours (--sl-*);
+ * StackBlitz has no Starlight, so `:root:has(main.demo)` below gives it the same values. The paper
+ * and leather textures are the site's own (site.css), so StackBlitz shows flat colours.
  */
 
 /* ---------- Tokens ---------- */
@@ -76,7 +76,44 @@ main.demo {
   max-width: 960px;
   margin: 0 auto;
   padding: 2rem 1rem;
-  font-family: var(--demo-sans);
+  font-family:
+    -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", "Noto Sans", Arial,
+    sans-serif; /* Starlight's system font */
+}
+/* StackBlitz only (no Starlight there): the site's own theme, so the buttons and tabs look the
+   same. Dark or light as the visitor's system asks, as the site's "Auto". The values are
+   Starlight's colours with the site's warm accent (site.css), mapped as the tokens above; the page
+   is the colour of the site's demo frame. The site never has a main.demo. */
+:root:has(main.demo) {
+  color-scheme: dark;
+  --demo-text: #fff;
+  --demo-text-dim: #c1c3c8;
+  --demo-line: #888c96;
+  --demo-line-dim: #353841;
+  --demo-text-off: #888c96;
+  --demo-surface: #17181c;
+  --demo-accent: hsl(30, 70%, 82%);
+  --demo-on-accent: #17181c;
+  --demo-accent-soft: hsl(28, 40%, 20%);
+  --demo-bg: #17181c;
+  background: #23262f;
+  color: var(--demo-text);
+}
+@media (prefers-color-scheme: light) {
+  :root:has(main.demo) {
+    color-scheme: light;
+    --demo-text: #17181c;
+    --demo-text-dim: #353841;
+    --demo-line: #555962;
+    --demo-line-dim: #c1c3c8;
+    --demo-text-off: #888c96;
+    --demo-surface: #fff;
+    --demo-accent: hsl(26, 65%, 33%);
+    --demo-on-accent: #fff;
+    --demo-accent-soft: hsl(30, 60%, 90%);
+    --demo-bg: #fff;
+    background: #f6f7f9;
+  }
 }
 
 /* The books in the demos speak in the book's serif. */
@@ -92,6 +129,37 @@ main.demo {
   background: var(--demo-page-lines, none); /* ruled or grid pages: a template sets them */
   color: var(--demo-ink);
   transition: color var(--demo-slow) ease; /* a template changes the ink */
+}
+/* A drawn page (the Templates demo): one SVG filling the page, edge to edge. */
+.demo-page--drawn {
+  padding: 0;
+}
+.demo-page--drawn svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+/* Two inks printed over each other (the riso pages). */
+.demo-multiply {
+  mix-blend-mode: multiply;
+}
+/* The drawn pages' SVG filters: defined once, beside the book, taking no room. */
+.demo-filters {
+  position: absolute;
+  width: 0;
+  height: 0;
+}
+/* Read by screen readers, not shown: a drawn page's text. */
+.demo-visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
 }
 /* A book that changes its look all at once (a template) fades back in from half-visible. Two
    names, used in turn, restart the animation on every change. */
@@ -292,6 +360,11 @@ main.demo {
   .demo-options label {
     padding: 0 0.75rem;
   }
+}
+/* Many choices (Templates): tighter tabs, so all eight fit on one row where the frame allows (four
+   and four on a phone). */
+.demo-options--many label {
+  padding-inline: 0.625rem;
 }
 @media (forced-colors: active) {
   .demo-options label:has(input:checked) {
@@ -576,6 +649,10 @@ main.demo {
   text-shadow:
     0 -1px 0 rgb(0 0 0 / 0.6),
     0 1px 0 rgb(255 255 255 / 0.12);
+}
+/* A thinner band (Kraft). */
+.cover-band--thin {
+  width: 3%;
 }
 .cover-band--red {
   background: linear-gradient(90deg, #7a2219, var(--demo-band-red) 45%, #7a2219);

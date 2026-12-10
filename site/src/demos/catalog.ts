@@ -1,3 +1,5 @@
+import type { Variants } from "../lib/stackblitz.ts";
+
 /**
  * Every demo: its folder under `src/demos/`, its title and a one-line description. `Demo.astro`
  * reads it for the StackBlitz project's title and description; the demo pages keep the same
@@ -6,6 +8,11 @@
 export interface DemoInfo {
   title: string;
   description: string;
+  /**
+   * A demo in several variants: "Open in StackBlitz" and the variant's source follow the radio
+   * picked in the demo (its value is the variant's name).
+   */
+  variants?: Variants;
 }
 
 export const DEMOS = {
@@ -29,6 +36,21 @@ export const DEMOS = {
     title: "Templates",
     description:
       "Eight sketchbook templates, from kraft to a night book: the boards, the paper and the ink through CSS variables, and a cover each.",
+    variants: {
+      entry: "Book.tsx",
+      prop: "template",
+      shared: ["drawing.tsx"],
+      items: [
+        ["kraft", "Kraft"],
+        ["forest", "Forest"],
+        ["watercolour", "Watercolour"],
+        ["riso", "Riso"],
+        ["blueprint", "Blueprint"],
+        ["ledger", "Ledger"],
+        ["black", "Black"],
+        ["nocturne", "Nocturne"],
+      ],
+    },
   },
   covers: {
     title: "Covers",
