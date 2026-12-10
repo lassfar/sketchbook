@@ -20,7 +20,9 @@ concurrency:
 
 jobs:
   ci:
-    runs-on: ubuntu-latest
+    # Ubuntu 24.04, not ubuntu-latest: Playwright's --with-deps can't install its fonts on the
+    # Ubuntu 26.04 image (20261207). Go back to ubuntu-latest once Playwright supports it.
+    runs-on: ubuntu-24.04
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
