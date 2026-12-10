@@ -16,6 +16,13 @@ export default defineConfig({
       description:
         "A sketchbook for the web: paper pages that fold from the corner you pull. A React component and a framework-free core, with no dependencies.",
       favicon: "/favicon.svg",
+      // The logo: the mark and the name, drawn as paths (no font). Dark letters on the light
+      // theme, light letters on the dark one. The title stays in the link for screen readers.
+      logo: {
+        light: "./src/assets/logo-light.svg",
+        dark: "./src/assets/logo-dark.svg",
+        replacesTitle: true,
+      },
       // The site has its own dark theme. Dark Reader's recolouring made the book's ink unreadable on
       // its paper, so the extension leaves the site alone.
       // The image shown when a page is shared (Slack, X, LinkedIn…), drawn in src/assets/og.svg.
