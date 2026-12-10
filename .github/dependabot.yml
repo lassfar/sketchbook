@@ -11,6 +11,11 @@ updates:
       interval: monthly
     open-pull-requests-limit: 10
     versioning-strategy: increase
+    # A new major waits 14 days, so its first fixes and its plugins' peer ranges land first;
+    # everything else keeps Dependabot's 3-day default. Security updates don't wait.
+    cooldown:
+      default-days: 3
+      semver-major-days: 14
     groups:
       # Families that only install together: every update, majors too, in one PR each.
       # List each package by its exact name: a wildcard ranks below the dev-dependencies group
