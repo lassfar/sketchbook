@@ -1,33 +1,41 @@
 # Monthly, grouped updates of the dev dependencies and the workflows' actions, weekly ones for
-# the website: at most five pull requests open at once each. Security updates don't depend on
-# this file. In the package's dev dependencies, a major comes in its own pull request, or with
-# its family when its packages only install together.
+# the website: at most ten pull requests open at once for the package's dev dependencies, five
+# for the others. Security updates don't depend on this file. In the package's dev
+# dependencies, a major comes in its own pull request, or with its family when its packages
+# only install together.
 version: 2
 updates:
   - package-ecosystem: npm
     directory: /
     schedule:
       interval: monthly
-    open-pull-requests-limit: 5
+    open-pull-requests-limit: 10
     versioning-strategy: increase
     groups:
       # Families that only install together: every update, majors too, in one PR each.
-      # Dependabot puts a package in the first group it matches, so these come first.
+      # List each package by its exact name: a wildcard ranks below the dev-dependencies group
+      # (Dependabot moved @storybook/* there), an exact name above it.
       storybook:
         dependency-type: development
-        patterns: ["storybook", "@storybook/*", "eslint-plugin-storybook"]
+        patterns:
+          - "storybook"
+          - "@storybook/addon-a11y"
+          - "@storybook/addon-docs"
+          - "@storybook/addon-vitest"
+          - "@storybook/react-vite"
+          - "eslint-plugin-storybook"
       vitest:
         dependency-type: development
-        patterns: ["vitest", "@vitest/*"]
+        patterns: ["vitest", "@vitest/browser-playwright"]
       eslint:
         dependency-type: development
-        patterns: ["eslint", "@eslint/*"]
+        patterns: ["eslint", "@eslint/js"]
       react:
         dependency-type: development
         patterns: ["react", "react-dom", "@types/react"]
       size-limit:
         dependency-type: development
-        patterns: ["size-limit", "@size-limit/*"]
+        patterns: ["size-limit", "@size-limit/preset-small-lib"]
       # Everything else: minors and patches together; each other major comes alone.
       dev-dependencies:
         dependency-type: development
