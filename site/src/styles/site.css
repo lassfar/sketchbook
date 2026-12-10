@@ -242,8 +242,12 @@
 
 /* A live demo inside a docs page: a quiet desk for the book, its bar underneath. */
 .demo {
-  /* A two-page book closed on its back cover shifts half a page right (a known package issue, to
-     be fixed in the package): clipped here so the docs page never scrolls sideways. */
+  /* At rest the package clips the book to its box (0.1.2), so it never widens the page. On two
+     pages it doesn't clip while a board swings or the book glides to a new place (the README's
+     Known limits: "A wide book moving at the page's edge"): a board swinging to or from the back
+     cover passes the box's right edge for about a second. Below about 1150 px (Starlight's 72rem)
+     this frame nearly touches the window's edge, so the docs page would scroll sideways then.
+     Clipped here: what passes the frame is cut for that moment. */
   overflow-x: clip;
   display: grid;
   gap: var(--demo-gap-l);
