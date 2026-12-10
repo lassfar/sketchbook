@@ -5,8 +5,17 @@
 [![CI](https://github.com/lassfar/sketchbook/actions/workflows/ci.yml/badge.svg)](https://github.com/lassfar/sketchbook/actions/workflows/ci.yml)
 [![Demo](https://img.shields.io/badge/demo-Storybook-ff4785)](https://lassfar.github.io/sketchbook)
 
-A sketchbook for the web: paper pages that fold from the corner you pull, between two boards that
-swing on their hinge.
+<p align="center">
+  <picture>
+    <source media="(prefers-reduced-motion: reduce)" srcset="https://raw.githubusercontent.com/lassfar/sketchbook/HEAD/docs/preview-still.webp">
+    <img src="https://raw.githubusercontent.com/lassfar/sketchbook/HEAD/docs/preview.webp" alt="Open sketchbooks in eight styles, four at a time, each turning a page from the corner: from a watercolour pad and a travel journal to a blueprint and a ledger.">
+  </picture>
+</p>
+
+<p align="center">The eight looks are in the <a href="https://sketchbook.lassfar.com/demos/theming/">Templates demo</a>.</p>
+
+Page turns that feel like paper. Pull any corner of a page: it folds along a true line, follows
+your hand, and turns. A sketchbook for the web: a React component, built on a framework-free core.
 
 - **A real page turn.** Pull any of the four corners; the paper folds along a true fold line,
   follows your hand with a little weight, and turns or falls back when you let go.
@@ -16,8 +25,9 @@ swing on their hinge.
   own.
 - **For everyone.** Keyboard, screen readers, touch, and reduced motion (every move becomes a
   short fade).
-- **Small and free-standing.** No dependencies. A framework-free core, and a React component built
-  on it. Plain CSS, tuned with variables. Works with server rendering.
+- **Small and free-standing.** No dependencies, under 12 kB with the React component (brotli). A
+  framework-free core, and a React component built on it. Plain CSS, tuned with variables. Works
+  with server rendering.
 
 Guides, live demos and the reference are on [sketchbook.lassfar.com](https://sketchbook.lassfar.com).
 Every state of the book is in [the Storybook](https://lassfar.github.io/sketchbook).
@@ -327,8 +337,7 @@ and `withDefaults(overrides)` merges and checks them.
 - Press on the outer part of a page (past `grabZone` from the spine) to grab its nearer corner,
   top or bottom, and pull. On two pages, any of the four corners: the left page's turn back.
 - Let go with the corner within `turnThreshold` of the spine (a fifth of the width), or flick it
-  toward the spine, and the page turns; short of it, it falls
-  back.
+  toward the spine, and the page turns; short of it, it falls back.
 - A press that doesn't move (less than `moveThreshold`) turns the page.
 - Hover near a corner and it lifts a little (a peek).
 
