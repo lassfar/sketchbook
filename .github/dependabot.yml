@@ -1,7 +1,7 @@
 # Monthly, grouped updates of the dev dependencies and the workflows' actions, weekly ones for
 # the website: at most ten pull requests open at once for the package's dev dependencies, five
-# for the others. Security updates don't depend on this file. In the package's dev
-# dependencies, a major comes in its own pull request, or with its family when its packages
+# for the others. Security updates don't follow this schedule or these limits. In the package's
+# dev dependencies, a major comes in its own pull request, or with its family when its packages
 # only install together.
 version: 2
 updates:
