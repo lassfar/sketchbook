@@ -17,8 +17,8 @@
 Page turns that feel like paper. Pull any corner of a page: it folds along a true line, follows
 your hand, and turns. A sketchbook for the web: a React component, built on a framework-free core.
 
-- **A real page turn.** Pull any of the four corners; the paper folds along a true fold line,
-  follows your hand with a little weight, and turns or falls back when you let go.
+- **A real page turn.** All four corners work, the paper has a little weight, and a page you let
+  go of turns or falls back.
 - **Boards, front and back.** The covers swing open and closed on their hinge, with their insides
   as part of the book.
 - **Two pages or one.** Side by side on a wide screen, one at a time on a phone, switched on its
