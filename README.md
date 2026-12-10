@@ -1,5 +1,6 @@
 # @lassfar/sketchbook
 
+[![Docs](https://img.shields.io/badge/docs-sketchbook.lassfar.com-8a4b14)](https://sketchbook.lassfar.com)
 [![npm](https://img.shields.io/npm/v/@lassfar/sketchbook)](https://www.npmjs.com/package/@lassfar/sketchbook)
 [![CI](https://github.com/lassfar/sketchbook/actions/workflows/ci.yml/badge.svg)](https://github.com/lassfar/sketchbook/actions/workflows/ci.yml)
 [![Demo](https://img.shields.io/badge/demo-Storybook-ff4785)](https://lassfar.github.io/sketchbook)
@@ -18,7 +19,8 @@ swing on their hinge.
 - **Small and free-standing.** No dependencies. A framework-free core, and a React component built
   on it. Plain CSS, tuned with variables. Works with server rendering.
 
-Try it in [the demo](https://lassfar.github.io/sketchbook): every state of the book, in Storybook.
+Guides, live demos and the reference are on [sketchbook.lassfar.com](https://sketchbook.lassfar.com).
+Every state of the book is in [the Storybook](https://lassfar.github.io/sketchbook).
 
 **Contents:** [Install](#install) · [Quick start](#quick-start) ·
 [Pages and covers](#pages-and-covers) · [Props](#props) · [Handle](#handle) · [State](#state) ·

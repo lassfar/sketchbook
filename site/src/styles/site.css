@@ -200,6 +200,45 @@
   font-size: clamp(0.7rem, 3cqi, 0.875rem);
 }
 
+/* Starlight's link buttons (the hero, the home sections) at the demos' size and look: 36px, small
+   text, the same corners, eased states; the primary one lightens or darkens on hover like the
+   demos' buttons. Starlight keeps its colours and variants. Its styles sit in a cascade layer,
+   so these win, its wide-screen size included. */
+.sl-link-button {
+  min-height: 36px;
+  padding: 0 0.875rem;
+  border-radius: var(--demo-radius-box);
+  font-size: var(--sl-text-sm);
+  line-height: 1;
+  transition:
+    background-color var(--demo-fast) ease,
+    border-color var(--demo-fast) ease,
+    color var(--demo-fast) ease;
+}
+.sl-link-button.primary:hover {
+  border-color: color-mix(in srgb, var(--sl-color-text-accent) 70%, var(--sl-color-white));
+  background: color-mix(in srgb, var(--sl-color-text-accent) 70%, var(--sl-color-white));
+}
+.sl-link-button.secondary {
+  border-color: var(--demo-line);
+}
+.sl-link-button.secondary:hover {
+  border-color: var(--sl-color-white);
+}
+.sl-link-button.primary:active {
+  border-color: color-mix(in srgb, var(--sl-color-text-accent) 55%, var(--sl-color-white));
+  background: color-mix(in srgb, var(--sl-color-text-accent) 55%, var(--sl-color-white));
+}
+.sl-link-button.secondary:active {
+  background: color-mix(in srgb, var(--sl-color-white) 8%, transparent);
+}
+/* One focus ring for buttons and the quiet links beside them: the demos' (Chrome's default ring
+   showed on Starlight's link buttons). */
+:is(.sl-link-button, .demo-links a, .home-link):focus-visible {
+  outline: 2px solid var(--sl-color-white);
+  outline-offset: 2px;
+}
+
 /* A live demo inside a docs page: a quiet desk for the book, its bar underneath. */
 .demo {
   /* A two-page book closed on its back cover shifts half a page right (a known package issue, to
@@ -214,7 +253,7 @@
   background: var(--sl-color-bg-nav);
 }
 
-/* Under a demo: Open in StackBlitz (a quiet .demo-button) and the GitHub link. */
+/* Under a demo: Open in StackBlitz (a primary .demo-button) and the GitHub link (quiet). */
 .demo-links {
   display: flex;
   flex-wrap: wrap;
@@ -227,10 +266,17 @@
 .demo-links form {
   margin: 0;
 }
+/* Quiet: a link-like action beside the primary button. */
 .demo-links a {
   display: inline-flex;
   align-items: center;
-  min-height: 44px;
+  min-height: 36px;
+  color: var(--sl-color-white);
+  text-decoration: underline; /* the text colour, so the underline marks the link */
+  text-underline-offset: 3px;
+  transition: color var(--demo-fast) ease;
+}
+.demo-links a:hover {
   color: var(--sl-color-text-accent);
 }
 .demo-source {
@@ -318,17 +364,19 @@
 }
 .home-actions .sl-link-button {
   margin: 0; /* Starlight's own block margin would weigh down the band's bottom */
-  min-height: 44px;
-  border-radius: var(--demo-radius-box);
-  transition:
-    background-color var(--demo-fast) ease,
-    border-color var(--demo-fast) ease,
-    color var(--demo-fast) ease;
 }
+/* Quiet, like the link under each demo. */
 .home-link {
   display: inline-flex;
   align-items: center;
-  min-height: 44px;
+  min-height: 36px;
+  color: var(--sl-color-white);
+  font-size: var(--sl-text-sm);
+  text-decoration: underline; /* the text colour, so the underline marks the link */
+  text-underline-offset: 3px;
+  transition: color var(--demo-fast) ease;
+}
+.home-link:hover {
   color: var(--sl-color-text-accent);
 }
 

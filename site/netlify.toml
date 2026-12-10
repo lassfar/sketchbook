@@ -5,6 +5,10 @@
   command = "npm run build"
   publish = "dist"
 
+# The security headers are written at build, into dist/_headers (scripts/headers.ts): the Content
+# Security Policy allows the built pages' inline scripts and styles by hash. Its one rule covers
+# every path, scripts included: the search's worker runs under its own response's policy.
+
 # No usage data sent to Astro from the build.
 [build.environment]
   ASTRO_TELEMETRY_DISABLED = "1"

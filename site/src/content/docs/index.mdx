@@ -2,6 +2,18 @@
 title: Sketchbook
 description: A sketchbook for the web. Paper pages fold from the corner you pull, between two boards that swing on their hinge.
 template: splash
+# The tab and shared-link title: the headline, not "Sketchbook | Sketchbook".
+head:
+  - tag: title
+    content: "Sketchbook: paper pages that fold from the corner you pull"
+  - tag: meta
+    attrs:
+      property: og:title
+      content: "Sketchbook: paper pages that fold from the corner you pull"
+  - tag: meta
+    attrs:
+      property: og:type
+      content: website
 hero:
   title: Paper pages that fold from the corner you pull
   tagline: A React component for books with paper pages and boards that swing on their hinge. It works with the keyboard, screen readers and reduced motion. No dependencies.

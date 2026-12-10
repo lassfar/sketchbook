@@ -42,7 +42,7 @@ export default function Seasons() {
 
   return (
     <>
-      <div className="demo-bar" role="group" aria-label="Chapters">
+      <div className="demo-bar demo-bar--choices" role="group" aria-label="Chapters">
         {chapters.map((c) => (
           <button
             key={c.title}

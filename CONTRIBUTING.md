@@ -77,15 +77,16 @@ them.
 
 ## The website
 
-`site/` is the website, built with Astro and Starlight and deployed by Netlify. It is a package of
-its own (`"private": true`): its dependencies stay in `site/`, and nothing in it ships to npm.
+`site/` is the website, [sketchbook.lassfar.com](https://sketchbook.lassfar.com), built with Astro
+and Starlight and deployed by Netlify. It is a package of its own (`"private": true`): its
+dependencies stay in `site/`, and nothing in it ships to npm.
 
 ```sh
 cd site
 npm ci
 npm run dev       # the site, on http://localhost:4321
-npm test          # the generator's tests
-npm run build     # generate, test, astro check, build, then check every internal link
+npm test          # the generator's and the security headers' tests
+npm run build     # generate, test, astro check, build, check every link, write the headers
 npm run preview   # serves site/dist/
 ```
 
@@ -104,6 +105,11 @@ npm run preview   # serves site/dist/
   reference rather than repeat it.
 - The root's `npm run lint` and `npm run format:check` cover `site/` too, except its `.astro`
   files: `npm run build` type-checks those (`astro check`).
+- **Its security headers are written at build** (`scripts/headers.ts`) into `dist/_headers`: a
+  Content Security Policy that allows each inline script and style by its hash. Don't add a
+  `public/_headers`, inline event handlers (`onclick=`) or `javascript:` links; the build fails
+  on them. Styles set from script go through the style object (`el.style`), never
+  `setAttribute("style")`, which the policy would block.
 
 ## Pull requests
 

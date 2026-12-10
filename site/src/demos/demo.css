@@ -37,9 +37,11 @@
   --demo-text-dim: var(--sl-color-gray-2, #555);
   --demo-line: var(--sl-color-gray-3, #767676); /* 3:1 or more on the page */
   --demo-line-dim: var(--sl-color-gray-5, #d6d6d6);
+  --demo-text-off: var(--sl-color-gray-3, #888c96); /* unavailable: dim, in both themes */
   --demo-surface: var(--sl-color-black, #fff);
   --demo-accent: var(--sl-color-text-accent, #8a4b14);
   --demo-on-accent: var(--sl-color-black, #fff); /* as on Starlight's primary button */
+  --demo-accent-soft: var(--sl-color-accent-low, #f6e3cf); /* the current choice's fill */
   --demo-bg: var(--sl-color-bg, #fff);
   --demo-text-sm: var(--sl-text-sm, 0.875rem);
 
@@ -62,6 +64,9 @@
   --demo-fast: 0.15s;
   --demo-fade: 0.35s;
   --demo-slow: 0.45s;
+}
+:root[data-theme="light"] {
+  --demo-text-off: var(--sl-color-gray-4, #888c96); /* Starlight's greys flip with the theme */
 }
 
 /* StackBlitz only: the page around the demo (on the site, the docs page is that). */
@@ -124,49 +129,72 @@ main.demo {
   gap: var(--demo-gap-m);
 }
 
-/* Every button: the bars' plain buttons, and .demo-button elsewhere. All states live here. */
-:is(.demo-bar button, .demo-button) {
-  min-width: 44px;
-  min-height: 44px;
-  padding: 0 1rem;
-  border: 1px solid var(--demo-line);
+/* Every button: the bars' plain buttons, the dialog's Close, and .demo-button elsewhere. One small
+   size (36px, above WCAG 2.2 AA's 24px target). Primary by default: filled with the accent, as
+   Starlight's primary button. All states live here. */
+:is(.demo-bar button, .demo-dialog-bar button, .demo-button) {
+  min-width: 36px;
+  min-height: 36px;
+  padding: 0 0.875rem;
+  border: 1px solid var(--demo-accent);
   border-radius: var(--demo-radius-box);
-  background: var(--demo-surface);
-  color: var(--demo-text);
+  background: var(--demo-accent);
+  color: var(--demo-on-accent);
   font: inherit;
   font-size: var(--demo-text-sm);
+  line-height: 1;
   cursor: pointer;
   transition:
     border-color var(--demo-fast) ease,
     color var(--demo-fast) ease,
     background-color var(--demo-fast) ease;
 }
-/* Quiet: no fill at rest (a secondary action, such as Open in StackBlitz). */
-.demo-button.demo-button--quiet {
-  background: transparent;
+/* Hover: the accent moved a step towards the text colour (lighter on dark pages, darker on
+   light ones); pressed, two steps. Browsers without color-mix() keep the plain accent. */
+:is(.demo-bar button, .demo-dialog-bar button, .demo-button):hover {
+  border-color: color-mix(in srgb, var(--demo-accent) 70%, var(--demo-text));
+  background: color-mix(in srgb, var(--demo-accent) 70%, var(--demo-text));
 }
-:is(.demo-bar button, .demo-button):hover {
-  border-color: var(--demo-text);
+:is(.demo-bar button, .demo-dialog-bar button, .demo-button):active {
+  border-color: color-mix(in srgb, var(--demo-accent) 55%, var(--demo-text));
+  background: color-mix(in srgb, var(--demo-accent) 55%, var(--demo-text));
 }
-:is(.demo-bar button, .demo-button):focus-visible {
+:is(.demo-bar button, .demo-dialog-bar button, .demo-button):focus-visible {
   outline: 2px solid var(--demo-text); /* the full text colour, even when dimmed */
   outline-offset: 2px;
 }
-/* The current one (a chapter): filled with the accent, as the sidebar marks the current page. */
+/* Secondary: choices in a group (chapters), the dialog's Close (it dismisses; it isn't the main
+   action), and .demo-button--secondary. Outlined. The current choice gets a soft accent fill and
+   an accent border: clearly chosen, without looking like a button to press. */
+:is(.demo-bar--choices button, .demo-dialog-bar button, .demo-button--secondary) {
+  border-color: var(--demo-line);
+  background: transparent;
+  color: var(--demo-text);
+}
+:is(.demo-bar--choices button, .demo-dialog-bar button, .demo-button--secondary):hover {
+  border-color: var(--demo-text);
+  background: transparent;
+}
+:is(.demo-bar--choices button, .demo-dialog-bar button, .demo-button--secondary):active {
+  background: color-mix(in srgb, var(--demo-text) 8%, transparent);
+}
+/* The current choice: a 2px accent ring (the border and an inset line, so nothing moves), not
+   only a change of hue. */
 :is(.demo-bar button, .demo-button)[aria-current="true"] {
   border-color: var(--demo-accent);
-  background: var(--demo-accent);
-  color: var(--demo-on-accent);
+  background: var(--demo-accent-soft);
+  box-shadow: inset 0 0 0 1px var(--demo-accent);
+  color: var(--demo-text);
 }
 /* Unavailable at the ends: flat on the desk and dimmed by colour (not opacity, which would dim
    the focus ring too), and the pointer says so. Still focusable (aria-disabled). */
 :is(.demo-bar button, .demo-button)[aria-disabled="true"] {
   border-color: var(--demo-line-dim);
   background: transparent;
-  color: var(--demo-line);
+  color: var(--demo-text-off);
   cursor: default;
 }
-/* Forced colours replace the fill and the dim: the system's own colours mark both states. */
+/* Forced colours replace the fills and the dim: the system's own colours mark both states. */
 @media (forced-colors: active) {
   :is(.demo-bar button, .demo-button)[aria-current="true"] {
     forced-color-adjust: none;
@@ -176,6 +204,9 @@ main.demo {
   }
   :is(.demo-bar button, .demo-button)[aria-current="true"]:focus-visible {
     outline-color: CanvasText;
+  }
+  :is(.demo-bar button, .demo-dialog-bar button, .demo-button):not([aria-disabled="true"]):hover {
+    border-color: Highlight;
   }
   :is(.demo-bar button, .demo-button)[aria-disabled="true"] {
     border-color: GrayText;
@@ -225,7 +256,7 @@ main.demo {
   display: inline-flex;
   align-items: center;
   min-height: 44px;
-  padding: 0 1.25rem;
+  padding: 0 1rem;
   border-bottom: 2px solid var(--demo-line-dim);
   color: var(
     --demo-text-dim
