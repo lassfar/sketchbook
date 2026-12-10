@@ -58,7 +58,8 @@ jobs:
   gate:
     needs: version
     if: ${{ needs.version.outputs.has-changesets == 'false' }}
-    runs-on: ubuntu-latest
+    # Ubuntu 24.04 like CI: Playwright's --with-deps fails on the Ubuntu 26.04 image (see ci.yml).
+    runs-on: ubuntu-24.04
     timeout-minutes: 15
     permissions:
       contents: read
