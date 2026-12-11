@@ -56,7 +56,8 @@ updates:
       prefix: chore
       include: scope
   # The website (site/, its own package, never published). Weekly: the package itself comes
-  # alone, so its pull request's deploy preview shows the new release; everything else together.
+  # alone, so its pull request's deploy preview shows the new release; the other minors and
+  # patches together, and each major alone, so one that fails its preview holds back no other.
   # Right after a release, "Check for updates" on GitHub brings the bump at once.
   - package-ecosystem: npm
     directory: /site
@@ -75,6 +76,7 @@ updates:
       site:
         patterns: ["*"]
         exclude-patterns: ["@lassfar/sketchbook"]
+        update-types: ["minor", "patch"]
     ignore:
       # @astrojs/check accepts TypeScript 5 and 6, and the Volar packages under its language
       # server need TypeScript below 7. Raise when both accept 7.
