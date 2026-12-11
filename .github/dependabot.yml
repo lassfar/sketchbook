@@ -64,10 +64,25 @@ updates:
       interval: weekly
     open-pull-requests-limit: 5
     versioning-strategy: increase
+    # Like the package's entry: a new major waits 14 days, so Astro's plugins (Starlight,
+    # @astrojs/react) can widen their peer ranges first; the rest waits Dependabot's 3 days.
+    # The package itself doesn't wait: its bump shows each release on the deploy preview.
+    cooldown:
+      default-days: 3
+      semver-major-days: 14
+      exclude: ["@lassfar/sketchbook"]
     groups:
       site:
         patterns: ["*"]
         exclude-patterns: ["@lassfar/sketchbook"]
+    ignore:
+      # @astrojs/check accepts TypeScript 5 and 6, and the Volar packages under its language
+      # server need TypeScript below 7. Raise when both accept 7.
+      - dependency-name: "typescript"
+        versions: [">=7"]
+      # Types for the Node version Netlify runs (site/.nvmrc: 24). Raise with site/.nvmrc.
+      - dependency-name: "@types/node"
+        versions: [">=25"]
     commit-message:
       prefix: chore
       include: scope
