@@ -14,6 +14,9 @@ export default defineConfig({
   dts: true,
   outDir: "dist",
   clean: true,
+  // A shared chunk's name follows its content: where dist/ is served with a long cache, a new
+  // entry never loads an old chunk. tsdown's default follows the modules' paths only.
+  hash: "content",
   outExtensions: () => ({ js: ".js", dts: ".d.ts" }),
   // React is the host's (an optional peer): never bundled.
   deps: { neverBundle: ["react", /^react\//] },
