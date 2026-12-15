@@ -56,8 +56,9 @@ updates:
       prefix: chore
       include: scope
   # The website (site/, its own package, never published). Weekly: the package itself comes
-  # alone, so its pull request's deploy preview shows the new release; the other minors and
-  # patches together, and each major alone, so one that fails its preview holds back no other.
+  # alone, so its pull request's deploy preview shows the new release; React's and Astro's
+  # packages come as families, the other minors and patches together, and each other major alone,
+  # so one that fails its preview holds back no other.
   # Right after a release, "Check for updates" on GitHub brings the bump at once.
   - package-ecosystem: npm
     directory: /site
@@ -73,6 +74,13 @@ updates:
       semver-major-days: 14
       exclude: ["@lassfar/sketchbook"]
     groups:
+      # Families that only install together: every update, majors too, in one PR each. Exact
+      # names, as in the package's entry.
+      react:
+        patterns: ["react", "react-dom", "@types/react", "@types/react-dom"]
+      astro:
+        patterns: ["astro", "@astrojs/react", "@astrojs/starlight"]
+      # Everything else: minors and patches together; each other major comes alone.
       site:
         patterns: ["*"]
         exclude-patterns: ["@lassfar/sketchbook"]
