@@ -154,6 +154,11 @@ describe("the package's boundary", () => {
     expect(core.files.filter((f) => f.startsWith("react/"))).toEqual([]);
   });
 
+  it("loads only Angular peers through the Angular entry", () => {
+    const entry = walk("angular/index.ts");
+    expect(entry.files.filter((f) => f.startsWith("react/"))).toEqual([]);
+    expect(entry.packages.sort()).toEqual(["@angular/common", "@angular/core"]);
+  });
   it("has a React entry that loads React only", () => {
     const react = walk("react/index.ts");
     expect(react.packages.filter((p) => p !== "react" && p !== "react/jsx-runtime")).toEqual([]);

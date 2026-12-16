@@ -38,6 +38,14 @@ updates:
       react:
         dependency-type: development
         patterns: ["react", "react-dom", "@types/react"]
+      angular:
+        dependency-type: development
+        patterns:
+          - "@angular/common"
+          - "@angular/compiler"
+          - "@angular/compiler-cli"
+          - "@angular/core"
+          - "@angular/platform-browser"
       size-limit:
         dependency-type: development
         patterns: ["size-limit", "@size-limit/preset-small-lib"]

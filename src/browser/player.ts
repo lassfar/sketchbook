@@ -71,7 +71,8 @@ export interface Player {
    * Plays the moves `plan` gives from where the book is when the call starts. A call made
    * while another plays waits for it; only the latest waiting call is kept (one it replaces
    * resolves `false`). Resolves `true` once played, `false` if there was nothing to do or it
-   * was replaced or cancelled.
+   * was replaced or cancelled. Rejects if `onSettle` throws: the move has landed, and the next
+   * call plays.
    */
   run(plan: (at: number) => readonly Move[]): Promise<boolean>;
   /**
@@ -83,11 +84,15 @@ export interface Player {
   cancel(): void;
   /** Sets the position without playing (after `cancel`, e.g. on a layout change). */
   place(at: number): void;
+  /** Asks a peek in play to end now (its `onPreempt`); nothing else stops. */
+  endPeek(): void;
 }
 
 interface Call {
   readonly plan: (at: number) => readonly Move[];
   readonly resolve: (played: boolean) => void;
+  /** A callback of the project's threw: its error goes to the caller. */
+  readonly reject: (error: unknown) => void;
 }
 
 /** A player starting at `at`. */
@@ -170,20 +175,31 @@ export function createPlayer(options: PlayerOptions, at: number): Player {
     busy = true;
     current = call;
     const gen = generation;
-    await stage.ready();
-    if (gen !== generation) return call.resolve(false);
-    const moves = call.plan(at);
-    let played = moves.length > 0;
-    for (const move of moves) {
-      if (!(await play(move, gen))) {
-        played = false;
-        break;
+    try {
+      await stage.ready();
+      if (gen !== generation) return call.resolve(false);
+      const moves = call.plan(at);
+      let played = moves.length > 0;
+      for (const move of moves) {
+        if (!(await play(move, gen))) {
+          played = false;
+          break;
+        }
       }
+      if (gen !== generation) return call.resolve(false);
+      if (played) options.onSettle?.(at);
+      call.resolve(played);
+    } catch (error) {
+      call.reject(error);
+      // Cancelled on the way, the call has resolved already: the error still has to show.
+      if (gen !== generation)
+        queueMicrotask(() => {
+          throw error;
+        });
+    } finally {
+      // Not after a cancel: another call may be playing by now.
+      if (current === call) next();
     }
-    if (gen !== generation) return call.resolve(false);
-    if (played) options.onSettle?.(at);
-    call.resolve(played);
-    next();
   };
 
   return {
@@ -194,8 +210,8 @@ export function createPlayer(options: PlayerOptions, at: number): Player {
       return busy;
     },
     run(plan) {
-      return new Promise<boolean>((resolve) => {
-        const call = { plan, resolve };
+      return new Promise<boolean>((resolve, reject) => {
+        const call = { plan, resolve, reject };
         if (!busy) return void start(call);
         waiting?.resolve(false);
         waiting = call;
@@ -223,7 +239,13 @@ export function createPlayer(options: PlayerOptions, at: number): Player {
           if (!live()) return;
           const moved = to !== at;
           at = to;
-          if (moved) options.onSettle?.(at);
+          if (!moved) return;
+          try {
+            options.onSettle?.(at);
+          } catch (error) {
+            if (live()) next(); // the caller won't get to release it
+            throw error;
+          }
         },
         release: () => {
           if (live()) next();
@@ -243,6 +265,9 @@ export function createPlayer(options: PlayerOptions, at: number): Player {
     },
     place(to) {
       at = to;
+    },
+    endPeek() {
+      lease?.preempt?.();
     },
   };
 }

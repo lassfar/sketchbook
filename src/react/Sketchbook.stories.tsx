@@ -1,4 +1,5 @@
 import type { Meta, StoryContext, StoryObj } from "@storybook/react-vite";
+import { useState } from "react";
 import { expect, waitFor } from "storybook/test";
 import type { SketchbookProps } from "./types";
 import { DemoBook, demoCovers, demoPages, demoTextures } from "./stories/demo";
@@ -116,10 +117,16 @@ export const Default: Story = {
     await expect(
       book.offsetHeight + parseFloat(marginTop) + parseFloat(marginBottom),
     ).toBeLessThanOrEqual(document.documentElement.clientHeight);
+    // Something a project's code appends to the cover, after the book's shading: not the book's.
+    const added = document.createElement("div");
+    added.style.color = "red";
+    root.querySelector(".sb-board--front .sb-side--outside")!.append(added);
     root.focus();
     key(root, "ArrowRight");
     await waitFor(() => expect(status).toHaveTextContent("Page 1 of 12"), SETTLED);
     await expect(pages).not.toHaveAttribute("inert");
+    await expect(added.getAttribute("style")).toBe("color: red;");
+    added.remove();
   },
 };
 
@@ -272,17 +279,30 @@ export const Drag: Story = {
     const { root, book, line, status, pages } = parts(context);
     await waitFor(() => expect(line).toHaveTextContent("Page 4–5 of 12"), SETTLED);
     const { width, height } = book.getBoundingClientRect();
+    // A page's own element, with a class name the book uses too: its styles are the page's.
+    const ink = document.createElement("span");
+    ink.className = "sb-paper";
+    ink.style.color = "red";
+    pages.querySelector("article")!.append(ink);
 
     // A short, slow pull from the bottom-right corner (no flick) falls back.
+    // And something appended to the page as it lifts, after the book's shading.
+    const added = document.createElement("div");
+    added.style.color = "red";
     pointer(book, "pointerdown", width - 4, height - 4);
     for (let i = 1; i <= 6; i++) {
       await wait(50);
+      if (i === 3) pages.querySelector('[data-place="front"] > .sb-paper')!.append(added);
       pointer(book, "pointermove", width - 4 - i * 6, height - 4 - i * 2);
     }
     pointer(book, "pointerup", width - 40, height - 16);
     await wait(900);
     await expect(line).toHaveTextContent("Page 4–5 of 12");
     await expect(status).toBeEmptyDOMElement();
+    await expect(ink.style.color).toBe("red");
+    await expect(added.getAttribute("style")).toBe("color: red;");
+    ink.remove();
+    added.remove();
 
     // Pulled across to the left page: it turns.
     pointer(book, "pointerdown", width - 4, height - 4);
@@ -314,6 +334,56 @@ const hover = (book: HTMLElement, x: number, y: number) => {
       clientY: r.top + y,
     }),
   );
+};
+
+/** The book with its site's own motion switch, as a project would pass it. */
+function MotionSwitch({ pageCount, ...props }: Args) {
+  const [reduced, setReduced] = useState(props.reduceMotion ?? false);
+  return (
+    <>
+      <DemoBook {...props} pages={demoPages(pageCount)} reduceMotion={reduced} />
+      <button type="button" aria-pressed={reduced} onClick={() => setReduced(!reduced)}>
+        Reduce motion
+      </button>
+    </>
+  );
+}
+
+/** A corner lifts under the mouse and lies back down: focus on the page stays there. Reduced motion turned on meanwhile lays it down. */
+export const Peek: Story = {
+  args: { defaultPage: 4 },
+  render: (args) => <MotionSwitch {...args} />,
+  play: async (context) => {
+    const { book, line, pages } = parts(context);
+    await waitFor(() => expect(line).toHaveTextContent("Page 4–5 of 12"), SETTLED);
+    const { width, height } = book.getBoundingClientRect();
+    const bookmark = pages.querySelector<HTMLButtonElement>("article button")!;
+    bookmark.focus();
+
+    hover(book, width - 6, height - 6);
+    await waitFor(() => expect(book).toHaveAttribute("data-peek"), SETTLED);
+    // The page underneath and the flap can't be seen, so they can't take the focus.
+    const button = (place: string) =>
+      pages.querySelector<HTMLButtonElement>(`.sb-face[data-place="${place}"] button`)!;
+    for (const place of ["right", "flap"]) {
+      button(place).focus();
+      await expect(document.activeElement).toBe(bookmark);
+    }
+    // The page being lifted and the one beside it stay usable.
+    for (const place of ["front", "left"]) {
+      button(place).focus();
+      await expect(document.activeElement).toBe(button(place));
+    }
+    book.dispatchEvent(new PointerEvent("pointerleave", { pointerType: "mouse" }));
+    await waitFor(() => expect(book).not.toHaveAttribute("data-peek"), SETTLED);
+    await expect(document.activeElement).toBe(bookmark);
+
+    hover(book, width - 6, height - 6);
+    await waitFor(() => expect(book).toHaveAttribute("data-peek"), SETTLED);
+    context.canvas.getByRole("button", { name: "Reduce motion" }).click();
+    await waitFor(() => expect(book).not.toHaveAttribute("data-peek"), SETTLED);
+    await expect(document.activeElement).toBe(bookmark);
+  },
 };
 
 /** The tallest the box scrolls while `act` runs, read every frame. */
