@@ -47,6 +47,13 @@ describe("mountedFaces", () => {
     expect(byPlace(mountedFaces(single, 1, null))).toEqual({ right: "p0:right" });
   });
 
+  it("keeps the reading order in a turn, both ways: the left side, the right side, the back", () => {
+    const places = (dir: Direction) =>
+      mountedFaces(spread, 3, turnAt(spread, 3, dir)).map((f) => f.place);
+    expect(places(1)).toEqual(["left", "right", "front", "flap"]);
+    expect(places(-1)).toEqual(["left", "front", "right", "flap"]);
+  });
+
   it("lays a turn over the slot it uncovers, its back on the other side", () => {
     expect(byPlace(mountedFaces(spread, 2, turnAt(spread, 2, 1)))).toEqual({
       left: "p1:left",
