@@ -153,16 +153,6 @@ const OWN_KEYS =
     .map((role) => `[role=${role}]`)
     .join(",");
 
-const setStrip = (el: HTMLElement | null, style: StripStyle | null) => {
-  if (!el) return;
-  if (!style) return void (el.style.width = "0");
-  el.style.left = style.left;
-  el.style.top = style.top;
-  el.style.width = style.width;
-  el.style.transform = style.transform;
-  el.style.background = style.background;
-};
-
 /**
  * A face of paper: an outer box (the flap's shadow) and the paper (clipped, laid over). While
  * a corner only peeks, the page under the mouse stays readable and usable.
@@ -326,8 +316,31 @@ export function Sketchbook(props: SketchbookProps): ReactElement {
     [],
   );
 
+  // The elements drawn on since the last commit, cleared by the next one: never the content's.
+  const drawn = useRef(new Set<HTMLElement>());
+
   const stage = useMemo<Stage>(() => {
-    const el = (selector: string) => bookRef.current?.querySelector<HTMLElement>(selector) ?? null;
+    // The book's own elements are found by their place in it, never searched for by class: the
+    // pages' and covers' content may use the same names (another book does).
+    const el = (path: string) =>
+      bookRef.current?.querySelector<HTMLElement>(`:scope > ${path}`) ?? null;
+    /**
+     * A part's children of one class. The last ones are the book's shading: a page's content comes
+     * before it and may use the class too. Other elements a project's code adds are left alone.
+     */
+    const named = (parent: HTMLElement, name: string) =>
+      [...(parent.children as HTMLCollectionOf<HTMLElement>)].filter((c) =>
+        c.classList.contains(name),
+      );
+    const draw = (target: HTMLElement) => {
+      drawn.current.add(target);
+      return target.style;
+    };
+    const setStrip = (strip: HTMLElement | undefined, style: StripStyle | null) => {
+      if (!strip) return;
+      if (style) Object.assign(draw(strip), style);
+      else draw(strip).width = "0";
+    };
     /**
      * The focus ring's footprint in a move: the book's, but on one page the boards'
      * alone (page 1 lies outside the frame on the inside front board). `t`: a swing's angle in
@@ -368,29 +381,29 @@ export function Sketchbook(props: SketchbookProps): ReactElement {
         }));
       },
       turn: (move: TurnMove, corner: Point, which: Corner) => {
-        const front = el('.sb-face[data-place="front"] .sb-paper');
-        const flapBox = el('.sb-face[data-place="flap"]');
-        const flap = flapBox?.querySelector<HTMLElement>(".sb-paper");
-        const castBox = el(".sb-castbox");
+        const front = el('.sb-pages > [data-place="front"] > .sb-paper');
+        const flapBox = el('.sb-pages > [data-place="flap"]');
+        const flap = flapBox?.firstElementChild as HTMLElement | null | undefined;
+        const castBox = el(".sb-pages > .sb-castbox");
         if (!front || !flap || !flapBox || !castBox) return; // not mounted yet
         const { page: size, spineX: spine } = live.current;
         const s = turnStyle(fold(corner, which, size), move.dir, size, spine);
-        front.style.clipPath = s.frontClip;
-        setStrip(front.querySelector(".sb-strip"), s.frontShade);
-        const [wide, near] = castBox.querySelectorAll<HTMLElement>(".sb-strip");
-        setStrip(wide ?? null, s.castWide);
-        setStrip(near ?? null, s.castNear);
-        castBox.style.left = `${move.dir > 0 ? spine : 0}px`;
+        draw(front).clipPath = s.frontClip;
+        setStrip(named(front, "sb-strip").pop(), s.frontShade);
+        const [wide, near] = named(castBox, "sb-strip");
+        setStrip(wide, s.castWide);
+        setStrip(near, s.castNear);
+        draw(castBox).left = `${move.dir > 0 ? spine : 0}px`;
         if (!s.flap) {
-          flap.style.visibility = "hidden";
-          flapBox.style.filter = "none";
-          flapBox.style.bottom = "";
+          draw(flap).visibility = "hidden";
+          draw(flapBox).filter = "none";
+          draw(flapBox).bottom = "";
           return;
         }
-        flap.style.visibility = "visible";
-        flap.style.transform = s.flap.transform;
-        flap.style.clipPath = s.flap.clip;
-        flapBox.style.filter = s.flap.shadow;
+        draw(flap).visibility = "visible";
+        draw(flap).transform = s.flap.transform;
+        draw(flap).clipPath = s.flap.clip;
+        draw(flapBox).filter = s.flap.shadow;
         // The flap's paper is a whole page moved by its transform: its clip-path hides the rest,
         // but the browser still counts the whole moved box in how far the page around the book
         // scrolls. So its box clips it (style.css), from a page width above the page (no turn
@@ -399,27 +412,30 @@ export function Sketchbook(props: SketchbookProps): ReactElement {
         // from its place (a click, a key, a swipe) stay on the page, within a hair of floating
         // point.
         const bottom = s.flap.below > 1 ? `-${Math.ceil(s.flap.below) + 2}px` : "";
-        if (flapBox.style.bottom !== bottom) flapBox.style.bottom = bottom;
+        if (flapBox.style.bottom !== bottom) draw(flapBox).bottom = bottom;
         // One page at a time, the turned page fades as it leaves (no left page to land on),
         // except the last onto the inside back board: it lands beside it, as on the last spread.
         if (live.current.book.layout === "single" && move.under.kind !== "board") {
-          flapBox.style.opacity = singleFlapOpacity(fold(corner, which, size), size).toFixed(3);
+          draw(flapBox).opacity = singleFlapOpacity(fold(corner, which, size), size).toFixed(3);
         }
-        const [shade, edge] = flap.querySelectorAll<HTMLElement>(":scope > .sb-strip");
-        setStrip(shade ?? null, s.flap.shade);
-        setStrip(edge ?? null, s.flap.edge);
+        const [shade, edge] = named(flap, "sb-strip").slice(-2);
+        setStrip(shade, s.flap.shade);
+        setStrip(edge, s.flap.edge);
       },
       board: (move: BoardMove, degrees: number, shiftPx: number) => {
         const board = el(`.sb-board--${move.board}`);
         const bookEl = bookRef.current;
         if (!board || !bookEl) return;
         const s = boardStyle(degrees);
-        board.style.transform = s.transform;
-        board.querySelectorAll<HTMLElement>(".sb-tint").forEach((t) => (t.style.opacity = s.tint));
+        draw(board).transform = s.transform;
+        for (const side of named(board, "sb-side")) {
+          const tint = named(side, "sb-tint").pop();
+          if (tint) draw(tint).opacity = s.tint;
+        }
         const castLeft = el(".sb-cast--left");
         const castRight = el(".sb-cast--right");
-        if (castLeft) castLeft.style.opacity = s.castLeft;
-        if (castRight) castRight.style.opacity = s.castRight;
+        if (castLeft) draw(castLeft).opacity = s.castLeft;
+        if (castRight) draw(castRight).opacity = s.castRight;
         const place = placeStyle(
           shiftPx / Math.max(1, live.current.page.width),
           live.current.page.width,
@@ -438,9 +454,8 @@ export function Sketchbook(props: SketchbookProps): ReactElement {
         setRing(bookEl, ringGround(move, e, live.current.at));
         // The inside of the front board fades with the slide, leaving or coming back.
         const o = slideCoverOpacity(e, move.to !== 1).toFixed(3);
-        bookEl
-          .querySelectorAll<HTMLElement>(".sb-board--front .sb-side")
-          .forEach((side) => (side.style.opacity = o));
+        const board = el(".sb-board--front");
+        if (board) for (const side of named(board, "sb-side")) draw(side).opacity = o;
       },
       fade: (out, to) => {
         if (out) keepFocus();
@@ -484,14 +499,9 @@ export function Sketchbook(props: SketchbookProps): ReactElement {
         bookEl.style.removeProperty("--sb-ring-l");
         bookEl.style.removeProperty("--sb-ring-r");
       }
-      bookEl
-        .querySelectorAll<HTMLElement>(
-          ".sb-face, .sb-paper, .sb-strip, .sb-board, .sb-side, .sb-tint, .sb-cast, .sb-castbox",
-        )
-        .forEach((e) => {
-          e.removeAttribute("style");
-        });
     }
+    drawn.current.forEach((el) => el.removeAttribute("style"));
+    drawn.current.clear();
     const due = commits.current.filter((c) => c.id <= view.id);
     commits.current = commits.current.filter((c) => c.id > view.id);
     due.forEach((c) => c.resolve());
