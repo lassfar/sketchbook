@@ -2,84 +2,58 @@ import type { BookTemplate } from "./Book.tsx";
 import { arabic, line, Page, PAINT, pencil, sans, serif, T, wash } from "./drawing.tsx";
 
 const pages = [
-  // A day trip from Marrakech to the Atlas, drawn as a map.
+  // Marrakech on foot, drawn as a city map: the walls and the garden, then the walk between them.
   <Page
     key="1"
-    label="Day 3, a day trip to the Atlas: a hand-drawn map from Marrakech and its palm grove, along a dotted road to the Ourika valley under the High Atlas peaks, with a compass and a 10 km scale"
+    label="Day 3, Marrakech: a hand-drawn city map with north to the right. The Koutoubia stands inside the medina walls, west of Jemaa el-Fna; a dotted route runs north from the square to the Majorelle garden, outside the walls. A compass and a 1 km scale"
   >
     <T x={10} y={18} size={6.5}>
-      Day 3 · Atlas
+      Day 3 · Marrakech
     </T>
-    {/* The medina's walls, the Koutoubia in them, the palm grove beside. */}
-    <rect
-      x="14"
-      y="32"
-      width="20"
-      height="16"
-      rx="1.5"
-      fill="#c9744f"
-      opacity="0.45"
-      filter={wash}
-    />
-    <rect x="14" y="32" width="20" height="16" rx="1.5" {...line} strokeWidth="0.4" opacity="0.6" />
-    <path d="M23 44v-7h2.4v7Z" fill="currentColor" opacity="0.7" />
-    <g fill={PAINT.leaf} opacity="0.8">
-      {[
-        [39, 33],
-        [43, 36],
-        [38, 39],
-        [42, 42],
-        [46, 39],
-      ].map(([x, y]) => (
-        <circle key={`${x}-${y}`} cx={x} cy={y} r="1.3" />
-      ))}
-    </g>
-    <T x={14} y={55} size={3.8}>
-      Marrakech
-    </T>
-    {/* The High Atlas, a river down the valley. */}
+    <path d="M12 48L48 42L54 70L50 108L14 112Z" fill="#d9a07a" opacity="0.35" filter={wash} />
     <path
-      d="M40 124L54 98L61 108L72 86L82 106L89 96L98 124Z"
-      fill="#9a8f86"
+      d="M12 48L48 42L54 70L50 108L14 112Z"
+      fill="none"
+      stroke="#b5562f"
+      strokeWidth="0.6"
+      opacity="0.7"
+    />
+    <path
+      d="M74 62C82 58 92 64 90 74C88 84 76 86 72 78C68 72 70 64 74 62Z"
+      fill={PAINT.green}
       opacity="0.55"
       filter={wash}
     />
-    <path d="M68.6 92.6L72 86L75.4 92.6L73.4 91.4L72 93L70.5 91.4Z" fill="#fbfaf4" />
-    <path d="M86.4 100.6L89 96L91.6 100.6L90 99.8L89 101L87.9 99.8Z" fill="#fbfaf4" />
     <path
-      d="M58 132C60 124 62 116 66 110C68 106 68 102 66 98"
-      fill="none"
-      stroke={PAINT.blue}
-      strokeWidth="1.6"
-      strokeLinecap="round"
-      opacity="0.6"
-      filter={wash}
-    />
-    <path
-      d="M28 50C34 62 46 66 52 76C56 84 62 92 64 98"
+      d="M28 90C36 84 48 86 58 82C66 80 74 84 84 80"
       fill="none"
       stroke={PAINT.red}
       strokeWidth="0.7"
       strokeDasharray="1.6 1.4"
     />
-    <circle cx="28" cy="50" r="1.7" fill={PAINT.red} />
-    <circle cx="64" cy="98" r="1.7" fill={PAINT.red} />
-    <T x={60} y={99} size={3.8} anchor="end">
-      Ourika
+    <circle cx="28" cy="90" r="1.7" fill={PAINT.red} />
+    <circle cx="84" cy="80" r="1.7" fill={PAINT.red} />
+    <path d="M30 62h4v-6l-2-3-2 3Z" fill="currentColor" opacity="0.7" />
+    <T x={18} y={98} size={3.8}>
+      Jemaa el-Fna
     </T>
-    <T x={72} y={132} size={3.6} anchor="middle" opacity={0.75}>
-      High Atlas
+    <T x={70} y={89} size={3.8}>
+      Majorelle
     </T>
-    <g transform="translate(84 40)">
+    <T x={32} y={67} size={3.8} anchor="middle">
+      Koutoubia
+    </T>
+    {/* North is to the right: the Koutoubia is west of the square, Majorelle north of it. */}
+    <g transform="translate(80 40)">
       <circle r="6" {...line} strokeWidth="0.4" opacity="0.6" />
-      <path d="M0-7.5L1.8 0L0-1.6L-1.8 0Z" fill="currentColor" />
-      <T x={0} y={-9} size={3} anchor="middle" font={serif}>
+      <path d="M7.5 0L0 1.8L1.6 0L0-1.8Z" fill="currentColor" />
+      <T x={10.5} y={1} size={3} anchor="middle" font={serif}>
         N
       </T>
     </g>
-    <path d="M12 126H32M12 124.5V127.5M22 125V127M32 124.5V127.5" {...line} strokeWidth="0.4" />
-    <T x={12} y={133} size={3}>
-      10 km
+    <path d="M14 126H34M14 124.5V127.5M24 125V127M34 124.5V127.5" {...line} strokeWidth="0.4" />
+    <T x={37} y={127.5} size={3}>
+      1 km
     </T>
   </Page>,
   // A train ticket, a stamp and a few lines.
