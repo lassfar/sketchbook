@@ -397,6 +397,10 @@ export const Peek: Story = {
     hover(book, 6, height - 6);
     await waitFor(() => expect(book).toHaveAttribute("data-peek"), SETTLED);
     await expect(button("front")).toBe(bookmark);
+    // Tab still goes from the left page to the right one.
+    await expect(
+      button("front").compareDocumentPosition(button("right")) & Node.DOCUMENT_POSITION_FOLLOWING,
+    ).toBeTruthy();
     for (const place of ["left", "flap"]) {
       button(place).focus();
       await expect(document.activeElement).toBe(bookmark);

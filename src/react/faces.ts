@@ -33,7 +33,9 @@ const sideOf = (dir: Direction): "left" | "right" => (dir > 0 ? "right" : "left"
 /**
  * The faces to mount at `at`, and during a turn: the slot on the turning side shows what it
  * uncovers, the turning face and its back lie over it. After the turn lands, the back becomes
- * the other slot's face and the uncovered one stays: no face is mounted twice.
+ * the other slot's face and the uncovered one stays: no face is mounted twice. In reading order,
+ * the left side's faces then the right's, the turning page's back last: a corner only peeking
+ * leaves both pages in use, for Tab and screen readers too.
  */
 export function mountedFaces(book: Book, at: number, turn: TurnInPlay | null): MountedFace[] {
   const out: MountedFace[] = [];
@@ -52,9 +54,11 @@ export function mountedFaces(book: Book, at: number, turn: TurnInPlay | null): M
   const rest = other === "left" ? open.left : open.right;
   // A page turning back from its slot (one page: the last page, beside the inside back board)
   // is the turn's front: not mounted twice.
-  if (rest !== turn.front) add(rest, other, other);
+  const beside = rest !== turn.front ? rest : null;
+  if (other === "left") add(beside, other, other);
   add(turn.under, lifting, lifting);
   add(turn.front, "front", lifting);
+  if (other === "right") add(beside, other, other);
   // On a phone the paper's back is blank, and drawn as a left page.
   add(turn.flap, "flap", other, book.layout === "single");
   return out;
