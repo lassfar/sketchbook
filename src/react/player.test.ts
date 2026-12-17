@@ -56,6 +56,71 @@ const setup = (at = 1, pageCount = 8, layout: Layout = "spread") => {
 };
 
 describe("the player", () => {
+  it("plays the next call after a callback throws, and rejects the one that met the error", async () => {
+    const { player, book, run, onSettle } = setup();
+    const error = new Error("the project's callback");
+    onSettle.mockImplementationOnce(() => {
+      throw error;
+    });
+    const first = player.run((at) => planStep(book, at, 1));
+    const failed = expect(first).rejects.toBe(error);
+    const second = player.run((at) => planStep(book, at, 1));
+    await run(2500);
+    await failed;
+    await expect(second).resolves.toBe(true);
+    expect(player.at).toBe(3);
+    expect(player.busy).toBe(false);
+  });
+
+  it("lets go of the book when a callback throws as a drag lands", async () => {
+    const { player, book, run, onSettle } = setup();
+    const error = new Error("the project's callback");
+    onSettle.mockImplementationOnce(() => {
+      throw error;
+    });
+    const lease = player.hold()!;
+    await expect(lease.land(2)).rejects.toBe(error);
+    expect(lease.live).toBe(false);
+    const next = player.run((at) => planStep(book, at, 1));
+    await run(1000);
+    await expect(next).resolves.toBe(true);
+  });
+
+  it("starts a call that was already waiting when a drag's callback throws", async () => {
+    const { player, book, run, onSettle } = setup();
+    const error = new Error("the project's callback");
+    onSettle.mockImplementationOnce(() => {
+      throw error;
+    });
+    const lease = player.hold()!;
+    const waiting = player.run((at) => planStep(book, at, 1));
+    await expect(lease.land(2)).rejects.toBe(error);
+    await run(1000);
+    await expect(waiting).resolves.toBe(true);
+    expect(player.at).toBe(3);
+  });
+
+  it("still reports the error of a callback that cancels its call, then throws", async () => {
+    const { player, book, run, onSettle } = setup();
+    const error = new Error("the project's callback");
+    onSettle.mockImplementationOnce(() => {
+      player.cancel();
+      throw error;
+    });
+    const later: (() => void)[] = [];
+    vi.stubGlobal("queueMicrotask", (task: () => void) => void later.push(task));
+    try {
+      const call = player.run((at) => planStep(book, at, 1));
+      await run(1000);
+      await expect(call).resolves.toBe(false);
+    } finally {
+      vi.unstubAllGlobals();
+    }
+    expect(later).toHaveLength(1);
+    expect(later[0]).toThrow(error);
+    expect(player.busy).toBe(false);
+  });
+
   it("plays a turn to its end along the lifted arc, then lands and settles", async () => {
     const { player, book, log, corners, onSettle, run } = setup(1);
     const done = player.run((at) => planStep(book, at, 1));

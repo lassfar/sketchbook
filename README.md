@@ -188,7 +188,8 @@ The `ref` gives you the book's moves. Each returns a promise.
 | `state`       | What the book shows now (see [State](#state))                                                                    |
 
 - A promise resolves `true` once the move has played, and `false` if there was nothing to do, or
-  if the call was replaced or cancelled.
+  if the call was replaced or cancelled. It rejects if your `onChange` or `labels.status` throws on
+  the way: the book has moved, and the next call plays.
 - A call made during a move waits for it to end. Only the latest waiting call is kept: three quick
   `next()` calls play two steps (the first, then the last).
 - A far move fades to the position just before the target, then plays one real step: a page
