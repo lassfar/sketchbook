@@ -1,5 +1,15 @@
 # @lassfar/sketchbook
 
+## 0.1.4
+
+Five fixes: an error in your `onChange` or `labels.status` no longer stops the book, your own elements keep their inline styles, and a lifted corner no longer disturbs the focus or the reading order.
+
+- **Book:** an error thrown by your `onChange` or `labels.status` no longer leaves the book stuck: the call that met it rejects with the error, and the next one plays ([#59](https://github.com/lassfar/sketchbook/pull/59), closes [#55](https://github.com/lassfar/sketchbook/issues/55)).
+- **Book:** the book no longer draws on, or clears the inline styles of, an element on your pages or covers that shares one of its class names (`sb-paper`, say, or another book inside a page) ([#61](https://github.com/lassfar/sketchbook/pull/61), closes [#57](https://github.com/lassfar/sketchbook/issues/57)).
+- **Book:** a corner lying back down under the mouse no longer takes the focus from a field or a button on the page, and it lies down at once when reduced motion turns on. While a corner is lifted, the keyboard and screen readers no longer reach the pages hidden behind it ([#60](https://github.com/lassfar/sketchbook/pull/60), closes [#56](https://github.com/lassfar/sketchbook/issues/56)).
+- **Accessibility:** while the left page's corner is lifted, Tab and screen readers still go from the left page to the right one ([#75](https://github.com/lassfar/sketchbook/pull/75), closes [#74](https://github.com/lassfar/sketchbook/issues/74)).
+- **React:** when your `labels.status` throws after a move, `onChange` is still called, so your own controls keep showing where the book is ([#77](https://github.com/lassfar/sketchbook/pull/77), closes [#76](https://github.com/lassfar/sketchbook/issues/76)).
+
 ## 0.1.3
 
 A docs release: the npm page gets the logo and the animated preview.
