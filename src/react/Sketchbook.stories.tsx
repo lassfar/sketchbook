@@ -1,7 +1,8 @@
 import type { Meta, StoryContext, StoryObj } from "@storybook/react-vite";
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { expect, waitFor } from "storybook/test";
-import type { SketchbookProps } from "./types";
+import { Sketchbook } from "./Sketchbook";
+import type { SketchbookHandle, SketchbookProps, SketchbookState } from "./types";
 import { DemoBook, demoCovers, demoPages, demoTextures } from "./stories/demo";
 
 /** The stories' props: the component's, with a page count instead of the pages themselves. */
@@ -182,6 +183,54 @@ export const Queued: Story = {
     await waitFor(() => expect(status).toHaveTextContent("Pages 8–9 of 12"), SETTLED);
     await wait(1500);
     await expect(status).toHaveTextContent("Pages 8–9 of 12");
+  },
+};
+
+/** The book of a project whose status line fails on one spread, with its own line and error. */
+function FailingStatus({ pageCount, ...props }: Args) {
+  const book = useRef<SketchbookHandle>(null);
+  const [line, setLine] = useState("");
+  const [error, setError] = useState("");
+  const status = ({ pages }: SketchbookState) => {
+    if (pages[0] === 5) throw new Error("No title for page 6");
+    return `Pages ${pages.map((p) => p + 1).join("–")}`;
+  };
+  return (
+    <>
+      <Sketchbook
+        {...props}
+        ref={book}
+        pages={demoPages(pageCount)}
+        labels={{ status }}
+        onChange={({ pages }) => setLine(pages.map((p) => p + 1).join("–"))}
+      />
+      <button
+        type="button"
+        onClick={() => void book.current!.next().catch((e: Error) => setError(e.message))}
+      >
+        Next
+      </button>
+      <p data-testid="line">{line}</p>
+      <p data-testid="error">{error}</p>
+    </>
+  );
+}
+
+/** A `labels.status` that throws: the call rejects, `onChange` still says where the book is, and the next call plays. */
+export const StatusThrows: Story = {
+  args: { defaultPage: 4 },
+  render: (args) => <FailingStatus {...args} />,
+  play: async (context) => {
+    const { line, status } = parts(context);
+    const next = context.canvas.getByRole("button", { name: "Next" });
+    await waitFor(() => expect(line).toHaveTextContent("4–5"), SETTLED);
+    next.click();
+    const error = context.canvas.getByTestId("error");
+    await waitFor(() => expect(error).toHaveTextContent("No title for page 6"), SETTLED);
+    await expect(line).toHaveTextContent("6–7");
+    next.click();
+    await waitFor(() => expect(status).toHaveTextContent("Pages 8–9"), SETTLED);
+    await expect(line).toHaveTextContent("8–9");
   },
 };
 

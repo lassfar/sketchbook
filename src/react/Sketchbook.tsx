@@ -514,8 +514,11 @@ export function Sketchbook(props: SketchbookProps): ReactElement {
   const settle = useCallback((at: number, announce: boolean) => {
     const { book: b, labels: l, onChange: notify } = live.current;
     const state = stateOf(b, at);
-    if (announce) setStatus((l?.status ?? defaultStatus)(state));
-    notify?.(state);
+    try {
+      if (announce) setStatus((l?.status ?? defaultStatus)(state));
+    } finally {
+      notify?.(state); // the book has moved, even if the project's status threw
+    }
   }, []);
 
   // In a layout effect, so a parent's own layout effect can already call the handle.
