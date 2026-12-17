@@ -1,0 +1,1 @@
+Five fixes: an error in your `onChange` or `labels.status` no longer stops the book, your own elements keep their inline styles, and a lifted corner no longer disturbs the focus or the reading order.
