@@ -14,8 +14,8 @@
 
 <p align="center">
   <picture>
-    <source media="(prefers-reduced-motion: reduce)" srcset="https://raw.githubusercontent.com/lassfar/sketchbook/HEAD/docs/preview-still.webp">
-    <img src="https://raw.githubusercontent.com/lassfar/sketchbook/HEAD/docs/preview.webp" alt="Open sketchbooks in eight styles, four at a time, each turning a page from the corner: from a watercolour pad and a travel journal to a blueprint and a ledger.">
+    <source media="(prefers-reduced-motion: reduce)" srcset="https://raw.githubusercontent.com/lassfar/sketchbook/HEAD/docs/preview-2-still.webp">
+    <img src="https://raw.githubusercontent.com/lassfar/sketchbook/HEAD/docs/preview-2.webp" alt="Open sketchbooks in eight styles, four at a time, each turning a page from the corner: from a watercolour pad and a travel journal to a blueprint and a ledger.">
   </picture>
 </p>
 
