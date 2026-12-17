@@ -230,6 +230,18 @@ describe("the player", () => {
     await expect(call).resolves.toBe(true);
   });
 
+  it("ends a peek on demand, and only a peek", () => {
+    const { player } = setup(2);
+    const onPreempt = vi.fn();
+    player.endPeek(); // nothing held
+    player.hold(onPreempt)!.release();
+    player.endPeek(); // released already
+    expect(onPreempt).not.toHaveBeenCalled();
+    player.hold(onPreempt);
+    player.endPeek();
+    expect(onPreempt).toHaveBeenCalledOnce();
+  });
+
   it("a lease dies with a cancel", async () => {
     const { player } = setup(2);
     const lease = player.hold()!;

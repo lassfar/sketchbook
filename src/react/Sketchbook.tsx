@@ -167,8 +167,13 @@ const setStrip = (el: HTMLElement | null, style: StripStyle | null) => {
  * A face of paper: an outer box (the flap's shadow) and the paper (clipped, laid over). While
  * a corner only peeks, the page under the mouse stays readable and usable.
  */
-function Face(props: { face: MountedFace; content: ReactNode; peek: boolean }): ReactElement {
-  const { face, content, peek } = props;
+function Face(props: {
+  face: MountedFace;
+  content: ReactNode;
+  peek: boolean;
+  inert: boolean;
+}): ReactElement {
+  const { face, content, peek, inert } = props;
   const turning = face.place === "front" || face.place === "flap";
   const hidden = face.place === "flap" || (face.place === "front" && !peek);
   return (
@@ -178,6 +183,7 @@ function Face(props: { face: MountedFace; content: ReactNode; peek: boolean }): 
       data-side={face.side}
       data-blank={face.face.kind === "blank" ? "" : undefined}
       aria-hidden={hidden || undefined}
+      inert={inert}
     >
       <div className="sb-paper">
         {content}
@@ -459,7 +465,8 @@ export function Sketchbook(props: SketchbookProps): ReactElement {
         }
       },
       land: (at) => {
-        keepFocus();
+        // A peek lying back down took nothing away: focus on its page stays there.
+        if (!bookRef.current?.hasAttribute("data-peek")) keepFocus();
         return show(() => ({ at, move: null }));
       },
     };
@@ -557,6 +564,11 @@ export function Sketchbook(props: SketchbookProps): ReactElement {
       root.focus({ preventScroll: true });
     }
   }, [book, measured, show, settle]);
+
+  // Motion turned off while a corner peeks: it lies down now, not once the mouse leaves.
+  useEffect(() => {
+    if (reduced) playerRef.current?.endPeek();
+  }, [reduced]);
 
   // ---- calls ----
 
@@ -797,7 +809,14 @@ export function Sketchbook(props: SketchbookProps): ReactElement {
           }
         >
           {faces.map((f) => (
-            <Face key={f.key} face={f} content={content(f)} peek={peek} />
+            <Face
+              key={f.key}
+              face={f}
+              content={content(f)}
+              peek={peek}
+              // A peek's flap, and the page under the lifted one: out of the keyboard's reach.
+              inert={peek && (f.place === "flap" || f.place === (turn!.dir > 0 ? "right" : "left"))}
+            />
           ))}
           <div className="sb-crease" />
           <div className="sb-castbox" aria-hidden>
