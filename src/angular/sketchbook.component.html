@@ -1,0 +1,110 @@
+@let d = drawing();
+<div
+  #root
+  class="sb"
+  tabindex="0"
+  role="group"
+  [attr.aria-label]="ariaLabelledby() ? null : (ariaLabel() ?? labels()?.book ?? 'Book')"
+  [attr.aria-labelledby]="ariaLabelledby()"
+  [attr.aria-roledescription]="labels()?.roledescription ?? 'book'"
+  [attr.aria-keyshortcuts]="keys"
+  (keydown)="onKeyDown($event)"
+  [attr.data-ready]="measured() ? '' : null"
+  [attr.data-reduce-motion]="reduced() ? '' : null"
+  [attr.data-fit]="fit()"
+  [attr.data-layout]="book().layout"
+  [attr.data-swinging]="d.swing?.board"
+  [style.--sb-pw]="page().width + 'px'"
+  [style.--sb-ph]="page().height + 'px'"
+  [style.--sb-pages]="d.single ? 1 : 2"
+  [style.--sb-fade]="feel().fadeMs + 'ms'"
+>
+  <div
+    #paperBook
+    class="sb-book"
+    [attr.data-layout]="book().layout"
+    [attr.data-front]="d.closed === 'front' ? 'closed' : 'open'"
+    [attr.data-back]="d.closed === 'back' ? 'closed' : 'open'"
+    [attr.data-closed]="d.shownClosed ? '' : null"
+    [attr.data-swinging]="d.swing?.board"
+    [attr.data-front-inside]="d.frontInside ? '' : null"
+    [attr.data-sliding]="d.slide ? '' : null"
+    [attr.data-turning]="d.turn ? '' : null"
+    [attr.data-peek]="d.peek ? '' : null"
+    [style.--sb-shift]="d.shift * page().width + 'px'"
+    [style.--sb-rl]="d.ringRest?.[0]"
+    [style.--sb-rr]="d.ringRest?.[1]"
+    [style.--sb-square]="d.square.x + 'px'"
+    [style.--sb-square-y]="d.square.y + 'px'"
+  >
+    <div
+      class="sb-edge sb-edge--left"
+      [style.--sb-thick]="d.left.thick"
+      [style.--sb-leaf]="d.left.leaf"
+      [style.--sb-edge-o]="d.left.opacity"
+    ></div>
+    <div
+      class="sb-edge sb-edge--right"
+      [style.--sb-thick]="d.right.thick"
+      [style.--sb-leaf]="d.right.leaf"
+      [style.--sb-edge-o]="d.right.opacity"
+    ></div>
+    <div class="sb-board sb-board--front">
+      <div class="sb-side sb-side--outside" [inert]="d.moving || !d.sides.frontOutside">
+        <ng-container [ngTemplateOutlet]="cover('front-outside')" /><i class="sb-tint"></i>
+      </div>
+      <div class="sb-side sb-side--inside" [inert]="d.moving || !d.sides.frontInside">
+        <ng-container [ngTemplateOutlet]="cover('front-inside')" /><i class="sb-tint"></i>
+      </div>
+    </div>
+    <div
+      class="sb-pages"
+      [inert]="
+        d.moving || !!d.closed || (d.single && (view().at === 1 || view().at === book().lastOpen))
+      "
+    >
+      @for (f of d.faces; track f.key) {
+        <div
+          class="sb-face"
+          [attr.data-place]="f.place"
+          [attr.data-side]="f.side"
+          [attr.data-blank]="f.face.kind === 'blank' ? '' : null"
+          [inert]="
+            d.peek && (f.place === 'flap' || f.place === (d.turn!.dir > 0 ? 'right' : 'left'))
+          "
+          [attr.aria-hidden]="
+            f.place === 'flap' || (f.place === 'front' && !d.peek) ? 'true' : null
+          "
+        >
+          <div class="sb-paper">
+            @if (f.face.kind === "page") {
+              <ng-container [ngTemplateOutlet]="pages()[f.face.index]?.template ?? null" />
+            }
+            @if (f.place === "front" || f.place === "flap") {
+              <div class="sb-strip"></div>
+            }
+            @if (f.place === "flap") {
+              <div class="sb-strip"></div>
+            }
+          </div>
+        </div>
+      }
+      <div class="sb-crease"></div>
+      <div class="sb-castbox" aria-hidden="true">
+        <div class="sb-strip"></div>
+        <div class="sb-strip"></div>
+      </div>
+    </div>
+    <div class="sb-cast sb-cast--right"></div>
+    <div class="sb-cast sb-cast--left"></div>
+    <div class="sb-board sb-board--back">
+      <div class="sb-side sb-side--inside" [inert]="d.moving || !d.sides.backInside">
+        <ng-container [ngTemplateOutlet]="cover('back-inside')" /><i class="sb-tint"></i>
+      </div>
+      <div class="sb-side sb-side--outside" [inert]="d.moving || !d.sides.backOutside">
+        <ng-container [ngTemplateOutlet]="cover('back-outside')" /><i class="sb-tint"></i>
+      </div>
+    </div>
+  </div>
+  <p class="sb-status" aria-live="polite">{{ status() }}</p>
+</div>

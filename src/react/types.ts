@@ -1,64 +1,14 @@
 import type { CSSProperties, ReactNode, Ref } from "react";
 import type { Settings } from "../core/defaults";
-import type { Board, Layout } from "../core/types";
+import type { Layout } from "../core/types";
+import type {
+  SketchbookHandle,
+  SketchbookLabels,
+  SketchbookStart,
+  SketchbookState,
+} from "../browser/stage";
 
-/** What the book shows now, for the project's own controls and visible line. */
-export interface SketchbookState {
-  /** The board showing while the book is closed, or null when it's open. */
-  readonly closed: Board | null;
-  /** The pages showing (0-based), left to right. A board's inside or a blank page isn't one. */
-  readonly pages: readonly number[];
-  /**
-   * The board whose inside is what's read when no page is: one page at a time on the inside
-   * of the front or back board, or a last spread with no page. Null otherwise.
-   */
-  readonly inside: Board | null;
-  /** How many pages the book has. */
-  readonly total: number;
-  /** Two pages side by side, or one at a time. */
-  readonly layout: Layout;
-  /** Whether `prev()` has somewhere to go (false closed on the front). */
-  readonly canPrev: boolean;
-  /** Whether `next()` has somewhere to go (false closed on the back). */
-  readonly canNext: boolean;
-}
-
-/**
- * The book's moves, from a `ref`. Each returns a promise: `true` once the move has played,
- * `false` if there was nothing to do, or it was replaced by a later call or cancelled. A call
- * made during a move waits for it to end; only the latest waiting call is kept. Rejects if your
- * `onChange` or `labels.status` throws.
- */
-export interface SketchbookHandle {
-  /** One step forward: the next page, or the board swinging. */
-  next(): Promise<boolean>;
-  /** One step back. */
-  prev(): Promise<boolean>;
-  /** To the spread (or page) showing page `index` (0-based). Rejects a page it doesn't have. */
-  goToPage(index: number): Promise<boolean>;
-  /** Opens the book at its first open position (the first spread; on one page, the inside cover). */
-  open(): Promise<boolean>;
-  /** Closes the book on its front cover, from wherever it is (the back included). */
-  close(): Promise<boolean>;
-  /** What the book shows now. */
-  readonly state: SketchbookState;
-}
-
-/** The book's words for assistive technology, for a book in another language. */
-export interface SketchbookLabels {
-  /** The book's name, unless `aria-label` or `aria-labelledby` is given. Default "Book". */
-  readonly book?: string;
-  /** What kind of thing it is, read with its name. Default "book". */
-  readonly roledescription?: string;
-  /**
-   * The line read after each move. Default: "Front cover", "Inside front cover", "Pages 3–4 of
-   * 52", "Page 7 of 52", "Inside back cover", "Back cover".
-   */
-  readonly status?: (state: SketchbookState) => string;
-}
-
-/** Where the book opens. */
-export type SketchbookStart = number | "front" | "back";
+export type { SketchbookHandle, SketchbookLabels, SketchbookStart, SketchbookState };
 
 export interface SketchbookProps {
   /** One node per page, in order. Only the pages on screen (and those turning) are mounted. */

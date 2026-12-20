@@ -44,28 +44,45 @@ npm run storybook   # the stories, on http://localhost:6007
 `npm run test:stories` needs Chromium once: `npx playwright install chromium`. CI runs it on every
 pull request, so you can leave it to CI.
 
+### The Angular component
+
+It shares the player, the gestures and the drawing with the React one (`src/browser/`); only the
+markup and the state are its own. Its stories sit beside React's in the Storybook, compiled first by
+Angular's compiler: restart Storybook after changing them or the component. Two more checks, which
+CI runs:
+
+- `npm run test:visual` builds the Storybook and compares the two components, pixel by pixel, at
+  rest. On a difference, both screenshots are in `storybook-static/`.
+- `sh tests/angular/verify.sh` (Linux) packs the package, installs it in a new Angular app with no
+  React, builds it with server rendering, then plays the book in Chromium. It downloads the Angular
+  CLI.
+
+A change to the markup in `src/react/Sketchbook.tsx` goes in `src/angular/sketchbook.component.html` too.
+
 ## How the code is laid out
 
-| Folder / file        | What lives there                                                                                       |
-| -------------------- | ------------------------------------------------------------------------------------------------------ |
-| `src/core/`          | The book model and the geometry: pure functions, no DOM, no framework. Unit-tested in Node             |
-| `src/react/`         | The `<Sketchbook>` component: it plays the core's moves, reads the hand and the keyboard, draws frames |
-| `src/style.css`      | The styles: plain CSS, tuned with `--sb-*` variables                                                   |
-| `src/react/stories/` | The stories' demo book (never shipped)                                                                 |
-| `docs/`              | [How it works](docs/how-it-works.md) and [the core without React](docs/core.md)                        |
-| `site/`              | The website: its own package, never published (see [The website](#the-website))                        |
+| Folder / file        | What lives there                                                                                  |
+| -------------------- | ------------------------------------------------------------------------------------------------- |
+| `src/core/`          | The book model and the geometry: pure functions, no DOM, no framework. Unit-tested in Node        |
+| `src/browser/`       | What the components share: the player, the gestures, the measures, the frames drawn. No framework |
+| `src/react/`         | The React `<Sketchbook>` component                                                                |
+| `src/angular/`       | The Angular `<sketchbook>` component and the directives marking its pages and covers              |
+| `src/style.css`      | The styles: plain CSS, tuned with `--sb-*` variables                                              |
+| `src/react/stories/` | The stories' demo book (never shipped)                                                            |
+| `docs/`              | [How it works](docs/how-it-works.md) and [the core without React](docs/core.md)                   |
+| `site/`              | The website: its own package, never published (see [The website](#the-website))                   |
 
 ## The rules
 
 These keep the package small and safe to install anywhere. A test or a check enforces most of
 them.
 
-- **No runtime dependencies.** The core imports nothing; the React entry imports React only (an
-  optional peer). `src/boundary.test.ts` fails on anything else.
+- **No runtime dependencies.** The core imports nothing; the React entry imports React only, the
+  Angular entry Angular only (optional peers). `src/boundary.test.ts` fails on anything else.
 - **No framework in the core.** It must stay usable from Vue, Svelte or plain DOM.
 - **Plain CSS.** No preprocessor, no `@import`, no `url()`: textures come in as variables.
-- **The size budget** (`.size-limit.json`, brotli): core 5 kB, React 12 kB, CSS 3.5 kB.
-  `npm run check` fails past it.
+- **The size budget** (`.size-limit.json`, brotli): core 5 kB, React 12.1 kB, Angular 14 kB, CSS
+  3.5 kB. `npm run check` fails past it.
 - **Nothing instant.** Every visible change eases or fades.
 - **Reduced motion in every change.** With `reduceMotion`, a move is a short fade, and nothing
   follows the pointer. Check a new feature there too.

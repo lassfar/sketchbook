@@ -22,7 +22,8 @@
 <p align="center">The eight looks are in the <a href="https://sketchbook.lassfar.com/demos/theming/">Templates demo</a>.</p>
 
 Page turns that feel like paper. Pull any corner of a page: it folds along a true line, follows
-your hand, and turns. A sketchbook for the web: a React component, built on a framework-free core.
+your hand, and turns. A sketchbook for the web: a React component and an Angular one, built on a
+framework-free core.
 
 - **A real page turn.** All four corners work, the paper has a little weight, and a page you let
   go of turns or falls back.
@@ -32,9 +33,9 @@ your hand, and turns. A sketchbook for the web: a React component, built on a fr
   own.
 - **For everyone.** Keyboard, screen readers, touch, and reduced motion (every move becomes a
   short fade).
-- **Small and free-standing.** No dependencies, under 12 kB with the React component (brotli). A
-  framework-free core, and a React component built on it. Plain CSS, tuned with variables. Works
-  with server rendering.
+- **Small and free-standing.** No dependencies, about 12 kB with the React component (brotli). A
+  framework-free core, and a React and an [Angular](#angular) component built on it. Plain CSS,
+  tuned with variables. Works with server rendering.
 
 Guides, live demos and the reference are on [sketchbook.lassfar.com](https://sketchbook.lassfar.com).
 Every state of the book is in [the Storybook](https://lassfar.github.io/sketchbook).
@@ -45,7 +46,7 @@ Every state of the book is in [the Storybook](https://lassfar.github.io/sketchbo
 [Settings](#settings) · [Interaction](#interaction) · [Accessibility](#accessibility) ·
 [Reduced motion](#reduced-motion) · [Server rendering](#server-rendering) ·
 [Browser support](#browser-support) · [Known limits](#known-limits) ·
-[How it works](#how-it-works) · [Without React](#without-react) ·
+[How it works](#how-it-works) · [Without React](#without-react) · [Angular](#angular) ·
 [Stability](#stability) · [Contributing](#contributing) · [License](#license)
 
 ## Install
@@ -55,7 +56,7 @@ npm install @lassfar/sketchbook
 ```
 
 The React component needs React 19 or later. React is an optional peer: the core works without
-it.
+it. With Angular, start from [Angular](#angular).
 
 ## Quick start
 
@@ -470,6 +471,77 @@ with no DOM: positions, the moves between them, the fold of a page pulled by its
 book with Vue, Svelte, a canvas or plain DOM: [docs/core.md](docs/core.md). It is experimental
 while the package is 0.x (see [Stability](#stability)).
 
+## Angular
+
+`@lassfar/sketchbook/angular` is the same book as a native Angular component, for Angular 22 (22.3.3
+or later). Angular is an optional peer, and React isn't needed.
+
+Import the styles once, in the app's global stylesheet:
+
+```css
+@import "@lassfar/sketchbook/style.css";
+```
+
+```ts
+import { Component, signal } from "@angular/core";
+import {
+  Sketchbook,
+  SketchbookCover,
+  SketchbookPage,
+  type SketchbookState,
+} from "@lassfar/sketchbook/angular";
+
+@Component({
+  selector: "app-diary",
+  imports: [Sketchbook, SketchbookCover, SketchbookPage],
+  template: `
+    <sketchbook #book aria-label="My diary" (stateChange)="state.set($event)">
+      <ng-template sketchbookCover><h1 style="padding: 12%">My diary</h1></ng-template>
+      @for (day of days; track day) {
+        <ng-template sketchbookPage>
+          <article style="padding: 12%">
+            <h2>{{ day }}</h2>
+          </article>
+        </ng-template>
+      }
+    </sketchbook>
+    <button type="button" [attr.aria-disabled]="!state()?.canPrev" (click)="book.prev()">
+      Previous
+    </button>
+    <button type="button" [attr.aria-disabled]="!state()?.canNext" (click)="book.next()">
+      Next
+    </button>
+  `,
+})
+export class Diary {
+  readonly days = ["Monday", "Tuesday", "Wednesday", "Thursday"];
+  readonly state = signal<SketchbookState | null>(null);
+}
+```
+
+The rest of this page holds for Angular too, with these names:
+
+| In React                         | In Angular                                                                                   |
+| -------------------------------- | -------------------------------------------------------------------------------------------- |
+| `pages`                          | One `<ng-template sketchbookPage>` per page, in order                                        |
+| `cover`                          | `<ng-template sketchbookCover>` (or `sketchbookCover="front-outside"`)                       |
+| `insideCover`, `insideBackCover` | `sketchbookCover="front-inside"`, `sketchbookCover="back-inside"`                            |
+| `backCover`                      | `sketchbookCover="back-outside"`                                                             |
+| `onChange`                       | `(stateChange)`                                                                              |
+| `ref`                            | The component itself: `#book` in a template, or `viewChild(Sketchbook)`                      |
+| `className`, `style`             | None: set the [CSS variables](#styling) in a global stylesheet, on `.sb` inside your wrapper |
+| Every other prop                 | The input of the same name                                                                   |
+
+- The component's `state` is made of signals: read in a template or a `computed`, it stays up to
+  date.
+- A page is rendered while it's on screen or turning, and destroyed when it leaves: keep what must
+  last, such as a form's values, in your own component.
+- The book renders on the server like React's (see [Server rendering](#server-rendering)), and
+  hydrates in place.
+- An error thrown by a `(stateChange)` handler goes to Angular's `ErrorHandler`, as from any
+  output: the move's promise still resolves `true`. One thrown by `labels.status` rejects it, as
+  in React.
+
 ## Stability
 
 The package follows [semantic versioning](https://semver.org). While it is 0.x, a minor version
@@ -479,6 +551,7 @@ The package follows [semantic versioning](https://semver.org). While it is 0.x, 
 | Part                                                            | Status                                                 |
 | --------------------------------------------------------------- | ------------------------------------------------------ |
 | The React component: its props, handle, state and labels        | Public: changes only in a minor version, with a note   |
+| The Angular component and directives: inputs, output, methods   | Public: changes only in a minor version, with a note   |
 | The CSS variables in [Styling](#styling), the `.sb` class       | Public (not the variables the component writes itself) |
 | `data-sb-no-drag`                                               | Public                                                 |
 | The core (`@lassfar/sketchbook`)                                | Experimental: any minor version may change it          |

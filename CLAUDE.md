@@ -11,6 +11,8 @@ A sketchbook whose paper pages fold from the corner you pull, published to npm a
 - `.` the framework-free core (`src/index.ts`, `src/core/`): the book model and the fold's
   geometry, pure functions, no DOM. Experimental in 0.x.
 - `./react` the `<Sketchbook>` component (`src/react/`), `"use client"` at the top of its build.
+- `./angular` the `<sketchbook>` component (`src/angular/`), compiled by `ngc` (partial mode).
+- `src/browser/` what the two share (player, gestures, measures, frames): no framework, not an entry.
 - `./style.css` plain CSS, tuned with `--sb-*` variables.
 
 Beside the package, `site/` is the website (Astro + Starlight, deployed by Netlify): a private
@@ -25,6 +27,7 @@ The source is TypeScript; tsdown builds `dist/` (ESM only, with `.d.ts`). `expor
 npm run storybook      # the stories, on :6007
 npm test               # unit tests (Node): core, component, docs, boundary
 npm run test:stories   # every story in Chromium (play + axe); CI runs it
+npm run test:visual    # the Angular book drawn as React's, pixel by pixel; CI runs it
 npm run lint           # ESLint, no warnings
 npm run format         # Prettier
 npm run typecheck      # every file, then what ships
@@ -37,17 +40,20 @@ cd site && npm run dev # the website, on :4321 (`npm ci` there first)
 
 Most are enforced by a test or a check; don't work around them.
 
-- **No runtime dependencies.** The core imports nothing; the React entry imports React only (an
-  optional peer). `src/boundary.test.ts` fails on anything else. Never add a dependency, runtime
+- **No runtime dependencies.** The core imports nothing; the React entry imports React only, the
+  Angular entry Angular only (optional peers). `src/boundary.test.ts` fails on anything else. Never add a dependency, runtime
   or dev, without the maintainer's OK.
 - **No framework in the core**, no DOM in `src/core/`.
 - **Plain CSS**: no preprocessor, no `@import`, no `url()`. Textures come in as variables.
-- **Size budget** (`.size-limit.json`, brotli): core 5 kB, React 12 kB, CSS 3.5 kB.
+- **Size budget** (`.size-limit.json`, brotli): core 5 kB, React 12.1 kB, Angular 14 kB,
+  CSS 3.5 kB.
 - **Nothing instant**: every visible change eases or fades. **Reduced motion** (`reduceMotion`):
   a move is a short fade; nothing turns, swings, slides or follows the pointer.
 - **Accessible**: keyboard, focus never lost, names, the live line, `inert` on what can't be seen.
   Every story runs an axe check.
 - **A story per state**, never one per usage; a behaviour gets a play test.
+- **Two components, one book**: their markup must match (`src/react/Sketchbook.tsx`,
+  `src/angular/sketchbook.component.html`); a prop added to one goes in the other.
 - **Documented**: a new prop, setting or CSS variable goes in the README (`src/docs.test.ts`
   checks it); every export has JSDoc. Relative links in the docs must resolve (same test).
 - **Public API** = what the README's Stability section lists. Anything else in `src/core/` is
