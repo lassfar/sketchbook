@@ -24,8 +24,8 @@ import {
   planStep,
   positionOfPage,
   type Book,
-} from "../core/book";
-import { withDefaults } from "../core/defaults";
+} from "../../core/src/book";
+import { withDefaults } from "../../core/src/defaults";
 import {
   boardAngle,
   boardGround,
@@ -33,8 +33,8 @@ import {
   mixGround,
   singleGround,
   type SwingGround,
-} from "../core/geometry";
-import type { Board, Corner, Direction, Move, Point, Size } from "../core/types";
+} from "../../core/src/geometry";
+import type { Board, Corner, Direction, Move, Point, Size } from "../../core/src/types";
 import {
   boardSides,
   edgesInTurn,

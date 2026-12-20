@@ -1,6 +1,6 @@
-import { bookShift, closedSide, turnAt, type Book } from "../core/book";
-import type { Settings } from "../core/defaults";
-import { clampCorner, cornerRest, cornerTurned } from "../core/geometry";
+import { bookShift, closedSide, turnAt, type Book } from "../../core/src/book";
+import type { Settings } from "../../core/src/defaults";
+import { clampCorner, cornerRest, cornerTurned } from "../../core/src/geometry";
 import {
   follow,
   framePageX,
@@ -19,9 +19,9 @@ import {
   swipeDirection,
   swipeRelease,
   touchIntent,
-} from "../core/gesture";
-import { cornerAt } from "../core/tween";
-import type { Corner, Direction, Point, Size, Turn } from "../core/types";
+} from "../../core/src/gesture";
+import { cornerAt } from "../../core/src/tween";
+import type { Corner, Direction, Point, Size, Turn } from "../../core/src/types";
 import type { Lease, Player, Stage, TurnMove } from "./player";
 
 /**

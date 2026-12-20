@@ -1,4 +1,4 @@
-import type { Settings } from "../core/defaults";
+import type { Settings } from "../../core/src/defaults";
 import {
   bookPlacement,
   boardShade,
@@ -12,8 +12,8 @@ import {
   type Fold,
   type ShadeLine,
   type SwingGround,
-} from "../core/geometry";
-import type { Direction, Point, Size } from "../core/types";
+} from "../../core/src/geometry";
+import type { Direction, Point, Size } from "../../core/src/types";
 
 /**
  * The core's geometry as CSS: strings for clip-paths, transforms and shading gradients.

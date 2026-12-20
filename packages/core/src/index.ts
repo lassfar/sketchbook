@@ -3,12 +3,12 @@
  *
  * The book model (positions, faces, the moves between them) and the fold's geometry, as pure
  * functions with no DOM: draw the book with any renderer. A React component built on it comes
- * in `@lassfar/sketchbook/react`.
+ * in `@lassfar/sketchbook-react`.
  *
  * Experimental in 0.x: any minor version may change it (see the README's Stability section).
  */
-export type * from "./core/types";
-export { DEFAULTS, withDefaults, type Settings } from "./core/defaults";
+export type * from "./types";
+export { DEFAULTS, withDefaults, type Settings } from "./defaults";
 export {
   clampCorner,
   cornerRest,
@@ -21,7 +21,7 @@ export {
   turnAmount,
   type Fold,
   type TurnAmount,
-} from "./core/geometry";
+} from "./geometry";
 export {
   closedSide,
   convertPosition,
@@ -39,4 +39,4 @@ export {
   type MoveOptions,
   type OpenFaces,
   type PageInfo,
-} from "./core/book";
+} from "./book";

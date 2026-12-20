@@ -5,15 +5,22 @@ import ts from "typescript";
 import { describe, expect, it } from "vitest";
 
 /**
- * What the package may load. It ships into anyone's project, so: nothing from the app around
- * it, no runtime dependencies (the core loads no package at all; the React entry loads React
- * only), and nothing a bundler would have to guess at.
+ * What the packages may load. They ship into anyone's project, so: nothing from the app around
+ * them, no runtime dependencies (the core loads no package at all; the React component loads
+ * React only), and nothing a bundler would have to guess at. Each package reaches only the ones
+ * below it: the component the core, the core nothing.
  *
  * The code is read with TypeScript's own parser, so strings, comments, JSX text and doc
  * examples are never mistaken for imports (nor hide one).
  */
 
-const SRC = import.meta.dirname;
+const SRC = join(import.meta.dirname, "..", "packages");
+
+/** What each package's code may reach, besides itself. */
+const BELOW: Record<string, string[]> = {
+  core: [],
+  react: ["core"],
+};
 
 /**
  * Tests, stories and their helpers (`stories/` folders): never shipped, so they may load their
@@ -22,12 +29,13 @@ const SRC = import.meta.dirname;
 const DEV_ONLY = /\.(test|stories)\.tsx?$|(^|[\\/])stories[\\/]/;
 
 const all = (readdirSync(SRC, { recursive: true }) as string[])
-  .filter((f) => /\.(m?tsx?|css)$/.test(f))
+  .filter((f) => /\.(m?tsx?|css)$/.test(f) && !/(^|[\\/])(node_modules|dist)[\\/]/.test(f))
+  .filter((f) => !/^[^\\/]+[\\/]tsdown\.config\.ts$/.test(f))
   .map((f) => join(SRC, f));
 const code = all.filter((f) => !f.endsWith(".css"));
 const shipped = code.filter((f) => !DEV_ONLY.test(f));
 
-/** A file's path from `src/`, with `/` on every system (Windows included). */
+/** A file's path from `packages/`, with `/` on every system (Windows included). */
 const name = (file: string) => relative(SRC, file).split(sep).join("/");
 
 type Read = {
@@ -123,13 +131,19 @@ const walk = (entry: string) => {
   return { files: [...files].map(name), packages: [...packages] };
 };
 
-describe("the package's boundary", () => {
-  it("finds the package's files", () => {
-    expect(shipped.map(name)).toEqual(expect.arrayContaining(["index.ts", "react/index.ts"]));
+/** The package a file belongs to: its folder in `packages/`. */
+const packageOf = (file: string) => name(file).split("/")[0]!;
+
+describe("the packages' boundaries", () => {
+  it("finds the packages' files", () => {
+    expect(shipped.map(name)).toEqual(
+      expect.arrayContaining(["core/src/index.ts", "react/src/index.ts"]),
+    );
   });
 
-  it("loads nothing from the app and stays inside its own folder", () => {
+  it("loads nothing from the app, and reaches only the packages below its own", () => {
     for (const file of code) {
+      const own = packageOf(file);
       for (const spec of read(file).specifiers) {
         expect(spec.startsWith("#"), `${name(file)} loads ${spec}`).toBe(false);
         if (!isLocal(spec)) continue;
@@ -138,6 +152,9 @@ describe("the package's boundary", () => {
         expect(relative(SRC, target!).startsWith(".."), `${name(file)} leaves: ${spec}`).toBe(
           false,
         );
+        const reached = packageOf(target!);
+        if (reached === own || DEV_ONLY.test(name(file))) continue;
+        expect(BELOW[own], `${name(file)} reaches ${reached}`).toContain(reached);
       }
     }
   });
@@ -148,14 +165,14 @@ describe("the package's boundary", () => {
     }
   });
 
-  it("has a core that loads no package and never reaches the React entry", () => {
-    const core = walk("index.ts");
+  it("has a core that loads no package and stays in its own folder", () => {
+    const core = walk("core/src/index.ts");
     expect(core.packages).toEqual([]);
-    expect(core.files.filter((f) => f.startsWith("react/"))).toEqual([]);
+    expect(core.files.filter((f) => !f.startsWith("core/"))).toEqual([]);
   });
 
-  it("has a React entry that loads React only", () => {
-    const react = walk("react/index.ts");
+  it("has a React component that loads React only", () => {
+    const react = walk("react/src/index.ts");
     expect(react.packages.filter((p) => p !== "react" && p !== "react/jsx-runtime")).toEqual([]);
   });
 

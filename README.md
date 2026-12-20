@@ -8,7 +8,7 @@
 # @lassfar/sketchbook
 
 [![Docs](https://img.shields.io/badge/docs-sketchbook.lassfar.com-8a4b14)](https://sketchbook.lassfar.com)
-[![npm](https://img.shields.io/npm/v/@lassfar/sketchbook)](https://www.npmjs.com/package/@lassfar/sketchbook)
+[![npm](https://img.shields.io/npm/v/@lassfar/sketchbook-react)](https://www.npmjs.com/package/@lassfar/sketchbook-react)
 [![CI](https://github.com/lassfar/sketchbook/actions/workflows/ci.yml/badge.svg)](https://github.com/lassfar/sketchbook/actions/workflows/ci.yml)
 [![Demo](https://img.shields.io/badge/demo-Storybook-ff4785)](https://lassfar.github.io/sketchbook)
 
@@ -51,11 +51,19 @@ Every state of the book is in [the Storybook](https://lassfar.github.io/sketchbo
 ## Install
 
 ```sh
-npm install @lassfar/sketchbook
+npm install @lassfar/sketchbook-react
 ```
 
-The React component needs React 19 or later. React is an optional peer: the core works without
-it.
+The component needs React 19 or later. For the framework-free core alone, see
+[Without React](#without-react).
+
+| Package                     | What it is                                                    |
+| --------------------------- | ------------------------------------------------------------- |
+| `@lassfar/sketchbook-react` | The React component and the styles                            |
+| `@lassfar/sketchbook`       | The framework-free core and the styles, for your own renderer |
+
+The component carries what it needs from the core: install one package. Before 0.2.0, it was
+`@lassfar/sketchbook/react`, in this package: see the [CHANGELOG](packages/core/CHANGELOG.md).
 
 ## Quick start
 
@@ -63,8 +71,8 @@ it.
 "use client";
 
 import { useRef, useState } from "react";
-import { Sketchbook, type SketchbookHandle, type SketchbookState } from "@lassfar/sketchbook/react";
-import "@lassfar/sketchbook/style.css";
+import { Sketchbook, type SketchbookHandle, type SketchbookState } from "@lassfar/sketchbook-react";
+import "@lassfar/sketchbook-react/style.css";
 
 const pages = ["Monday", "Tuesday", "Wednesday", "Thursday"].map((day) => (
   <article key={day} style={{ position: "absolute", inset: 0, padding: "12%" }}>
@@ -244,7 +252,7 @@ also give the scrolling container `scrollbar-gutter: stable`.
 
 ## Styling
 
-The styles are plain CSS (`@lassfar/sketchbook/style.css`), tuned with CSS variables. The book
+The styles are plain CSS (`style.css` in each package), tuned with CSS variables. The book
 declares its defaults on its own root (`.sb`), so set yours there: through the `style` prop, or
 with a selector more specific than `.sb`. A plain class on a parent doesn't reach it, and a class
 of the same weight (`className="my-book"` with `.my-book { … }`) wins only if your CSS loads after
@@ -416,7 +424,7 @@ handle still step through the book.
 
 ## Server rendering
 
-The React entry starts with `"use client"`, so a Next.js (or any React Server Components) app can
+The React component's file starts with `"use client"`, so a Next.js (or any React Server Components) app can
 import it from a server file. On the server the book renders hidden; it shows once it has measured
 its box in the browser. The server assumes motion until the page hydrates.
 
@@ -468,13 +476,15 @@ The full walk-through, with the formulas: [docs/how-it-works.md](docs/how-it-wor
 The core (`@lassfar/sketchbook`) is the book model and the fold's geometry as pure functions,
 with no DOM: positions, the moves between them, the fold of a page pulled by its corner. Draw the
 book with Vue, Svelte, a canvas or plain DOM: [docs/core.md](docs/core.md). It is experimental
-while the package is 0.x (see [Stability](#stability)).
+while the package is 0.x (see [Stability](#stability)). Its styles are
+`@lassfar/sketchbook/style.css`.
 
 ## Stability
 
-The package follows [semantic versioning](https://semver.org). While it is 0.x, a minor version
-(0.2.0) may change the API and a patch (0.1.1) never does; every change is in the
-[CHANGELOG](CHANGELOG.md).
+The packages follow [semantic versioning](https://semver.org), and are released together, with
+one version. While it is 0.x, a minor version (0.2.0) may change the API and a patch (0.1.1)
+never does; every change is in each package's CHANGELOG ([core](packages/core/CHANGELOG.md),
+[React](packages/react/CHANGELOG.md)).
 
 | Part                                                            | Status                                                 |
 | --------------------------------------------------------------- | ------------------------------------------------------ |
@@ -484,8 +494,8 @@ The package follows [semantic versioning](https://semver.org). While it is 0.x, 
 | The core (`@lassfar/sketchbook`)                                | Experimental: any minor version may change it          |
 | Other class names, data attributes, the shape of the book's DOM | Private: may change in any release                     |
 
-The package is ESM only. TypeScript needs `"moduleResolution": "bundler"` (or `node16`,
-`nodenext`). Jest needs the package in its `transformIgnorePatterns` exceptions, or use Vitest.
+The packages are ESM only. TypeScript needs `"moduleResolution": "bundler"` (or `node16`,
+`nodenext`). Jest needs the packages in its `transformIgnorePatterns` exceptions, or use Vitest.
 
 ## Contributing
 

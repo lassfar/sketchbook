@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { createBook, pageEdges, turnAt, type Book } from "../core/book";
-import type { Direction } from "../core/types";
+import { createBook, pageEdges, turnAt, type Book } from "../../core/src/book";
+import type { Direction } from "../../core/src/types";
 import {
   boardSides,
   edgeLeaves,

@@ -3,8 +3,8 @@ import { existsSync, readFileSync, readdirSync } from "node:fs";
 import { dirname, join } from "node:path";
 import ts from "typescript";
 import { describe, expect, it } from "vitest";
-import * as core from "./index";
-import { DEFAULTS } from "./core/defaults";
+import * as core from "../packages/core/src/index";
+import { DEFAULTS } from "../packages/core/src/defaults";
 
 /**
  * The docs keep up with the code: every setting, prop, handle and state member, label, CSS
@@ -12,8 +12,8 @@ import { DEFAULTS } from "./core/defaults";
  * somewhere. A new option can't ship undocumented.
  */
 
-const SRC = import.meta.dirname;
-const ROOT = join(SRC, "..");
+const ROOT = join(import.meta.dirname, "..");
+const PACKAGES = join(ROOT, "packages");
 const read = (path: string) => readFileSync(join(ROOT, path), "utf8");
 const README = read("README.md");
 const CORE = read("docs/core.md");
@@ -23,7 +23,9 @@ const DOCS = [
   "SECURITY.md",
   "CODE_OF_CONDUCT.md",
   "CLAUDE.md",
-  "CHANGELOG.md",
+  "packages/core/CHANGELOG.md",
+  "packages/core/README.md",
+  "packages/react/README.md",
   "docs/how-it-works.md",
   "docs/core.md",
 ];
@@ -45,20 +47,24 @@ const hasRow = (markdown: string, name: string) =>
 
 /** The members of an interface in `react/types.ts`, read with TypeScript's parser. */
 const members = (name: string): string[] => {
-  const file = ts.createSourceFile("types.ts", read("src/react/types.ts"), ts.ScriptTarget.Latest);
+  const file = ts.createSourceFile(
+    "types.ts",
+    read("packages/react/src/types.ts"),
+    ts.ScriptTarget.Latest,
+  );
   const found = file.statements.find(
     (s): s is ts.InterfaceDeclaration => ts.isInterfaceDeclaration(s) && s.name.text === name,
   );
-  if (!found) throw new Error(`No interface ${name} in react/types.ts`);
+  if (!found) throw new Error(`No interface ${name} in packages/react/src/types.ts`);
   return found.members.flatMap((m) =>
     m.name && (ts.isIdentifier(m.name) || ts.isStringLiteral(m.name)) ? [m.name.text] : [],
   );
 };
 
 /** The shipped React files' text (tests and stories left out). */
-const reactCode = (readdirSync(join(SRC, "react"), { recursive: true }) as string[])
+const reactCode = (readdirSync(join(PACKAGES, "react", "src"), { recursive: true }) as string[])
   .filter((f) => /\.tsx?$/.test(f) && !/\.(test|stories)\.tsx?$|stories[\\/]/.test(f))
-  .map((f) => readFileSync(join(SRC, "react", f), "utf8"))
+  .map((f) => readFileSync(join(PACKAGES, "react", "src", f), "utf8"))
   .join("\n");
 
 /** The variables the component writes itself, and the README's list of them. */
@@ -105,7 +111,7 @@ describe("the README documents", () => {
   // Every variable the styles read: a project sets it (a row in Styling), or the component
   // writes it (in the list of those not to set).
   const variables = [
-    ...new Set([...read("src/style.css").matchAll(/--sb-[a-z-]+/g)].map((m) => m[0])),
+    ...new Set([...read("packages/core/src/style.css").matchAll(/--sb-[a-z-]+/g)].map((m) => m[0])),
   ];
   it.each(variables)("the CSS variable %s, in Styling", (name) => {
     const listed = written.includes(name)

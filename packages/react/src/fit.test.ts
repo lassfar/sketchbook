@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { DEFAULTS } from "../core/defaults";
+import { DEFAULTS } from "../../core/src/defaults";
 import { boardSquare, fitBook, LIFT_ROOM, steadyBox, type FitOptions, type Measures } from "./fit";
 
 const options: FitOptions = {

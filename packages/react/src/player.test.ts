@@ -1,8 +1,8 @@
 import { describe, expect, it, vi } from "vitest";
-import { createBook, planGoTo, planStep } from "../core/book";
-import { DEFAULTS } from "../core/defaults";
-import type { Clock } from "../core/tween";
-import type { Layout } from "../core/types";
+import { createBook, planGoTo, planStep } from "../../core/src/book";
+import { DEFAULTS } from "../../core/src/defaults";
+import type { Clock } from "../../core/src/tween";
+import type { Layout } from "../../core/src/types";
 import { createPlayer, type Stage } from "./player";
 
 const size = { width: 400, height: 563 };

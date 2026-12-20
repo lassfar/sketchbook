@@ -1,6 +1,6 @@
 import type { CSSProperties, ReactNode, Ref } from "react";
-import type { Settings } from "../core/defaults";
-import type { Board, Layout } from "../core/types";
+import type { Settings } from "../../core/src/defaults";
+import type { Board, Layout } from "../../core/src/types";
 
 /** What the book shows now, for the project's own controls and visible line. */
 export interface SketchbookState {

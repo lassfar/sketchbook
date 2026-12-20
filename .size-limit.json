@@ -1,18 +1,18 @@
 [
   {
     "name": "core",
-    "path": "dist/index.js",
+    "path": "packages/core/dist/index.js",
     "limit": "5 kB"
   },
   {
     "name": "react (core included, React left out)",
-    "path": "dist/react/index.js",
+    "path": "packages/react/dist/index.js",
     "ignore": ["react", "react-dom"],
     "limit": "12 kB"
   },
   {
     "name": "style.css",
-    "path": "dist/style.css",
+    "path": "packages/core/dist/style.css",
     "rolldown": false,
     "limit": "3.5 kB"
   }

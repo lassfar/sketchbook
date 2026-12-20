@@ -119,7 +119,7 @@ describe("the plugin", () => {
     );
   });
 
-  it("says nothing about dependencies (one package)", async () => {
+  it("says nothing about dependencies (the components bundle the core)", async () => {
     expect(await changelog.getDependencyReleaseLine([], [], { repo: REPO })).toBe("");
   });
 });
@@ -186,11 +186,15 @@ describe("run", () => {
   const setUp = (groups, summary) => {
     root = mkdtempSync(join(tmpdir(), "sb-changelog-"));
     mkdirSync(join(root, ".changeset"));
-    writeFileSync(join(root, "package.json"), JSON.stringify({ version: "0.2.0" }));
-    writeFileSync(join(root, "CHANGELOG.md"), generated(groups));
+    mkdirSync(join(root, "packages", "core"), { recursive: true });
+    writeFileSync(
+      join(root, "packages", "core", "package.json"),
+      JSON.stringify({ version: "0.2.0" }),
+    );
+    writeFileSync(join(root, "packages", "core", "CHANGELOG.md"), generated(groups));
     if (summary != null) writeFileSync(join(root, ".changeset", "release.txt"), summary);
   };
-  const read = () => readFileSync(join(root, "CHANGELOG.md"), "utf8");
+  const read = () => readFileSync(join(root, "packages", "core", "CHANGELOG.md"), "utf8");
   afterEach(() => rmSync(root, { recursive: true, force: true }));
 
   it("uses release.txt, deletes it, and a second run changes nothing", async () => {
@@ -207,7 +211,22 @@ describe("run", () => {
     const warnings = [];
     await run(root, { log: () => {}, warn: (m) => warnings.push(m) });
     expect(read()).toBe(generated("- One."));
-    expect(warnings).toEqual(["CHANGELOG.md → 0.2.0: no .changeset/release.txt, so bullets only"]);
+    expect(warnings).toEqual([
+      "packages/core/CHANGELOG.md → 0.2.0: no .changeset/release.txt, so bullets only",
+    ]);
+  });
+
+  it("gives the summary to every package, and leaves an empty section alone", async () => {
+    setUp(`### Patch Changes\n\n${BULLET}`, "A fix: the page stays put.\n");
+    const other = join(root, "packages", "react");
+    mkdirSync(other);
+    writeFileSync(join(other, "package.json"), JSON.stringify({ version: "0.2.0" }));
+    const empty = "# @lassfar/sketchbook-react\n\n## 0.2.0\n";
+    writeFileSync(join(other, "CHANGELOG.md"), empty);
+    await run(root, silent);
+    expect(read()).toBe(generated(`A fix: the page stays put.\n\n${BULLET}`));
+    expect(readFileSync(join(other, "CHANGELOG.md"), "utf8")).toBe(empty);
+    expect(existsSync(join(root, ".changeset", "release.txt"))).toBe(false);
   });
 
   it("says so when release.txt is empty, and deletes it", async () => {
@@ -217,7 +236,7 @@ describe("run", () => {
     expect(read()).toBe(generated("- One."));
     expect(existsSync(join(root, ".changeset", "release.txt"))).toBe(false);
     expect(warnings).toEqual([
-      "CHANGELOG.md → 0.2.0: an empty .changeset/release.txt, so bullets only",
+      "packages/core/CHANGELOG.md → 0.2.0: an empty .changeset/release.txt, so bullets only",
     ]);
   });
 });

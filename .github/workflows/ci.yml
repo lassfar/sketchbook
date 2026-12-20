@@ -1,6 +1,8 @@
 # The gate for every pull request and every push to main: lint, formatting, unit tests, every
 # story in Chromium (play functions and axe checks), then the package checks (types, build,
-# tarball, publint, attw, size budget).
+# tarballs, publint, attw, size budget).
+#
+# pnpm comes from Corepack (Node 24's), at the version `packageManager` names in package.json.
 #
 # `pull_request`, never `pull_request_target`: a fork's code runs without this repository's
 # secrets or write access. Actions are pinned to commit SHAs (the tag in the comment).
@@ -31,11 +33,10 @@ jobs:
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version-file: .nvmrc
-          cache: npm
-      # Fail on an invalid or missing entry in the lockfile's tree before installing: `npm ci`
-      # accepts an installed optional peer that is out of range, and Dependabot writes lockfiles
-      # with --force, so a peer conflict could otherwise pass.
-      - run: npm ls --all --package-lock-only > /dev/null
-      - run: npm ci
-      - run: npx playwright install --with-deps chromium
-      - run: npm run ci
+          package-manager-cache: false
+      - run: corepack enable
+      # The lockfile as it is (no update), and an unmet or invalid peer fails the install
+      # (`strictPeerDependencies` in pnpm-workspace.yaml).
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm exec playwright install --with-deps chromium
+      - run: pnpm run ci

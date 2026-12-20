@@ -1,13 +1,13 @@
 import { defineConfig } from "tsdown";
 
 /**
- * The build: ESM and type declarations in `dist/`, the files `package.json`'s `exports` name.
- * The syntax targets the browsers the README supports (no `engines` field: tsdown would read a
- * Node version from it).
+ * The React component's build: one ESM file and its declarations in `dist/`, with the core
+ * bundled in (the package has no dependencies), and the core's styles.
+ * The syntax targets the browsers the README supports.
  */
 export default defineConfig({
-  entry: { index: "src/index.ts", "react/index": "src/react/index.ts" },
-  tsconfig: "tsconfig.build.json",
+  entry: { index: "src/index.ts" },
+  tsconfig: "../../tsconfig.build.json",
   format: "esm",
   platform: "neutral",
   target: ["chrome102", "firefox112", "safari16"],
@@ -18,8 +18,7 @@ export default defineConfig({
   // entry never loads an old chunk. tsdown's default follows the modules' paths only.
   hash: "content",
   outExtensions: () => ({ js: ".js", dts: ".d.ts" }),
-  // React is the host's (an optional peer): never bundled.
+  // React is the host's (a peer): never bundled.
   deps: { neverBundle: ["react", /^react\//] },
-  // Shipped as it is: tsdown doesn't process CSS without a plugin.
-  copy: [{ from: "src/style.css", to: "dist" }],
+  copy: [{ from: "../core/src/style.css", to: "dist" }],
 });

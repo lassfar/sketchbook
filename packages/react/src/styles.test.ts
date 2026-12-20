@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { DEFAULTS } from "../core/defaults";
+import { DEFAULTS } from "../../core/src/defaults";
 import {
   clampCorner,
   cornerRest,
@@ -8,10 +8,10 @@ import {
   foldShading,
   reflect,
   turnAmount,
-} from "../core/geometry";
-import { grabStart, peekTarget, swipeCorner } from "../core/gesture";
-import { cornerAt } from "../core/tween";
-import type { Corner, Direction, Point, Size } from "../core/types";
+} from "../../core/src/geometry";
+import { grabStart, peekTarget, swipeCorner } from "../../core/src/gesture";
+import { cornerAt } from "../../core/src/tween";
+import type { Corner, Direction, Point, Size } from "../../core/src/types";
 import {
   boardStyle,
   edgeStyle,

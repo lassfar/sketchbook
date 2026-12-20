@@ -1,6 +1,6 @@
-import type { Settings } from "../core/defaults";
-import { edgeThickness } from "../core/geometry";
-import type { Layout, Size } from "../core/types";
+import type { Settings } from "../../core/src/defaults";
+import { edgeThickness } from "../../core/src/geometry";
+import type { Layout, Size } from "../../core/src/types";
 
 /** The settings that size the page block, and so the boards around it. */
 export type EdgeSettings = Pick<Settings, "edgeMin" | "edgeRatio" | "edgeBase">;

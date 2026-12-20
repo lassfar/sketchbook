@@ -1,8 +1,15 @@
-import { bookShift, moveDuration, type Book } from "../core/book";
-import type { Settings } from "../core/defaults";
-import { boardAngle, cornerRest, cornerTurned } from "../core/geometry";
-import { browserClock, cornerAt, easeInOut, tween, type Clock, type Tween } from "../core/tween";
-import type { Corner, Move, Point, Size } from "../core/types";
+import { bookShift, moveDuration, type Book } from "../../core/src/book";
+import type { Settings } from "../../core/src/defaults";
+import { boardAngle, cornerRest, cornerTurned } from "../../core/src/geometry";
+import {
+  browserClock,
+  cornerAt,
+  easeInOut,
+  tween,
+  type Clock,
+  type Tween,
+} from "../../core/src/tween";
+import type { Corner, Move, Point, Size } from "../../core/src/types";
 
 /**
  * Plays the core's moves on the page, one call at a time. Framework-free: it draws through a

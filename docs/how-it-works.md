@@ -2,7 +2,7 @@
 
 The book is drawn with plain DOM and CSS: no canvas, no WebGL. A page turn is a flat page cut in
 two by a fold line, with one part reflected over the other. This page walks through the maths,
-the shading, the boards and the book model. The formulas live in `src/core/`: the geometry in
+the shading, the boards and the book model. The formulas live in `packages/core/src/`: the geometry in
 `geometry.ts`, the book model in `book.ts`, the hand in `gesture.ts`, the easing and the arc in
 `tween.ts`. All of them are unit-tested.
 

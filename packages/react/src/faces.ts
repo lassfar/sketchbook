@@ -1,5 +1,5 @@
-import { closedSide, facesAt, pageEdges, type Book, type PageEdges } from "../core/book";
-import type { Direction, Face, Turn } from "../core/types";
+import { closedSide, facesAt, pageEdges, type Book, type PageEdges } from "../../core/src/book";
+import type { Direction, Face, Turn } from "../../core/src/types";
 
 /**
  * Where a mounted face lies: in a slot (`left`, `right`), or lifting in a turn (`front`, the
