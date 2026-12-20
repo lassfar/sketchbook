@@ -1,85 +1,24 @@
 {
-  "name": "@lassfar/sketchbook",
-  "version": "0.1.4",
-  "description": "A sketchbook whose paper pages fold from the corner you pull. Framework-free core, optional React and Angular components, no dependencies.",
-  "keywords": [
-    "sketchbook",
-    "book",
-    "flipbook",
-    "page-flip",
-    "page-turn",
-    "react",
-    "react-component",
-    "angular",
-    "reduced-motion"
-  ],
-  "homepage": "https://sketchbook.lassfar.com",
-  "bugs": "https://github.com/lassfar/sketchbook/issues",
-  "repository": {
-    "type": "git",
-    "url": "git+https://github.com/lassfar/sketchbook.git"
-  },
-  "license": "MIT",
-  "author": "Aymane Lassfar",
+  "name": "sketchbook-workspace",
+  "private": true,
+  "description": "The workspace of @lassfar/sketchbook and its React and Angular components. Never published.",
   "type": "module",
-  "sideEffects": [
-    "*.css"
-  ],
-  "files": [
-    "dist",
-    "CHANGELOG.md"
-  ],
-  "exports": {
-    ".": {
-      "types": "./dist/index.d.ts",
-      "default": "./dist/index.js"
-    },
-    "./react": {
-      "types": "./dist/react/index.d.ts",
-      "default": "./dist/react/index.js"
-    },
-    "./angular": {
-      "types": "./dist/angular/index.d.ts",
-      "default": "./dist/angular/index.js"
-    },
-    "./style.css": "./dist/style.css",
-    "./package.json": "./package.json"
-  },
-  "publishConfig": {
-    "access": "public"
-  },
+  "packageManager": "pnpm@10.34.10",
   "scripts": {
-    "build": "tsdown && npm run build:angular",
-    "build:angular": "ngc -p tsconfig.angular.json && tsdown -c tsdown.angular.config.ts",
+    "build": "pnpm -r build",
     "check": "node scripts/check.mjs",
-    "ci": "npm run lint && npm run format:check && npm test && npm run test:stories && npm run check",
+    "ci": "pnpm lint && pnpm format:check && pnpm test && pnpm test:stories && pnpm check",
     "test": "vitest --run --project unit",
     "test:stories": "ngc -p tsconfig.stories.json && vitest --run --project stories",
-    "test:visual": "npm run build-storybook && node tests/angular/compare.mjs",
+    "test:visual": "pnpm build-storybook && node tests/angular/compare.mjs",
     "typecheck": "tsc -p . && tsc -p tsconfig.build.json",
     "lint": "eslint --max-warnings=0 .",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "storybook": "ngc -p tsconfig.stories.json && storybook dev -p 6007",
     "build-storybook": "ngc -p tsconfig.stories.json && storybook build",
-    "changeset:version": "changeset version && node scripts/changelog-section.mjs && node scripts/lock-version.mjs",
+    "changeset:version": "changeset version && node scripts/changelog-section.mjs",
     "release": "node scripts/release.mjs"
-  },
-  "peerDependencies": {
-    "@angular/common": "^22.3.3",
-    "@angular/core": "^22.3.3",
-    "react": ">=19"
-  },
-  "peerDependenciesMeta": {
-    "@angular/common": {
-      "optional": true
-    },
-    "@angular/core": {
-      "optional": true
-    },
-    "react": {
-      "optional": true
-    }
   },
   "devDependencies": {
     "@angular/common": "^22.3.3",

@@ -5,6 +5,7 @@
 # only install together.
 version: 2
 updates:
+  # The workspace (pnpm): the tooling at the root and the packages' own entries.
   - package-ecosystem: npm
     directory: /
     schedule:

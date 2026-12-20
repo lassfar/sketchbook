@@ -1,0 +1,21 @@
+{
+  // The Angular component, compiled by ngc in partial mode (for libraries) into the cache, where
+  // tsdown bundles it. Its root is `packages/`: the component imports the core and the shared
+  // browser code from there.
+  "extends": "../../tsconfig.json",
+  "compilerOptions": {
+    "target": "ES2022",
+    "experimentalDecorators": true,
+    "declaration": true,
+    "noEmit": false,
+    "rootDir": "..",
+    "outDir": "./node_modules/.cache/sketchbook-angular"
+  },
+  "angularCompilerOptions": {
+    "compilationMode": "partial",
+    "strictTemplates": true
+  },
+  "files": ["src/index.ts"],
+  "include": [],
+  "exclude": []
+}

@@ -1,0 +1,50 @@
+{
+  "name": "@lassfar/sketchbook-angular",
+  "version": "0.1.4",
+  "description": "A sketchbook whose paper pages fold from the corner you pull, as an Angular component. No dependencies.",
+  "keywords": [
+    "sketchbook",
+    "book",
+    "flipbook",
+    "page-flip",
+    "page-turn",
+    "reduced-motion",
+    "angular",
+    "angular-component"
+  ],
+  "homepage": "https://sketchbook.lassfar.com",
+  "bugs": "https://github.com/lassfar/sketchbook/issues",
+  "license": "MIT",
+  "author": "Aymane Lassfar",
+  "type": "module",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/lassfar/sketchbook.git",
+    "directory": "packages/angular"
+  },
+  "sideEffects": [
+    "*.css"
+  ],
+  "files": [
+    "dist",
+    "CHANGELOG.md"
+  ],
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./style.css": "./dist/style.css",
+    "./package.json": "./package.json"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "scripts": {
+    "build": "ngc -p tsconfig.ngc.json && tsdown"
+  },
+  "peerDependencies": {
+    "@angular/common": "^22.3.3",
+    "@angular/core": "^22.3.3"
+  }
+}

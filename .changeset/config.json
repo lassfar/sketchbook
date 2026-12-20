@@ -2,6 +2,8 @@
   "$schema": "https://unpkg.com/@changesets/config@4.1.0/schema.json",
   "changelog": ["../scripts/changelog.mjs", { "repo": "lassfar/sketchbook" }],
   "commit": false,
+  "fixed": [["@lassfar/sketchbook", "@lassfar/sketchbook-react", "@lassfar/sketchbook-angular"]],
+  "privatePackages": { "version": false, "tag": false },
   "baseBranch": "main",
   "access": "public",
   "format": "prettier"

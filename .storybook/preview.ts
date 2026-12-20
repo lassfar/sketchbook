@@ -1,6 +1,6 @@
 import type { Preview } from "@storybook/react-vite";
 import { createElement } from "react";
-import "../src/style.css";
+import "../packages/core/src/style.css";
 
 /**
  * The two pages the book is checked on, painted by the stories themselves (the test runner

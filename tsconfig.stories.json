@@ -1,6 +1,7 @@
 {
-  "extends": "./tsconfig.angular.json",
+  // The Angular stories' demo app, fully compiled for Storybook (into the cache it imports from).
+  "extends": "./packages/angular/tsconfig.ngc.json",
   "compilerOptions": { "outDir": "./node_modules/.cache/sketchbook-stories" },
   "angularCompilerOptions": { "compilationMode": "full", "strictTemplates": true },
-  "files": ["src/angular/stories/demo.ts"]
+  "files": ["packages/angular/src/stories/demo.ts"]
 }

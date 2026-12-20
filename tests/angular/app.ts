@@ -4,7 +4,7 @@ import {
   SketchbookCover,
   SketchbookPage,
   type SketchbookHandle,
-} from "@lassfar/sketchbook/angular";
+} from "@lassfar/sketchbook-angular";
 
 @Component({
   selector: "test-page",

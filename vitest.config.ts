@@ -8,9 +8,9 @@ const dirname = import.meta.dirname;
 
 /**
  * Two projects:
- * - `unit` (`npm test`): the core's and the component's unit tests, the docs and boundary
- *   tests, and the release scripts' (`scripts/*.test.mjs`), in Node. No browser.
- * - `stories` (`npm run test:stories`): every story as a test in Chromium (its play function and
+ * - `unit` (`pnpm test`): the packages' unit tests, the docs and boundary tests (`tests/`), and
+ *   the release scripts' (`scripts/*.test.mjs`), in Node. No browser.
+ * - `stories` (`pnpm test:stories`): every story as a test in Chromium (its play function and
  *   an axe check), through Storybook's Vitest addon. Needs `npx playwright install chromium`.
  */
 export default defineConfig({
@@ -20,7 +20,11 @@ export default defineConfig({
         test: {
           name: "unit",
           environment: "node",
-          include: ["src/**/*.test.{ts,tsx}", "scripts/**/*.test.mjs"],
+          include: [
+            "packages/*/src/**/*.test.{ts,tsx}",
+            "tests/*.test.ts",
+            "scripts/**/*.test.mjs",
+          ],
         },
       },
       {

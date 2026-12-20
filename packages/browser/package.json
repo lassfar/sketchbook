@@ -1,0 +1,6 @@
+{
+  "name": "@lassfar/sketchbook-browser",
+  "private": true,
+  "description": "What the React and Angular components share in the browser: the player, gestures, measures and drawing. Bundled into each, never published.",
+  "type": "module"
+}

@@ -6,12 +6,12 @@
     "declaration": true,
     "isolatedDeclarations": true
   },
+  "include": ["packages/core/src", "packages/browser/src", "packages/react/src"],
   "exclude": [
-    "src/angular/**",
-    "src/**/*.test.ts",
-    "src/**/*.test.tsx",
-    "src/**/*.stories.ts",
-    "src/**/*.stories.tsx",
-    "src/**/stories/**"
+    "packages/**/*.test.ts",
+    "packages/**/*.test.tsx",
+    "packages/**/*.stories.ts",
+    "packages/**/*.stories.tsx",
+    "packages/**/stories/**"
   ]
 }

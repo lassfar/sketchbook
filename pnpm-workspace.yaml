@@ -1,0 +1,12 @@
+# The published packages (core, react, angular) and the private code they share (browser).
+# The website (site/) is not part of the workspace: it installs the latest release from npm, with
+# npm, as Netlify builds it.
+packages:
+  - packages/*
+
+# Fail on an unmet or invalid peer dependency, as `npm ls` did before the move to pnpm.
+strictPeerDependencies: true
+
+# No dependency runs an install script: esbuild comes with its binary for each platform.
+ignoredBuiltDependencies:
+  - esbuild
