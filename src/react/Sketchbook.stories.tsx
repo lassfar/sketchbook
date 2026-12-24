@@ -86,21 +86,31 @@ const expectNoLoadMove = async (canvasElement: HTMLElement) => {
 const key = (root: HTMLElement, name: string) =>
   root.dispatchEvent(new KeyboardEvent("keydown", { key: name, bubbles: true }));
 
-/** A pointer event on the book at (x, y) from its top-left corner. */
-const pointer = (book: HTMLElement, type: string, x: number, y: number, pointerType = "mouse") => {
+/**
+ * A pointer event on the book at (x, y) from its top-left corner. `time`: when it happened, in
+ * milliseconds, for a speed that doesn't depend on the machine's (default: now).
+ */
+const pointer = (
+  book: HTMLElement,
+  type: string,
+  x: number,
+  y: number,
+  pointerType = "mouse",
+  time?: number,
+) => {
   const r = book.getBoundingClientRect();
-  book.dispatchEvent(
-    new PointerEvent(type, {
-      bubbles: true,
-      pointerId: 1,
-      pointerType,
-      isPrimary: true,
-      button: 0,
-      buttons: type === "pointerup" ? 0 : 1,
-      clientX: r.left + x,
-      clientY: r.top + y,
-    }),
-  );
+  const event = new PointerEvent(type, {
+    bubbles: true,
+    pointerId: 1,
+    pointerType,
+    isPrimary: true,
+    button: 0,
+    buttons: type === "pointerup" ? 0 : 1,
+    clientX: r.left + x,
+    clientY: r.top + y,
+  });
+  if (time !== undefined) Object.defineProperty(event, "timeStamp", { value: time });
+  book.dispatchEvent(event);
 };
 
 /** Closed on its front cover: the pages wait under the board, out of reach. → or a tap opens it. */
@@ -336,13 +346,14 @@ export const RightToLeft: Story = {
       [0.1, 0.25, "Pages 8–9 of 12"],
       [0.9, 0.75, "Pages 6–7 of 12"],
     ] as const) {
-      pointer(book, "pointerdown", width * from, height * 0.8, "touch");
+      const start = performance.now();
+      pointer(book, "pointerdown", width * from, height * 0.8, "touch", start);
       for (let i = 1; i <= 6; i++) {
         await frame();
         const x = width * (from + ((to - from) * i) / 6);
-        pointer(book, "pointermove", x, height * 0.8, "touch");
+        pointer(book, "pointermove", x, height * 0.8, "touch", start + i * 16);
       }
-      pointer(book, "pointerup", width * to, height * 0.8, "touch");
+      pointer(book, "pointerup", width * to, height * 0.8, "touch", start + 7 * 16);
       await waitFor(() => expect(status).toHaveTextContent(landed), SETTLED);
     }
 
