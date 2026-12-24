@@ -204,6 +204,7 @@ export function Sketchbook(props: SketchbookProps): ReactElement {
     maxPageWidth = 520,
     maxHeight = "viewport",
     labels,
+    dir,
     onChange,
     className,
     style,
@@ -235,6 +236,7 @@ export function Sketchbook(props: SketchbookProps): ReactElement {
     [pages.length, fitted.layout],
   );
   const spineX = book.layout === "single" ? 0 : page.width;
+  const flip: Direction = dir === "rtl" ? -1 : 1;
 
   const [view, setView] = useState<View>(() => ({
     id: 0,
@@ -244,9 +246,19 @@ export function Sketchbook(props: SketchbookProps): ReactElement {
   const [status, setStatus] = useState("");
 
   // The latest values, for the player, the gestures and the handle (written after each commit).
-  const live = useRef({ book, settings, reduced, page, spineX, at: view.at, onChange, labels });
+  const live = useRef({
+    book,
+    settings,
+    reduced,
+    page,
+    spineX,
+    flip,
+    at: view.at,
+    onChange,
+    labels,
+  });
   useLayoutEffect(() => {
-    Object.assign(live.current, { book, settings, reduced, page, spineX, onChange, labels });
+    Object.assign(live.current, { book, settings, reduced, page, spineX, flip, onChange, labels });
   });
 
   // ---- measuring ----
@@ -340,6 +352,11 @@ export function Sketchbook(props: SketchbookProps): ReactElement {
       if (!strip) return;
       if (style) Object.assign(draw(strip), style);
       else draw(strip).width = "0";
+    };
+    /** Moves the book to its offset (a closed book centres its board). */
+    const place = (bookEl: HTMLElement, shiftPx: number) => {
+      const { width } = live.current.page;
+      bookEl.style.transform = placeStyle(shiftPx / Math.max(1, width), width).transform;
     };
     /**
      * The focus ring's footprint in a move: the book's, but on one page the boards'
@@ -436,21 +453,13 @@ export function Sketchbook(props: SketchbookProps): ReactElement {
         const castRight = el(".sb-cast--right");
         if (castLeft) draw(castLeft).opacity = s.castLeft;
         if (castRight) draw(castRight).opacity = s.castRight;
-        const place = placeStyle(
-          shiftPx / Math.max(1, live.current.page.width),
-          live.current.page.width,
-        );
-        bookEl.style.transform = place.transform;
+        place(bookEl, shiftPx);
         setRing(bookEl, ringGround(move, degrees, live.current.at));
       },
       slide: (move: SlideMove, shiftPx: number, e: number) => {
         const bookEl = bookRef.current;
         if (!bookEl) return;
-        const { page } = live.current;
-        bookEl.style.transform = placeStyle(
-          shiftPx / Math.max(1, page.width),
-          page.width,
-        ).transform;
+        place(bookEl, shiftPx);
         setRing(bookEl, ringGround(move, e, live.current.at));
         // The inside of the front board fades with the slide, leaving or coming back.
         const o = slideCoverOpacity(e, move.to !== 1).toFixed(3);
@@ -637,6 +646,7 @@ export function Sketchbook(props: SketchbookProps): ReactElement {
       book: () => live.current.book,
       settings: () => live.current.settings,
       reduced: () => live.current.reduced,
+      flip: () => live.current.flip,
       step: (dir) => void step(dir),
     });
   }, [stage, step]);
@@ -647,8 +657,8 @@ export function Sketchbook(props: SketchbookProps): ReactElement {
       return;
     }
     const moves: Record<string, () => Promise<boolean>> = {
-      ArrowRight: () => step(1),
-      ArrowLeft: () => step(-1),
+      ArrowRight: () => step(flip),
+      ArrowLeft: () => step(-flip as Direction),
       Home: () => call(openAt(false)),
       End: () => call(openAt(true)),
     };
@@ -665,26 +675,23 @@ export function Sketchbook(props: SketchbookProps): ReactElement {
   const slide = view.move?.type === "slide" ? view.move : null;
   // A swinging board or a slide eases the page edges and the gutter to where it lands, alongside.
   const shownAt = swing ? swing.to : slide ? slide.to : view.at;
-  const closed = closedSide(book, Math.min(view.at, book.closedBack));
+  const restAt = Math.min(view.at, book.closedBack);
+  const closed = closedSide(book, restAt);
   const shownClosed = closedSide(book, Math.min(shownAt, book.closedBack));
   const faces = mountedFaces(
     book,
     Math.min(facesPosition(book, view.at, swing?.to ?? null), book.closedBack),
     turn,
   );
-  const sides = boardSides(book, Math.min(view.at, book.closedBack));
+  const sides = boardSides(book, restAt);
   // One page at a time, the back board always shows (open, it lies under the pages, its edge
   // around them, as on two pages); the front board shows its inside only at position 1 (fading
   // in as the book slides to it, out as it slides away).
   const single = book.layout === "single";
   const frontInside = single && shownAt === 1;
-  const ringRest = single
-    ? ringInsets(
-        ringAt(book, Math.min(view.at, book.closedBack), page.width, boardSquare(page, settings).x),
-      )
-    : null;
-  const shift = bookShift(book, Math.min(view.at, book.closedBack));
   const square = boardSquare(page, settings);
+  const ringRest = single ? ringInsets(ringAt(book, restAt, page.width, square.x)) : null;
+  const shift = bookShift(book, restAt);
   // A glide (the book easing to a new place at rest: a resize, a layout or fit change, a stopped
   // swing) passes the frame like a swing: the root says so while it runs, so the frame's sideways
   // clip waits (style.css).
@@ -721,8 +728,11 @@ export function Sketchbook(props: SketchbookProps): ReactElement {
   const left = edge(edges.left);
   const right = edge(book.layout === "single" && shownClosed === "back" ? 0 : edges.right);
 
+  // A right-to-left book is drawn mirrored: what the project puts on it is mirrored back.
+  const upright = (node: ReactNode): ReactNode =>
+    flip < 0 ? <div className="sb-upright">{node}</div> : node;
   const content = (f: MountedFace): ReactNode =>
-    f.face.kind === "page" ? pages[f.face.index] : null;
+    f.face.kind === "page" ? upright(pages[f.face.index]) : null;
   const boardState = (board: Board): "open" | "closed" => (closed === board ? "closed" : "open");
 
   return (
@@ -743,6 +753,7 @@ export function Sketchbook(props: SketchbookProps): ReactElement {
       data-fit={fit}
       data-layout={book.layout}
       data-swinging={swing?.board}
+      dir={dir}
       role="group"
       aria-roledescription={labels?.roledescription ?? "book"}
       aria-label={
@@ -774,7 +785,7 @@ export function Sketchbook(props: SketchbookProps): ReactElement {
         data-peek={peek ? "" : undefined}
         style={
           {
-            "--sb-shift": `${shift * page.width}px`,
+            "--sb-shift": `${restX}px`,
             "--sb-rl": ringRest?.[0],
             "--sb-rr": ringRest?.[1],
             "--sb-square": `${square.x}px`,
@@ -806,11 +817,11 @@ export function Sketchbook(props: SketchbookProps): ReactElement {
             them); z-index stacks them. */}
         <div className="sb-board sb-board--front">
           <div className="sb-side sb-side--outside" inert={moving || !sides.frontOutside}>
-            {cover}
+            {upright(cover)}
             <i className="sb-tint" />
           </div>
           <div className="sb-side sb-side--inside" inert={moving || !sides.frontInside}>
-            {insideCover}
+            {upright(insideCover)}
             <i className="sb-tint" />
           </div>
         </div>
@@ -841,11 +852,11 @@ export function Sketchbook(props: SketchbookProps): ReactElement {
         <div className="sb-cast sb-cast--left" />
         <div className="sb-board sb-board--back">
           <div className="sb-side sb-side--inside" inert={moving || !sides.backInside}>
-            {insideBackCover}
+            {upright(insideBackCover)}
             <i className="sb-tint" />
           </div>
           <div className="sb-side sb-side--outside" inert={moving || !sides.backOutside}>
-            {backCover}
+            {upright(backCover)}
             <i className="sb-tint" />
           </div>
         </div>

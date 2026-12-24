@@ -36,6 +36,8 @@ export interface GestureContext {
   readonly book: () => Book;
   readonly settings: () => Readonly<Settings>;
   readonly reduced: () => boolean;
+  /** -1 for a right-to-left book (drawn mirrored, see style.css), else 1. */
+  readonly flip: () => Direction;
   /** A tap or a short swipe: one step (the component's `next` or `prev`). */
   readonly step: (dir: Direction) => void;
 }
@@ -108,13 +110,16 @@ export function attachGestures(el: HTMLElement, ctx: GestureContext): () => void
   const sizes = () => stage.size();
   const rect = () => el.getBoundingClientRect();
   const single = () => ctx.book().layout === "single";
+  /** From the book's left edge, or its right one if it's mirrored: past here, both are one book. */
+  const bookX = (clientX: number) =>
+    ctx.flip() > 0 ? clientX - rect().left : rect().right - clientX;
   const sideOf = (clientX: number): Direction =>
-    single() || clientX - rect().left > sizes().spineX ? 1 : -1;
+    single() || bookX(clientX) > sizes().spineX ? 1 : -1;
   /** A point in the coordinates of the page on `dir`'s side (x from the spine outward). */
-  const pagePoint = (e: PointerEvent, dir: Direction): Point => {
-    const r = rect();
-    return { x: dir * (e.clientX - r.left - sizes().spineX), y: e.clientY - r.top };
-  };
+  const pagePoint = (e: Pick<PointerEvent, "clientX" | "clientY">, dir: Direction): Point => ({
+    x: dir * (bookX(e.clientX) - sizes().spineX),
+    y: e.clientY - rect().top,
+  });
   const at = () => ctx.player()?.at ?? 0;
   /** The turn a drag or a swipe would play from here, as a move. */
   const turnMove = (turn: Turn | null): TurnMove | null =>
@@ -272,7 +277,7 @@ export function attachGestures(el: HTMLElement, ctx: GestureContext): () => void
     if (hasMoved(e.clientX - drag.x0, settings)) drag.moved = true;
     drag.velocity = smoothVelocity(
       drag.velocity,
-      drag.dir * (e.clientX - drag.lastX),
+      ctx.flip() * drag.dir * (e.clientX - drag.lastX),
       e.timeStamp - drag.lastT,
     );
     drag.lastX = e.clientX;
@@ -450,8 +455,7 @@ export function attachGestures(el: HTMLElement, ctx: GestureContext): () => void
     press = { ...p, kind: "simple" }; // unless a drag or a swipe starts below
     if (!player || player.busy) return;
     if (intent === "drag") {
-      const r = rect();
-      const start = { x: p.side * (p.x0 - r.left - sizes().spineX), y: p.y0 - r.top };
+      const start = pagePoint({ clientX: p.x0, clientY: p.y0 }, p.side);
       const corner = grabCorner(start, sizes().page, ctx.settings());
       const move = corner ? turnMove(turnAt(book, player.at, single() ? 1 : p.side)) : null;
       if (!corner || !move) return;
@@ -513,15 +517,11 @@ export function attachGestures(el: HTMLElement, ctx: GestureContext): () => void
     if (!player) return;
     const dir = simpleGesture(
       {
-        dx: e.clientX - p.x0,
+        dx: ctx.flip() * (e.clientX - p.x0),
         dy: e.clientY - p.y0,
         dt: e.timeStamp - p.t0,
         side: p.side,
-        x: framePageX(
-          e.clientX - rect().left,
-          bookShift(ctx.book(), player.at),
-          sizes().page.width,
-        ),
+        x: framePageX(bookX(e.clientX), bookShift(ctx.book(), player.at), sizes().page.width),
         closed: closedSide(ctx.book(), player.at),
         layout: ctx.book().layout,
       },

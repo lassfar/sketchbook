@@ -17,6 +17,7 @@ const meta = {
     layout: { control: "inline-radio", options: ["auto", "spread", "single"] },
     fit: { control: "inline-radio", options: ["width", "contain"] },
     reduceMotion: { control: "boolean" },
+    dir: { control: "inline-radio", options: ["ltr", "rtl"] },
     defaultPage: { control: "text" },
     cover: { control: false },
     insideCover: { control: false },
@@ -278,6 +279,112 @@ export const Single: Story = {
     await waitFor(() => expect(status).toHaveTextContent("Inside front cover"), SETTLED);
     await expect(added.getAttribute("style")).toBe("color: red;");
     added.remove();
+  },
+};
+
+/** A mark at the left edge of a page's content, and how far from the page's left edge it's drawn. */
+const leftMark = (page: HTMLElement) => {
+  const mark = document.createElement("span");
+  mark.style.cssText = "position: absolute; top: 0; left: 0; width: 10px; height: 10px";
+  page.append(mark);
+  const gap = mark.getBoundingClientRect().left - page.getBoundingClientRect().left;
+  mark.remove();
+  return gap;
+};
+
+/** A right-to-left book: page 4 on the right, page 5 on the left, its spine on the right when closed. ← or the left page goes forward. */
+export const RightToLeft: Story = {
+  args: { defaultPage: 4, dir: "rtl" },
+  beforeEach: watchLoad,
+  play: async (context) => {
+    const { root, book, line, status, pages } = parts(context);
+    await waitFor(() => expect(line).toHaveTextContent("Page 4–5 of 12"), SETTLED);
+    await expectNoLoadMove(context.canvasElement);
+    const [four, five] = pages.querySelectorAll<HTMLElement>("article");
+    await expect(four).toHaveAccessibleName("Page 4");
+    await expect(four!.getBoundingClientRect().left).toBeGreaterThanOrEqual(
+      five!.getBoundingClientRect().right - 1,
+    );
+    // What's on the pages isn't mirrored, and reads from the right.
+    await expect(Math.abs(leftMark(four!))).toBeLessThan(1);
+    await expect(getComputedStyle(four!).direction).toBe("rtl");
+
+    root.focus();
+    key(root, "ArrowLeft");
+    await waitFor(() => expect(status).toHaveTextContent("Pages 6–7 of 12"), SETTLED);
+    key(root, "ArrowRight");
+    await waitFor(() => expect(status).toHaveTextContent("Pages 4–5 of 12"), SETTLED);
+
+    // The left page's corner, pulled across to the right page: forward.
+    const { width, height } = book.getBoundingClientRect();
+    pointer(book, "pointerdown", 4, height - 4);
+    for (let i = 1; i <= 20; i++)
+      pointer(book, "pointermove", 4 + (i * width * 0.7) / 20, height - 10);
+    pointer(book, "pointerup", width * 0.7, height - 10);
+    await waitFor(() => expect(status).toHaveTextContent("Pages 6–7 of 12"), SETTLED);
+
+    // The corner under the mouse is the one that lifts.
+    hover(book, 6, height - 6);
+    await waitFor(() => expect(book).toHaveAttribute("data-peek"), SETTLED);
+    const lifted = pages.querySelector('.sb-face[data-place="front"] article');
+    await expect(lifted).toHaveAccessibleName("Page 7");
+    book.dispatchEvent(new PointerEvent("pointerleave", { pointerType: "mouse" }));
+    await waitFor(() => expect(book).not.toHaveAttribute("data-peek"), SETTLED);
+
+    // A finger flicked the short way, toward the spine: forward from the left, back from the right.
+    for (const [from, to, landed] of [
+      [0.1, 0.25, "Pages 8–9 of 12"],
+      [0.9, 0.75, "Pages 6–7 of 12"],
+    ] as const) {
+      pointer(book, "pointerdown", width * from, height * 0.8, "touch");
+      for (let i = 1; i <= 6; i++) {
+        await frame();
+        const x = width * (from + ((to - from) * i) / 6);
+        pointer(book, "pointermove", x, height * 0.8, "touch");
+      }
+      pointer(book, "pointerup", width * to, height * 0.8, "touch");
+      await waitFor(() => expect(status).toHaveTextContent(landed), SETTLED);
+    }
+
+    // A tap near the spine turns by the page it lands on: the right one, back.
+    pointer(book, "pointerdown", width * 0.52, height / 2);
+    pointer(book, "pointerup", width * 0.52, height / 2);
+    await waitFor(() => expect(status).toHaveTextContent("Pages 4–5 of 12"), SETTLED);
+
+    // Closed on the front, the board lies left of the spine.
+    context.canvas.getByRole("button", { name: "Close" }).click();
+    await waitFor(() => expect(status).toHaveTextContent("Front cover"), SETTLED);
+    await waitFor(() => expect(root).not.toHaveAttribute("data-gliding"), SETTLED);
+    const board = book.querySelector(".sb-board--front")!.getBoundingClientRect();
+    const box = book.getBoundingClientRect();
+    await expect(Math.abs(board.right - (box.left + box.width / 2))).toBeLessThan(2);
+    const html = document.documentElement;
+    await expect(html.scrollWidth).toBe(html.clientWidth);
+  },
+};
+
+/** One page at a time, right to left: the spine is on the right, and the page is pulled from the left. */
+export const RightToLeftSingle: Story = {
+  args: { layout: "single", defaultPage: 2, dir: "rtl" },
+  play: async (context) => {
+    const { root, book, line, status, pages } = parts(context);
+    await waitFor(() => expect(line).toHaveTextContent("Page 3 of 12"), SETTLED);
+    await expect(Math.abs(leftMark(pages.querySelector("article")!))).toBeLessThan(1);
+    root.focus();
+    key(root, "ArrowLeft");
+    await waitFor(() => expect(status).toHaveTextContent("Page 4 of 12"), SETTLED);
+
+    const { width, height } = book.getBoundingClientRect();
+    pointer(book, "pointerdown", 4, height - 4);
+    for (let i = 1; i <= 20; i++)
+      pointer(book, "pointermove", 4 + (i * width * 0.9) / 20, height - 10);
+    pointer(book, "pointerup", width * 0.9, height - 10);
+    await waitFor(() => expect(status).toHaveTextContent("Page 5 of 12"), SETTLED);
+
+    // A tap near the spine goes back.
+    pointer(book, "pointerdown", width - 6, height / 2, "touch");
+    pointer(book, "pointerup", width - 6, height / 2, "touch");
+    await waitFor(() => expect(status).toHaveTextContent("Page 4 of 12"), SETTLED);
   },
 };
 
