@@ -45,7 +45,7 @@ import {
 } from "./styles";
 
 /**
- * What a component needs beside the player and the gestures: the handle's types and moves, the
+ * What the components share beside the player and the gestures: the handle's types and moves, the
  * keyboard, what a view shows (`drawingOf`), and the stage that draws a move's frames on the
  * book's elements. Framework-free: a component mounts the markup and commits the views.
  */
@@ -72,10 +72,12 @@ export interface SketchbookState {
 }
 
 /**
- * The book's moves, from a `ref`. Each returns a promise: `true` once the move has played,
+ * The book's moves (React's `ref`, or the Angular component itself). Each returns a promise:
+ * `true` once the move has played,
  * `false` if there was nothing to do, or it was replaced by a later call or cancelled. A call
- * made during a move waits for it to end; only the latest waiting call is kept. Rejects if your
- * `onChange` or `labels.status` throws.
+ * made during a move waits for it to end; only the latest waiting call is kept. In React it
+ * rejects if your `onChange` or `labels.status` throws; in Angular, only if `labels.status` does
+ * (an error in a `(stateChange)` handler goes to `ErrorHandler`).
  */
 export interface SketchbookHandle {
   /** One step forward: the next page, or the board swinging. */
@@ -205,7 +207,7 @@ export interface Navigation {
 }
 
 /**
- * The moves a component offers. Each is planned when it starts, not when it's called: a
+ * The moves every component offers. Each is planned when it starts, not when it's called: a
  * call that waited plays against the layout, the page count and the motion setting of then.
  * `flip`: -1 for a right-to-left book, where ← goes forward, else 1.
  */

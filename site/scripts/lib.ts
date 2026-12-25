@@ -28,6 +28,7 @@ export const README_ANCHORS: Readonly<Record<string, string>> = {
   "known-limits": "/reference/compatibility/#known-limits",
   "how-it-works": "/how-it-works/",
   "without-react": "/reference/core/",
+  angular: `${REPO}#angular`,
   stability: "/reference/compatibility/#stability",
   contributing: `${REPO}/blob/main/CONTRIBUTING.md`,
   license: `${REPO}/blob/main/LICENSE`,

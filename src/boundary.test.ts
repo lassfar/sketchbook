@@ -7,7 +7,7 @@ import { describe, expect, it } from "vitest";
 /**
  * What the package may load. It ships into anyone's project, so: nothing from the app around
  * it, no runtime dependencies (the core loads no package at all; the React entry loads React
- * only), and nothing a bundler would have to guess at.
+ * only, the Angular entry Angular only), and nothing a bundler would have to guess at.
  *
  * The code is read with TypeScript's own parser, so strings, comments, JSX text and doc
  * examples are never mistaken for imports (nor hide one).
@@ -152,6 +152,12 @@ describe("the package's boundary", () => {
     const core = walk("index.ts");
     expect(core.packages).toEqual([]);
     expect(core.files.filter((f) => f.startsWith("react/"))).toEqual([]);
+  });
+
+  it("has an Angular entry that loads Angular only", () => {
+    const angular = walk("angular/index.ts");
+    expect(angular.packages.sort()).toEqual(["@angular/common", "@angular/core"]);
+    expect(angular.files.filter((f) => f.startsWith("react/"))).toEqual([]);
   });
 
   it("has shared browser code that loads no package, only the core, and is no entry", () => {
