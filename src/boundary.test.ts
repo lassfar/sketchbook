@@ -154,6 +154,19 @@ describe("the package's boundary", () => {
     expect(core.files.filter((f) => f.startsWith("react/"))).toEqual([]);
   });
 
+  it("has shared browser code that loads no package, only the core, and is no entry", () => {
+    for (const file of shipped.map(name).filter((f) => f.startsWith("browser/"))) {
+      const shared = walk(file);
+      expect(shared.packages, file).toEqual([]);
+      expect(
+        shared.files.filter((f) => !/^(browser|core)\//.test(f)),
+        file,
+      ).toEqual([]);
+    }
+    const { exports } = JSON.parse(readFileSync(join(SRC, "../package.json"), "utf8"));
+    expect(JSON.stringify(exports)).not.toContain("browser");
+  });
+
   it("has a React entry that loads React only", () => {
     const react = walk("react/index.ts");
     expect(react.packages.filter((p) => p !== "react" && p !== "react/jsx-runtime")).toEqual([]);

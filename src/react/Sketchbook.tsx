@@ -13,145 +13,26 @@ import {
   type ReactElement,
   type ReactNode,
 } from "react";
-import {
-  bookShift,
-  closedSide,
-  convertPosition,
-  createBook,
-  pageEdges,
-  pageInfo,
-  planGoTo,
-  planStep,
-  positionOfPage,
-  type Book,
-} from "../core/book";
+import { createBook } from "../core/book";
 import { withDefaults } from "../core/defaults";
+import type { Board, Direction, Size } from "../core/types";
+import type { MountedFace } from "../browser/faces";
+import { fitBook, observeSize } from "../browser/fit";
+import { attachGestures } from "../browser/gestures";
+import { createPlayer, type Player } from "../browser/player";
 import {
-  boardAngle,
-  boardGround,
-  fold,
-  mixGround,
-  singleGround,
-  type SwingGround,
-} from "../core/geometry";
-import type { Board, Corner, Direction, Move, Point, Size } from "../core/types";
-import {
-  boardSides,
-  edgesInTurn,
-  edgeLeaves,
-  facesPosition,
-  singleRest,
-  mountedFaces,
-  type MountedFace,
-  type TurnInPlay,
-} from "./faces";
-import { boardSquare, fitBook, steadyBox, type Measures } from "./fit";
-import { attachGestures } from "./gestures";
-import {
-  createPlayer,
-  type BoardMove,
-  type Player,
-  type SlideMove,
-  type Stage,
-  type TurnMove,
-} from "./player";
-import {
-  boardStyle,
-  edgeStyle,
-  placeStyle,
-  ringInsets,
-  singleFlapOpacity,
-  slideCoverOpacity,
-  turnStyle,
-  type StripStyle,
-} from "./styles";
-import type { SketchbookHandle, SketchbookProps, SketchbookStart, SketchbookState } from "./types";
+  createBrowserStage,
+  defaultStatus,
+  drawingOf,
+  keepPosition,
+  KEYS,
+  navigation,
+  startAt,
+  stateOf,
+  type View,
+} from "../browser/stage";
+import type { SketchbookHandle, SketchbookProps } from "./types";
 import { useReducedMotion } from "./useReducedMotion";
-
-/** What's on screen: where the book rests, and the move being drawn over it, if any. */
-interface View {
-  /** Bumped on every change, so a commit can be awaited. */
-  readonly id: number;
-  readonly at: number;
-  readonly move:
-    | { readonly type: "turn"; readonly turn: TurnInPlay; readonly peek: boolean }
-    | BoardMove
-    | SlideMove
-    | null;
-}
-
-/** The first open position (`open()`, Home) or the last (End). */
-const openAt =
-  (last: boolean) =>
-  (book: Book, at: number, reduced: boolean): readonly Move[] =>
-    planGoTo(book, at, last ? book.lastOpen : 1, { reduceMotion: reduced });
-
-const startAt = (book: Book, start: SketchbookStart): number => {
-  if (start === "front") return 0;
-  if (start === "back") return book.closedBack;
-  if (book.pageCount === 0) return 0;
-  return positionOfPage(book, Math.min(book.pageCount - 1, Math.max(0, Math.floor(start))));
-};
-
-/** A position kept when the page count changes: closed stays closed, open stays in range. */
-const keepPosition = (from: Book, at: number, to: Book): number => {
-  if (from.layout !== to.layout) return convertPosition(from, Math.min(at, from.closedBack), to);
-  if (at >= from.closedBack) return to.closedBack;
-  return Math.min(at, to.lastOpen);
-};
-
-const stateOf = (book: Book, at: number): SketchbookState => {
-  const info = pageInfo(book, at);
-  return {
-    closed: info.closed,
-    pages: info.pages,
-    inside: info.inside,
-    total: info.total,
-    layout: book.layout,
-    canPrev: at > 0,
-    canNext: at < book.closedBack,
-  };
-};
-
-const defaultStatus = (s: SketchbookState): string => {
-  if (s.closed) return s.closed === "front" ? "Front cover" : "Back cover";
-  if (s.inside) return s.inside === "front" ? "Inside front cover" : "Inside back cover";
-  const [a, b] = s.pages;
-  if (a === undefined) return "Blank page";
-  if (b === undefined) return `Page ${a + 1} of ${s.total}`;
-  return `Pages ${a + 1}–${b + 1} of ${s.total}`;
-};
-
-/**
- * One page at a time, the focus ring's footprint at rest at `at`: the boards and the page in the
- * frame, never a page beside a board's inside (outside a phone's frame); a page keeps the
- * board's square on its outer side, so the ring clears the page-block edge.
- */
-const ringAt = (book: Book, at: number, pw: number, sq: number): SwingGround => {
-  const r = singleRest(book, at);
-  return singleGround(
-    r.left === "board" ? "board" : null,
-    at === 1 || !r.right ? null : "board",
-    pw,
-    sq,
-  );
-};
-
-/** The focus ring's edges during a move, around the book's footprint (see ringInsets). */
-const setRing = (bookEl: HTMLElement, g: SwingGround) => {
-  const [left, right] = ringInsets(g);
-  bookEl.style.setProperty("--sb-ring-l", left);
-  bookEl.style.setProperty("--sb-ring-r", right);
-};
-
-const KEYS = "ArrowLeft ArrowRight Home End";
-/** Keys pressed in these stay theirs: a field, or a widget with its own arrow keys. */
-const OWN_KEYS =
-  "input,textarea,select,[contenteditable]:not([contenteditable=false])," +
-  "slider tablist radiogroup listbox menu menubar spinbutton textbox combobox tree grid toolbar"
-    .split(" ")
-    .map((role) => `[role=${role}]`)
-    .join(",");
 
 /**
  * A face of paper: an outer box (the flap's shadow) and the paper (clipped, laid over). While
@@ -266,269 +147,65 @@ export function Sketchbook(props: SketchbookProps): ReactElement {
   useLayoutEffect(() => {
     const root = rootRef.current;
     if (!root) return;
-    // Layout sizes, not transformed ones (a dialog scaling in), inside the padding.
-    let measures: Measures = { last: null, lastAt: 0, before: null, beforeAt: 0 };
-    const read = () => {
-      const css = getComputedStyle(root);
-      const width = root.clientWidth - parseFloat(css.paddingLeft) - parseFloat(css.paddingRight);
-      const height = root.clientHeight - parseFloat(css.paddingTop) - parseFloat(css.paddingBottom);
-      // Hidden (display: none): keep the last size rather than collapse the book.
-      if (width > 0) {
-        const now = performance.now();
-        const next = steadyBox(measures, { width, height }, now);
-        measures = {
-          last: { width, height },
-          lastAt: now,
-          before: measures.last,
-          beforeAt: measures.lastAt,
-        };
-        setBox((b) => (b.width === next.width && b.height === next.height ? b : next));
-      }
-      // The layout viewport's height: steady while a phone's address bar hides on scroll.
-      setViewportHeight(document.documentElement.clientHeight);
-    };
-    read();
-    const observer = new ResizeObserver(read);
-    observer.observe(root);
-    window.addEventListener("resize", read);
-    return () => {
-      observer.disconnect();
-      window.removeEventListener("resize", read);
-    };
+    return observeSize(
+      root,
+      (next) => setBox((b) => (b.width === next.width && b.height === next.height ? b : next)),
+      setViewportHeight,
+    );
   }, []);
 
   // ---- the stage the player draws on ----
 
-  const commits = useRef<{ id: number; resolve: () => void }[]>([]);
-  const ready = useRef<{ promise: Promise<void>; resolve: () => void } | null>(null);
-  if (!ready.current) {
-    let resolve = () => {};
-    const promise = new Promise<void>((r) => (resolve = r));
-    ready.current = { promise, resolve };
-  }
-
-  /** Moves focus out of a face or a board side about to go inert, onto the book itself. */
-  const keepFocus = useCallback(() => {
-    const root = rootRef.current;
-    const focused = document.activeElement;
-    if (root && focused !== root && focused instanceof HTMLElement && root.contains(focused)) {
-      root.focus({ preventScroll: true });
-    }
-  }, []);
-
+  const commits = useRef<(() => void)[]>([]);
+  const committed = useRef(0);
+  const [ready] = useState(() => {
+    let resolve!: () => void;
+    const promise = new Promise<void>((r) => {
+      resolve = r;
+    });
+    return { promise, resolve };
+  });
   const show = useCallback(
     (change: (v: View) => Omit<View, "id">): Promise<void> =>
       new Promise((resolve) => {
-        setView((v) => {
-          const next = { ...change(v), id: v.id + 1 };
-          commits.current.push({ id: next.id, resolve });
-          return next;
-        });
+        commits.current.push(resolve);
+        setView((v) => ({ ...change(v), id: v.id + 1 }));
       }),
     [],
   );
-
-  // The elements drawn on since the last commit, cleared by the next one: never the content's.
-  const drawn = useRef(new Set<HTMLElement>());
-
-  const stage = useMemo<Stage>(() => {
-    // The book's own elements are found by their place in it, never searched for by class: the
-    // pages' and covers' content may use the same names (another book does).
-    const el = (path: string) =>
-      bookRef.current?.querySelector<HTMLElement>(`:scope > ${path}`) ?? null;
-    /**
-     * A part's children of one class. The last ones are the book's shading: a page's content comes
-     * before it and may use the class too. Other elements a project's code adds are left alone.
-     */
-    const named = (parent: HTMLElement, name: string) =>
-      [...(parent.children as HTMLCollectionOf<HTMLElement>)].filter((c) =>
-        c.classList.contains(name),
-      );
-    const draw = (target: HTMLElement) => {
-      drawn.current.add(target);
-      return target.style;
-    };
-    const setStrip = (strip: HTMLElement | undefined, style: StripStyle | null) => {
-      if (!strip) return;
-      if (style) Object.assign(draw(strip), style);
-      else draw(strip).width = "0";
-    };
-    /** Moves the book to its offset (a closed book centres its board). */
-    const place = (bookEl: HTMLElement, shiftPx: number) => {
-      const { width } = live.current.page;
-      bookEl.style.transform = placeStyle(shiftPx / Math.max(1, width), width).transform;
-    };
-    /**
-     * The focus ring's footprint in a move: the book's, but on one page the boards'
-     * alone (page 1 lies outside the frame on the inside front board). `t`: a swing's angle in
-     * degrees, or a slide's progress (0…1).
-     */
-    const ringGround = (move: BoardMove | SlideMove, t: number, at: number): SwingGround => {
-      const { book, page, settings } = live.current;
-      const sq = boardSquare(page, settings).x;
-      const single = book.layout === "single";
-      if (move.type === "slide") {
-        return mixGround(
-          ringAt(book, at, page.width, sq),
-          ringAt(book, move.to, page.width, sq),
-          t,
-        );
-      }
-      if (!single) return boardGround(move.board, t, page.width, sq, book.layout);
-      // One page: the board's reach either side of the spine, no page beside it.
-      const left = boardGround("front", t, page.width, sq, book.layout);
-      const right = boardGround("back", t, page.width, sq, book.layout);
-      return { ...left, groundRight: right.groundRight, squareRight: right.squareRight };
-    };
-    return {
-      ready: () => ready.current!.promise,
-      size: () => ({ page: live.current.page, spineX: live.current.spineX }),
-      begin: (move, options) => {
-        const peek = options?.peek ?? false;
-        if (!peek) keepFocus(); // a peek leaves the pages as they are
-        // The ring's first frame of a swing or a slide: where the book's box starts.
-        const bookEl = bookRef.current;
-        if (bookEl && move.type !== "turn") {
-          const start = move.type === "board" ? boardAngle(move.board, move.open, 0) : 0;
-          setRing(bookEl, ringGround(move, start, live.current.at));
-        }
-        return show((v) => ({
-          at: v.at,
-          move: move.type === "turn" ? { type: "turn", turn: move, peek } : move,
-        }));
-      },
-      turn: (move: TurnMove, corner: Point, which: Corner) => {
-        const front = el('.sb-pages > [data-place="front"] > .sb-paper');
-        const flapBox = el('.sb-pages > [data-place="flap"]');
-        const flap = flapBox?.firstElementChild as HTMLElement | null | undefined;
-        const castBox = el(".sb-pages > .sb-castbox");
-        if (!front || !flap || !flapBox || !castBox) return; // not mounted yet
-        const { page: size, spineX: spine } = live.current;
-        const s = turnStyle(fold(corner, which, size), move.dir, size, spine);
-        draw(front).clipPath = s.frontClip;
-        setStrip(named(front, "sb-strip").pop(), s.frontShade);
-        const [wide, near] = named(castBox, "sb-strip");
-        setStrip(wide, s.castWide);
-        setStrip(near, s.castNear);
-        draw(castBox).left = `${move.dir > 0 ? spine : 0}px`;
-        if (!s.flap) {
-          draw(flap).visibility = "hidden";
-          draw(flapBox).filter = "none";
-          draw(flapBox).bottom = "";
-          return;
-        }
-        draw(flap).visibility = "visible";
-        draw(flap).transform = s.flap.transform;
-        draw(flap).clipPath = s.flap.clip;
-        draw(flapBox).filter = s.flap.shadow;
-        // The flap's paper is a whole page moved by its transform: its clip-path hides the rest,
-        // but the browser still counts the whole moved box in how far the page around the book
-        // scrolls. So its box clips it (style.css), from a page width above the page (no turn
-        // lifts a corner that far) to 2 px below it, or down to the paper you see when it goes
-        // lower. Written only when that changes: a peek, a hold, and a turn by the bottom corner
-        // from its place (a click, a key, a swipe) stay on the page, within a hair of floating
-        // point.
-        const bottom = s.flap.below > 1 ? `-${Math.ceil(s.flap.below) + 2}px` : "";
-        if (flapBox.style.bottom !== bottom) draw(flapBox).bottom = bottom;
-        // One page at a time, the turned page fades as it leaves (no left page to land on),
-        // except the last onto the inside back board: it lands beside it, as on the last spread.
-        if (live.current.book.layout === "single" && move.under.kind !== "board") {
-          draw(flapBox).opacity = singleFlapOpacity(fold(corner, which, size), size).toFixed(3);
-        }
-        const [shade, edge] = named(flap, "sb-strip").slice(-2);
-        setStrip(shade, s.flap.shade);
-        setStrip(edge, s.flap.edge);
-      },
-      board: (move: BoardMove, degrees: number, shiftPx: number) => {
-        const board = el(`.sb-board--${move.board}`);
-        const bookEl = bookRef.current;
-        if (!board || !bookEl) return;
-        const s = boardStyle(degrees);
-        draw(board).transform = s.transform;
-        for (const side of named(board, "sb-side")) {
-          const tint = named(side, "sb-tint").pop();
-          if (tint) draw(tint).opacity = s.tint;
-        }
-        const castLeft = el(".sb-cast--left");
-        const castRight = el(".sb-cast--right");
-        if (castLeft) draw(castLeft).opacity = s.castLeft;
-        if (castRight) draw(castRight).opacity = s.castRight;
-        place(bookEl, shiftPx);
-        setRing(bookEl, ringGround(move, degrees, live.current.at));
-      },
-      slide: (move: SlideMove, shiftPx: number, e: number) => {
-        const bookEl = bookRef.current;
-        if (!bookEl) return;
-        place(bookEl, shiftPx);
-        setRing(bookEl, ringGround(move, e, live.current.at));
-        // The inside of the front board fades with the slide, leaving or coming back.
-        const o = slideCoverOpacity(e, move.to !== 1).toFixed(3);
-        const board = el(".sb-board--front");
-        if (board) for (const side of named(board, "sb-side")) draw(side).opacity = o;
-      },
-      fade: (out, to) => {
-        if (out) keepFocus();
-        const bookEl = bookRef.current;
-        if (!bookEl) return;
-        // The boards and edges fade too only if the book's outline changes.
-        const { book } = live.current;
-        const at = Math.min(live.current.at, book.closedBack);
-        const outline =
-          closedSide(book, at) !== closedSide(book, to) ||
-          bookShift(book, at) !== bookShift(book, to);
-        // The root fades: the whole book fades as one layer (see style.css).
-        const root = rootRef.current;
-        if (out) {
-          bookEl.setAttribute("data-fading", outline ? "outline" : "");
-          root?.setAttribute("data-fading", "");
-        } else {
-          // Style the landing first, transitions off, so the book doesn't glide to its new place.
-          void getComputedStyle(bookEl).transform;
-          bookEl.removeAttribute("data-fading");
-          root?.removeAttribute("data-fading");
-        }
-      },
-      land: (at) => {
-        // A peek lying back down took nothing away: focus on its page stays there.
-        if (!bookRef.current?.hasAttribute("data-peek")) keepFocus();
-        return show(() => ({ at, move: null }));
-      },
-    };
-  }, [keepFocus, show]);
-
+  const [stage] = useState(() =>
+    createBrowserStage(
+      () => live.current,
+      () => bookRef.current,
+      ready.promise,
+      show,
+    ),
+  );
   // After each change: clear what the last move drew inline (CSS places everything at rest
   // and at a move's start), then tell whoever waits that it's on screen.
   useLayoutEffect(() => {
     live.current.at = view.at;
-    const bookEl = bookRef.current;
-    if (bookEl) {
-      bookEl.style.transform = "";
-      // The ring's per-frame edges go when the move lands (a move's start keeps its first ones).
-      if (!view.move) {
-        bookEl.style.removeProperty("--sb-ring-l");
-        bookEl.style.removeProperty("--sb-ring-r");
-      }
-    }
-    drawn.current.forEach((el) => el.removeAttribute("style"));
-    drawn.current.clear();
-    const due = commits.current.filter((c) => c.id <= view.id);
-    commits.current = commits.current.filter((c) => c.id > view.id);
-    due.forEach((c) => c.resolve());
-  }, [view]);
+    stage.bind(!view.move);
+    commits.current.splice(0, view.id - committed.current).forEach((resolve) => resolve());
+    committed.current = view.id;
+  }, [view, stage]);
 
   // ---- the player ----
 
   const playerRef = useRef<Player | null>(null);
   /** Tells the project where the book is; `announce` reads it out too (after a move only). */
-  const settle = useCallback((at: number, announce: boolean) => {
-    const { book: b, labels: l, onChange: notify } = live.current;
-    const state = stateOf(b, at);
-    try {
-      if (announce) setStatus((l?.status ?? defaultStatus)(state));
-    } finally {
-      notify?.(state); // the book has moved, even if the project's status threw
-    }
-  }, []);
+  const settle = useCallback(
+    (at: number, announce: boolean) => {
+      const { book: b, labels: l, onChange: notify } = live.current;
+      const state = stateOf(b, at);
+      try {
+        if (announce) setStatus((l?.status ?? defaultStatus)(state));
+      } finally {
+        notify?.(state); // the book has moved, even if the project's status threw
+      }
+    },
+    [setStatus],
+  );
 
   // In a layout effect, so a parent's own layout effect can already call the handle.
   useLayoutEffect(() => {
@@ -544,15 +221,15 @@ export function Sketchbook(props: SketchbookProps): ReactElement {
     playerRef.current = player;
     return () => {
       player.cancel();
-      if (playerRef.current === player) playerRef.current = null;
+      playerRef.current = null;
     };
   }, [stage, settle]);
 
   // Laid out the first time: ready for calls, and the first state for the project.
   useLayoutEffect(() => {
     if (!measured) return;
-    ready.current!.resolve();
-  }, [measured]);
+    ready.resolve();
+  }, [measured, ready]);
   const announced = useRef(false);
   useEffect(() => {
     if (!measured || announced.current) return;
@@ -587,52 +264,30 @@ export function Sketchbook(props: SketchbookProps): ReactElement {
     }
   }, [book, measured, show, settle]);
 
-  // Motion turned off while a corner peeks: it lies down now, not once the mouse leaves.
+  // Motion turned off while a corner peeks: it lies back down.
   useEffect(() => {
     if (reduced) playerRef.current?.endPeek();
   }, [reduced]);
 
   // ---- calls ----
 
-  const call = useCallback(
-    (plan: (b: Book, at: number, reduced: boolean) => readonly Move[]): Promise<boolean> => {
-      const player = playerRef.current;
-      if (!player) return Promise.resolve(false);
-      return player.run((at) => plan(live.current.book, at, live.current.reduced));
-    },
-    [],
+  const [{ moves, keyDown }] = useState(() =>
+    navigation(
+      () => playerRef.current,
+      () => live.current.book,
+      () => live.current.reduced,
+      () => live.current.flip,
+    ),
   );
-  const step = useCallback(
-    (dir: Direction) => call((b, at, c) => planStep(b, at, dir, { reduceMotion: c })),
-    [call],
-  );
-
   useImperativeHandle(
     ref,
     (): SketchbookHandle => ({
-      next: () => step(1),
-      prev: () => step(-1),
-      goToPage: (index) => {
-        try {
-          positionOfPage(live.current.book, index); // a page it doesn't have: a RangeError
-        } catch (error) {
-          return Promise.reject(error);
-        }
-        return call((now, at, c) =>
-          now.pageCount
-            ? planGoTo(now, at, positionOfPage(now, Math.min(index, now.pageCount - 1)), {
-                reduceMotion: c,
-              })
-            : [],
-        );
-      },
-      open: () => call(openAt(false)),
-      close: () => call((b, at, c) => planGoTo(b, at, 0, { reduceMotion: c })),
+      ...moves,
       get state() {
         return stateOf(live.current.book, playerRef.current?.at ?? live.current.at);
       },
     }),
-    [call, step],
+    [moves],
   );
 
   // ---- the hand and the keyboard ----
@@ -647,93 +302,54 @@ export function Sketchbook(props: SketchbookProps): ReactElement {
       settings: () => live.current.settings,
       reduced: () => live.current.reduced,
       flip: () => live.current.flip,
-      step: (dir) => void step(dir),
+      step: (dir) => void (dir === 1 ? moves.next() : moves.prev()),
     });
-  }, [stage, step]);
+  }, [stage, moves]);
 
-  const onKeyDown = (e: KeyboardEvent<HTMLDivElement>) => {
-    if (e.defaultPrevented || e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return;
-    if (e.target instanceof Element && e.target !== e.currentTarget && e.target.closest(OWN_KEYS)) {
-      return;
-    }
-    const moves: Record<string, () => Promise<boolean>> = {
-      ArrowRight: () => step(flip),
-      ArrowLeft: () => step(-flip as Direction),
-      Home: () => call(openAt(false)),
-      End: () => call(openAt(true)),
-    };
-    const run = moves[e.key];
-    if (!run) return;
-    e.preventDefault();
-    void run();
-  };
+  const onKeyDown = (e: KeyboardEvent<HTMLDivElement>) => keyDown(e.nativeEvent, e.currentTarget);
 
   // ---- drawing ----
 
-  const turn = view.move?.type === "turn" ? view.move.turn : null;
-  const swing = view.move?.type === "board" ? view.move : null;
-  const slide = view.move?.type === "slide" ? view.move : null;
-  // A swinging board or a slide eases the page edges and the gutter to where it lands, alongside.
-  const shownAt = swing ? swing.to : slide ? slide.to : view.at;
-  const restAt = Math.min(view.at, book.closedBack);
-  const closed = closedSide(book, restAt);
-  const shownClosed = closedSide(book, Math.min(shownAt, book.closedBack));
-  const faces = mountedFaces(
-    book,
-    Math.min(facesPosition(book, view.at, swing?.to ?? null), book.closedBack),
+  const {
+    swing,
+    slide,
+    shownClosed,
+    closed,
+    faces,
+    sides,
+    single,
+    frontInside,
+    ringRest,
+    shift,
+    square,
+    peek,
+    moving,
+    left,
+    right,
     turn,
-  );
-  const sides = boardSides(book, restAt);
-  // One page at a time, the back board always shows (open, it lies under the pages, its edge
-  // around them, as on two pages); the front board shows its inside only at position 1 (fading
-  // in as the book slides to it, out as it slides away).
-  const single = book.layout === "single";
-  const frontInside = single && shownAt === 1;
-  const square = boardSquare(page, settings);
-  const ringRest = single ? ringInsets(ringAt(book, restAt, page.width, square.x)) : null;
-  const shift = bookShift(book, restAt);
-  // A glide (the book easing to a new place at rest: a resize, a layout or fit change, a stopped
-  // swing) passes the frame like a swing: the root says so while it runs, so the frame's sideways
-  // clip waits (style.css).
+  } = drawingOf({ book, page, settings }, view);
   const restX = shift * page.width;
-  const glide = useRef(0);
   useLayoutEffect(() => {
-    const root = rootRef.current;
     // Not on a commit a corrected view replaces before paint (a new layout or page count): reading
     // styles there would let the book ease from it (the first measure).
-    if (!root || !measured || live.current.at !== view.at) return;
-    const run = bookRef.current
-      ?.getAnimations?.()
-      .find((a) => (a as CSSTransition).transitionProperty === "transform");
-    if (!run) return;
-    const id = ++glide.current;
-    root.setAttribute("data-gliding", "");
-    const done = () => {
-      if (glide.current === id) root.removeAttribute("data-gliding");
-    };
-    run.finished.then(done, done);
-  }, [restX, view, measured]);
-  const peek = view.move?.type === "turn" && view.move.peek;
-  // A turning page has left its side already, from the moment its corner lifts (a peek too).
-  const edges = turn
-    ? edgesInTurn(book, view.at, turn)
-    : pageEdges(book, Math.min(shownAt, book.closedBack));
-  // A move makes everything inert; a peek leaves the pages as they are.
-  const moving = view.move !== null && !peek;
-  // An edge stands for the leaves under the page showing, one line each.
-  const edge = (share: number) => {
-    const e = edgeLeaves(book, share, shownClosed !== null);
-    return edgeStyle(e.share, page.width, settings, e.leaves);
-  };
-  const left = edge(edges.left);
-  const right = edge(book.layout === "single" && shownClosed === "back" ? 0 : edges.right);
-
+    if (measured && live.current.at === view.at) stage.glide();
+  }, [restX, view, measured, stage]);
   // A right-to-left book is drawn mirrored: what the project puts on it is mirrored back.
   const upright = (node: ReactNode): ReactNode =>
     flip < 0 ? <div className="sb-upright">{node}</div> : node;
   const content = (f: MountedFace): ReactNode =>
     f.face.kind === "page" ? upright(pages[f.face.index]) : null;
   const boardState = (board: Board): "open" | "closed" => (closed === board ? "closed" : "open");
+
+  const side = (inside: boolean, reachable: boolean, children: ReactNode) => (
+    <div
+      className={inside ? "sb-side sb-side--inside" : "sb-side sb-side--outside"}
+      inert={moving || !reachable}
+    >
+      {upright(children)}
+      <i className="sb-tint" />
+    </div>
+  );
 
   return (
     <div
@@ -816,14 +432,8 @@ export function Sketchbook(props: SketchbookProps): ReactElement {
         {/* In reading order (the front's inside left of the pages, the back's inside right of
             them); z-index stacks them. */}
         <div className="sb-board sb-board--front">
-          <div className="sb-side sb-side--outside" inert={moving || !sides.frontOutside}>
-            {upright(cover)}
-            <i className="sb-tint" />
-          </div>
-          <div className="sb-side sb-side--inside" inert={moving || !sides.frontInside}>
-            {upright(insideCover)}
-            <i className="sb-tint" />
-          </div>
+          {side(false, sides.frontOutside, cover)}
+          {side(true, sides.frontInside, insideCover)}
         </div>
         {/* One page, on a board's inside: the page beside it lies outside the frame, out of reach. */}
         <div
@@ -851,14 +461,8 @@ export function Sketchbook(props: SketchbookProps): ReactElement {
         <div className="sb-cast sb-cast--right" />
         <div className="sb-cast sb-cast--left" />
         <div className="sb-board sb-board--back">
-          <div className="sb-side sb-side--inside" inert={moving || !sides.backInside}>
-            {upright(insideBackCover)}
-            <i className="sb-tint" />
-          </div>
-          <div className="sb-side sb-side--outside" inert={moving || !sides.backOutside}>
-            {upright(backCover)}
-            <i className="sb-tint" />
-          </div>
+          {side(true, sides.backInside, insideBackCover)}
+          {side(false, sides.backOutside, backCover)}
         </div>
       </div>
       <p className="sb-status" aria-live="polite">

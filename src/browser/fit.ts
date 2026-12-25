@@ -116,3 +116,41 @@ export function steadyBox(m: Measures, box: Size, at: number): Size {
   }
   return last.width < box.width ? last : box;
 }
+
+/** Observe the untransformed content box and the layout viewport. */
+export function observeSize(
+  root: HTMLElement,
+  setBox: (box: Size) => void,
+  setViewportHeight: (height: number) => void,
+): () => void {
+  // Layout sizes, not transformed ones (a dialog scaling in), inside the padding.
+  let measures: Measures = { last: null, lastAt: 0, before: null, beforeAt: 0 };
+  const read = () => {
+    const css = getComputedStyle(root);
+    const width = root.clientWidth - parseFloat(css.paddingLeft) - parseFloat(css.paddingRight);
+    const height = root.clientHeight - parseFloat(css.paddingTop) - parseFloat(css.paddingBottom);
+    // Hidden (display: none): keep the last size rather than collapse the book.
+    if (width > 0) {
+      const now = performance.now();
+      const box = { width, height };
+      const next = steadyBox(measures, box, now);
+      measures = {
+        last: box,
+        lastAt: now,
+        before: measures.last,
+        beforeAt: measures.lastAt,
+      };
+      setBox(next);
+    }
+    // The layout viewport's height: steady while a phone's address bar hides on scroll.
+    setViewportHeight(document.documentElement.clientHeight);
+  };
+  read();
+  const observer = new ResizeObserver(read);
+  observer.observe(root);
+  window.addEventListener("resize", read);
+  return () => {
+    observer.disconnect();
+    window.removeEventListener("resize", read);
+  };
+}

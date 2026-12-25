@@ -48,7 +48,8 @@ pull request, so you can leave it to CI.
 | Folder / file        | What lives there                                                                                       |
 | -------------------- | ------------------------------------------------------------------------------------------------------ |
 | `src/core/`          | The book model and the geometry: pure functions, no DOM, no framework. Unit-tested in Node             |
-| `src/react/`         | The `<Sketchbook>` component: it plays the core's moves, reads the hand and the keyboard, draws frames |
+| `src/browser/`       | The player, the gestures, the keyboard, the measures and the frames drawn: DOM, no framework, no entry |
+| `src/react/`         | The `<Sketchbook>` component: its markup, its state and its props                                      |
 | `src/style.css`      | The styles: plain CSS, tuned with `--sb-*` variables                                                   |
 | `src/react/stories/` | The stories' demo book (never shipped)                                                                 |
 | `docs/`              | [How it works](docs/how-it-works.md) and [the core without React](docs/core.md)                        |
@@ -63,7 +64,7 @@ them.
   optional peer). `src/boundary.test.ts` fails on anything else.
 - **No framework in the core.** It must stay usable from Vue, Svelte or plain DOM.
 - **Plain CSS.** No preprocessor, no `@import`, no `url()`: textures come in as variables.
-- **The size budget** (`.size-limit.json`, brotli): core 5 kB, React 12 kB, CSS 3.5 kB.
+- **The size budget** (`.size-limit.json`, brotli): core 5 kB, React 12.5 kB, CSS 3.5 kB.
   `npm run check` fails past it.
 - **Nothing instant.** Every visible change eases or fades.
 - **Reduced motion in every change.** With `reduceMotion`, a move is a short fade, and nothing
