@@ -1,6 +1,5 @@
 import type { Settings } from "../core/defaults";
 import {
-  bookPlacement,
   boardShade,
   edgeThickness,
   flapClip,
@@ -169,14 +168,9 @@ export function boardStyle(degrees: number): BoardStyle {
   };
 }
 
-/** Where the book sits: its offset. */
-export interface PlaceStyle {
-  readonly transform: string;
-}
-
-/** The book shifted by `shiftPages` page widths (a closed book centres its board). */
-export function placeStyle(shiftPages: number, pageWidth: number): PlaceStyle {
-  return { transform: `translateX(${n(bookPlacement(shiftPages, pageWidth).x)}px)` };
+/** Horizontal translation for a board swing or a slide. */
+export function placeStyle(shiftPx: number): string {
+  return `translateX(${n(shiftPx)}px)`;
 }
 
 /** A page-block edge: its thickness, and whether it shows. */

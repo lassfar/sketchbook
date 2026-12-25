@@ -39,6 +39,15 @@
 .sb:focus-visible {
   outline: none;
 }
+/* A right-to-left book is the same one, mirrored; what's on its pages and boards, mirrored back. */
+.sb[dir="rtl"],
+.sb-upright {
+  scale: -1 1;
+}
+.sb-upright {
+  position: absolute;
+  inset: 0;
+}
 /* The focus ring, around the book and its boards: drawn in front of them. */
 .sb:focus-visible .sb-book::after {
   content: "";

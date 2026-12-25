@@ -5,7 +5,7 @@ import type { StorybookConfig } from "@storybook/react-vite";
  * Its stories are tests too (addon-vitest): the `stories` Vitest project runs them.
  */
 const config: StorybookConfig = {
-  stories: ["../src/**/*.mdx", "../src/**/*.stories.@(ts|tsx)"],
+  stories: ["../stories/*.stories.tsx", "../src/**/*.mdx", "../src/**/*.stories.@(ts|tsx)"],
   addons: ["@storybook/addon-docs", "@storybook/addon-a11y", "@storybook/addon-vitest"],
   framework: { name: "@storybook/react-vite", options: {} },
   // Vite looks for a PostCSS config in every parent folder and could find another project's
