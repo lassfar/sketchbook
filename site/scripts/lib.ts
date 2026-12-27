@@ -13,6 +13,7 @@ export const README_ANCHORS: Readonly<Record<string, string>> = {
   "quick-start": "/getting-started/",
   "pages-and-covers": "/guides/pages-and-covers/",
   props: "/reference/component/#props",
+  "right-to-left-books": "/reference/component/#right-to-left-books",
   handle: "/reference/component/#handle",
   state: "/reference/component/#state",
   "your-own-controls": "/guides/your-own-controls/",

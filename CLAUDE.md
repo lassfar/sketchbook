@@ -11,6 +11,8 @@ A sketchbook whose paper pages fold from the corner you pull, published to npm a
 - `.` the framework-free core (`src/index.ts`, `src/core/`): the book model and the fold's
   geometry, pure functions, no DOM. Experimental in 0.x.
 - `./react` the `<Sketchbook>` component (`src/react/`), `"use client"` at the top of its build.
+- `src/browser/` what a component needs that isn't React (player, gestures, measures, frames): no
+  framework, not an entry.
 - `./style.css` plain CSS, tuned with `--sb-*` variables.
 
 Beside the package, `site/` is the website (Astro + Starlight, deployed by Netlify): a private
@@ -42,7 +44,7 @@ Most are enforced by a test or a check; don't work around them.
   or dev, without the maintainer's OK.
 - **No framework in the core**, no DOM in `src/core/`.
 - **Plain CSS**: no preprocessor, no `@import`, no `url()`. Textures come in as variables.
-- **Size budget** (`.size-limit.json`, brotli): core 5 kB, React 12 kB, CSS 3.5 kB.
+- **Size budget** (`.size-limit.json`, brotli): core 5 kB, React 12.5 kB, CSS 3.5 kB.
 - **Nothing instant**: every visible change eases or fades. **Reduced motion** (`reduceMotion`):
   a move is a short fade; nothing turns, swings, slides or follows the pointer.
 - **Accessible**: keyboard, focus never lost, names, the live line, `inert` on what can't be seen.

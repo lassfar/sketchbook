@@ -15,7 +15,6 @@ import {
   fold,
   foldShading,
   frontClip,
-  bookPlacement,
   reflect,
   turnAmount,
 } from "./geometry";
@@ -193,13 +192,6 @@ describe("the page block and the book's place", () => {
     expect(edgeThickness(0, W, DEFAULTS)).toBe(0);
     expect(edgeThickness(1, W, DEFAULTS)).toBeCloseTo(1.5 + W * 0.022);
     expect(edgeThickness(1, 100, DEFAULTS)).toBeCloseTo(1.5 + 3);
-  });
-
-  it("shifts the book by whole or half pages", () => {
-    expect(bookPlacement(-0.5, W)).toEqual({ x: -200 });
-    expect(bookPlacement(0.5, W)).toEqual({ x: 200 });
-    expect(bookPlacement(0, W)).toEqual({ x: 0 });
-    expect(bookPlacement(1, W)).toEqual({ x: W });
   });
 });
 

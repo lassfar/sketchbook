@@ -220,20 +220,6 @@ export function edgeThickness(
   return settings.edgeBase + Math.max(settings.edgeMin, pageWidth * settings.edgeRatio) * share;
 }
 
-/** Where the book sits. */
-export interface BookPlacement {
-  /** The book's horizontal offset, in pixels. */
-  readonly x: number;
-}
-
-/**
- * Where the book sits for a shift in page widths (see `bookShift` in the book model): a closed
- * book sits centred on its one board.
- */
-export function bookPlacement(shiftPages: number, pageWidth: number): BookPlacement {
-  return { x: shiftPages * pageWidth };
-}
-
 /**
  * The book's footprint on the table (the focus ring's box), at rest or in a move (see
  * `boardGround`).
