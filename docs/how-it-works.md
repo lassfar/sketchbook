@@ -160,5 +160,5 @@ slides (one page at a time, between the inside cover and page 1), or it fades.
 - **A layout change** (a phone turned) keeps the place: `convertPosition` maps a spread to its
   right page (else its left), and closed stays closed on its side.
 
-The core is pure: positions in, moves out. The React component plays the moves with
+The core is pure: positions in, moves out. The components play the moves with
 `requestAnimationFrame`, one call at a time. See [core.md](core.md) to play them yourself.

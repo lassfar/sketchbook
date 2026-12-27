@@ -14,7 +14,7 @@ import { DEFAULTS } from "./core/defaults";
 
 const SRC = import.meta.dirname;
 const ROOT = join(SRC, "..");
-const read = (path: string) => readFileSync(join(ROOT, path), "utf8");
+const read = (path: string) => readFileSync(join(ROOT, path), "utf8").replaceAll("\r\n", "\n");
 const README = read("README.md");
 const CORE = read("docs/core.md");
 const DOCS = [
@@ -43,17 +43,28 @@ const section = (heading: string): string => {
 const hasRow = (markdown: string, name: string) =>
   markdown.includes(`| \`${name}\``) || markdown.includes(`| \`${name}(`);
 
-/** The members of an interface in `react/types.ts`, read with TypeScript's parser. */
+/** The members of a public interface (the props, or a type the components share), parsed. */
 const members = (name: string): string[] => {
-  const file = ts.createSourceFile("types.ts", read("src/react/types.ts"), ts.ScriptTarget.Latest);
+  const file = ts.createSourceFile(
+    "types.ts",
+    read(name === "SketchbookProps" ? "src/react/types.ts" : "src/browser/stage.ts"),
+    ts.ScriptTarget.Latest,
+  );
   const found = file.statements.find(
     (s): s is ts.InterfaceDeclaration => ts.isInterfaceDeclaration(s) && s.name.text === name,
   );
-  if (!found) throw new Error(`No interface ${name} in react/types.ts`);
+  if (!found) throw new Error(`No interface ${name}`);
   return found.members.flatMap((m) =>
     m.name && (ts.isIdentifier(m.name) || ts.isStringLiteral(m.name)) ? [m.name.text] : [],
   );
 };
+
+/** The Angular component's inputs, as a template names them (an alias counts, not its field). */
+const angularInputs = [
+  ...read("src/angular/sketchbook.ts").matchAll(
+    /^ {2}readonly (\w+) = input(?:<[^;]*?>)?\((?:[^;]*?alias: "([\w-]+)")?/gm,
+  ),
+].map(([, field, alias]) => alias ?? field!);
 
 /** The shipped React files' text (tests and stories left out). */
 const reactCode = (readdirSync(join(SRC, "react"), { recursive: true }) as string[])
@@ -62,7 +73,8 @@ const reactCode = (readdirSync(join(SRC, "react"), { recursive: true }) as strin
   .join("\n");
 
 /** The variables the component writes itself, and the README's list of them. */
-const written = [...new Set([...reactCode.matchAll(/"(--sb-[a-z-]+)"/g)].map((m) => m[1]!))];
+const componentCode = reactCode + read("src/browser/stage.ts") + read("src/browser/styles.ts");
+const written = [...new Set([...componentCode.matchAll(/"(--sb-[a-z-]+)"/g)].map((m) => m[1]!))];
 const writtenList = (() => {
   const styling = section("Styling");
   const start = styling.indexOf("The component writes these itself");
@@ -83,6 +95,12 @@ describe("the README documents", () => {
 
   it.each(members("SketchbookProps"))("the prop %s, in Props", (name) => {
     expect(hasRow(section("Props"), name)).toBe(true);
+  });
+
+  it("the Angular component's inputs: the props, but those its section names otherwise", () => {
+    const otherwise = members("SketchbookProps").filter((name) => !angularInputs.includes(name));
+    expect(angularInputs.filter((name) => !hasRow(section("Props"), name))).toEqual([]);
+    expect(otherwise.filter((name) => !section("Angular").includes(`\`${name}\``))).toEqual([]);
   });
 
   it.each(members("SketchbookHandle"))("the handle's %s, in Handle", (name) => {

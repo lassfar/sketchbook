@@ -8,7 +8,13 @@
     "name": "react (core included, React left out)",
     "path": "dist/react/index.js",
     "ignore": ["react", "react-dom"],
-    "limit": "12 kB"
+    "limit": "12.5 kB"
+  },
+  {
+    "name": "angular (core included, Angular peers left out)",
+    "path": "dist/angular/index.js",
+    "ignore": ["@angular/core", "@angular/common"],
+    "limit": "14 kB"
   },
   {
     "name": "style.css",

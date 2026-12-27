@@ -1,6 +1,7 @@
 # The gate for every pull request and every push to main: lint, formatting, unit tests, every
 # story in Chromium (play functions and axe checks), then the package checks (types, build,
-# tarball, publint, attw, size budget).
+# tarball, publint, attw, size budget). Last, the Angular component: drawn as React's, and the
+# packed tarball installed in a new Angular app, rendered on the server and played in Chromium.
 #
 # `pull_request`, never `pull_request_target`: a fork's code runs without this repository's
 # secrets or write access. Actions are pinned to commit SHAs (the tag in the comment).
@@ -39,3 +40,5 @@ jobs:
       - run: npm ci
       - run: npx playwright install --with-deps chromium
       - run: npm run ci
+      - run: npm run test:visual
+      - run: sh tests/angular/verify.sh --built

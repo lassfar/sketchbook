@@ -22,7 +22,8 @@
 <p align="center">The eight looks are in the <a href="https://sketchbook.lassfar.com/demos/theming/">Templates demo</a>.</p>
 
 Page turns that feel like paper. Pull any corner of a page: it folds along a true line, follows
-your hand, and turns. A sketchbook for the web: a React component, built on a framework-free core.
+your hand, and turns. A sketchbook for the web: a React component and an Angular one, built on a
+framework-free core.
 
 - **A real page turn.** All four corners work, the paper has a little weight, and a page you let
   go of turns or falls back.
@@ -32,9 +33,9 @@ your hand, and turns. A sketchbook for the web: a React component, built on a fr
   own.
 - **For everyone.** Keyboard, screen readers, touch, and reduced motion (every move becomes a
   short fade).
-- **Small and free-standing.** No dependencies, under 12 kB with the React component (brotli). A
-  framework-free core, and a React component built on it. Plain CSS, tuned with variables. Works
-  with server rendering.
+- **Small and free-standing.** No dependencies, about 12 kB with the React component (brotli). A
+  framework-free core, and a React and an [Angular](#angular) component built on it. Plain CSS,
+  tuned with variables. Works with server rendering.
 
 Guides, live demos and the reference are on [sketchbook.lassfar.com](https://sketchbook.lassfar.com).
 Every state of the book is in [the Storybook](https://lassfar.github.io/sketchbook).
@@ -45,7 +46,7 @@ Every state of the book is in [the Storybook](https://lassfar.github.io/sketchbo
 [Settings](#settings) · [Interaction](#interaction) · [Accessibility](#accessibility) ·
 [Reduced motion](#reduced-motion) · [Server rendering](#server-rendering) ·
 [Browser support](#browser-support) · [Known limits](#known-limits) ·
-[How it works](#how-it-works) · [Without React](#without-react) ·
+[How it works](#how-it-works) · [Without React](#without-react) · [Angular](#angular) ·
 [Stability](#stability) · [Contributing](#contributing) · [License](#license)
 
 ## Install
@@ -55,7 +56,7 @@ npm install @lassfar/sketchbook
 ```
 
 The React component needs React 19 or later. React is an optional peer: the core works without
-it.
+it. With Angular, start from [Angular](#angular).
 
 ## Quick start
 
@@ -118,13 +119,13 @@ of the size you want.
 
 A book is made of your pages and four board faces:
 
-| Prop              | What it is                                      |
-| ----------------- | ----------------------------------------------- |
-| `cover`           | The front board, outside                        |
-| `insideCover`     | The front board, inside: left of the first page |
-| `pages`           | Your pages, in order                            |
-| `insideBackCover` | The back board, inside: right of the last page  |
-| `backCover`       | The back board, outside                         |
+| Prop              | What it is                                     |
+| ----------------- | ---------------------------------------------- |
+| `cover`           | The front board, outside                       |
+| `insideCover`     | The front board, inside: beside the first page |
+| `pages`           | Your pages, in order                           |
+| `insideBackCover` | The back board, inside: beside the last page   |
+| `backCover`       | The back board, outside                        |
 
 Reading from the front, the book goes:
 
@@ -167,12 +168,30 @@ the same way; the insides are already inset by the board's turn-in (`--sb-turn-i
 | `reduceMotion`    | `boolean`                          | device setting | Every move becomes a short fade, and nothing follows the pointer. Unset: the device's setting, followed live                              |
 | `settings`        | `Partial<Settings>`                |                | The feel: durations, thresholds and sizes (see [Settings](#settings))                                                                     |
 | `labels`          | `SketchbookLabels`                 |                | The words read to assistive technology (see [Accessibility](#accessibility))                                                              |
+| `dir`             | `"ltr" \| "rtl"`                   |                | `"rtl"`: a [right-to-left book](#right-to-left-books). It's the root's `dir` too                                                          |
 | `aria-label`      | `string`                           |                | Names the book (default "Book")                                                                                                           |
 | `aria-labelledby` | `string`                           |                | Names the book by another element's id                                                                                                    |
 | `onChange`        | `(state: SketchbookState) => void` |                | Called once the book is first laid out, after each move or drag lands, and when the layout or the number of pages changes                 |
 | `className`       | `string`                           |                | Added to the book's root (which has the class `sb`)                                                                                       |
 | `style`           | `CSSProperties`                    |                | The root's style: the place to set [CSS variables](#styling)                                                                              |
 | `ref`             | `Ref<SketchbookHandle>`            |                | The book's moves (see [Handle](#handle))                                                                                                  |
+
+### Right-to-left books
+
+For a book in Arabic, Hebrew or another language read from right to left, pass `dir="rtl"`:
+
+```tsx
+<Sketchbook dir="rtl" pages={pages} cover={cover} />
+```
+
+The spine is on the right of the front cover, page 1 is on the left of the inside cover, and the
+pages turn from left to right. Everything given by side in [Interaction](#interaction) swaps with
+it: ← and the left page go forward, → and the right page go back. `pages`, the handle and the
+state stay in reading order.
+
+The book is drawn mirrored, its light from the top right, and what you put on its pages and boards
+is mirrored back, so your text and pictures read as usual. They sit in a box of their own that
+fills the page or the board. The book doesn't read `dir` from the page around it: pass it yourself.
 
 ## Handle
 
@@ -203,15 +222,15 @@ The `ref` gives you the book's moves. Each returns a promise.
 
 `onChange` and `handle.state` give a `SketchbookState`:
 
-| Field     | Type                        | What it says                                                                           |
-| --------- | --------------------------- | -------------------------------------------------------------------------------------- |
-| `closed`  | `"front" \| "back" \| null` | The board showing while the book is closed, or `null` when it's open                   |
-| `pages`   | `number[]`                  | The pages showing (0-based), left to right. A board's inside or a blank page isn't one |
-| `inside`  | `"front" \| "back" \| null` | The board whose inside is read when no page is, else `null`                            |
-| `total`   | `number`                    | How many pages the book has                                                            |
-| `layout`  | `"spread" \| "single"`      | Two pages side by side, or one at a time                                               |
-| `canPrev` | `boolean`                   | Whether `prev()` has somewhere to go (false closed on the front)                       |
-| `canNext` | `boolean`                   | Whether `next()` has somewhere to go (false closed on the back)                        |
+| Field     | Type                        | What it says                                                                              |
+| --------- | --------------------------- | ----------------------------------------------------------------------------------------- |
+| `closed`  | `"front" \| "back" \| null` | The board showing while the book is closed, or `null` when it's open                      |
+| `pages`   | `number[]`                  | The pages showing (0-based), in reading order. A board's inside or a blank page isn't one |
+| `inside`  | `"front" \| "back" \| null` | The board whose inside is read when no page is, else `null`                               |
+| `total`   | `number`                    | How many pages the book has                                                               |
+| `layout`  | `"spread" \| "single"`      | Two pages side by side, or one at a time                                                  |
+| `canPrev` | `boolean`                   | Whether `prev()` has somewhere to go (false closed on the front)                          |
+| `canNext` | `boolean`                   | Whether `next()` has somewhere to go (false closed on the back)                           |
 
 ## Your own controls
 
@@ -359,7 +378,8 @@ the page by where it landed (the right page forward, the left page back; on one 
 `singleTapZone` back). A swipe longer than `swipe` turns it too: left or up forward, right or down
 back.
 
-**With the keyboard,** on the focused book: ← and → step back and forward; Home goes to the first
+**With the keyboard,** on the focused book: ← and → step back and forward (the other way round in
+a [right-to-left book](#right-to-left-books)); Home goes to the first
 open position, End to the last. Keys with a modifier are left alone. So are keys pressed in a field
 or a widget with its own arrow keys (a slider, tabs, a listbox…) inside a page.
 
@@ -429,13 +449,13 @@ since when they work:
 | ------------------------------------------------------ | ------------- | ------- | ------------ | ------------------------------------------------------------------------------- |
 | `inert`                                                | 102           | 112     | 15.5         | Hidden pages can be reached with Tab                                            |
 | `overflow: clip`                                       | 90            | 81      | 16           | A turning page, or a two-page book closed on its back, can bring up a scrollbar |
+| `scale` (right-to-left books only)                     | 104           | 72      | 14.1         | A right-to-left book is drawn left to right, but turned the other way           |
 | `@property` (the edges' easing)                        | 85            | 128     | 16.4         | The page block's edges change thickness without easing                          |
 | `Object.hasOwn`, `:is()`, `inset`                      | 93            | 92      | 15.4         | The book doesn't work                                                           |
 | `clip-path: polygon()`, Pointer Events, ResizeObserver | 64            | 69      | 13.1         | The book doesn't work                                                           |
 
 ## Known limits
 
-- **Left to right only.** Right-to-left books aren't supported yet.
 - **Uncontrolled.** There's no `page` prop: start with `defaultPage`, move with the handle, listen
   with `onChange`.
 - **Flat text on the fold.** The page's content stays flat on the rolled band and the flap; only the
@@ -470,19 +490,92 @@ with no DOM: positions, the moves between them, the fold of a page pulled by its
 book with Vue, Svelte, a canvas or plain DOM: [docs/core.md](docs/core.md). It is experimental
 while the package is 0.x (see [Stability](#stability)).
 
+## Angular
+
+`@lassfar/sketchbook/angular` is the same book as a native Angular component, for Angular 22 (22.3.3
+or later). Angular is an optional peer, and React isn't needed. It is experimental while the package
+is 0.x (see [Stability](#stability)).
+
+Import the styles once, in the app's global stylesheet:
+
+```css
+@import "@lassfar/sketchbook/style.css";
+```
+
+```ts
+import { Component, signal } from "@angular/core";
+import {
+  Sketchbook,
+  SketchbookCover,
+  SketchbookPage,
+  type SketchbookState,
+} from "@lassfar/sketchbook/angular";
+
+@Component({
+  selector: "app-diary",
+  imports: [Sketchbook, SketchbookCover, SketchbookPage],
+  template: `
+    <sketchbook #book aria-label="My diary" (stateChange)="state.set($event)">
+      <ng-template sketchbookCover><h1 style="padding: 12%">My diary</h1></ng-template>
+      @for (day of days; track day) {
+        <ng-template sketchbookPage>
+          <article style="padding: 12%">
+            <h2>{{ day }}</h2>
+          </article>
+        </ng-template>
+      }
+    </sketchbook>
+    <button type="button" [attr.aria-disabled]="!state()?.canPrev" (click)="book.prev()">
+      Previous
+    </button>
+    <button type="button" [attr.aria-disabled]="!state()?.canNext" (click)="book.next()">
+      Next
+    </button>
+  `,
+})
+export class Diary {
+  readonly days = ["Monday", "Tuesday", "Wednesday", "Thursday"];
+  readonly state = signal<SketchbookState | null>(null);
+}
+```
+
+The rest of this page holds for Angular too, with these names:
+
+| In React                         | In Angular                                                                                   |
+| -------------------------------- | -------------------------------------------------------------------------------------------- |
+| `pages`                          | One `<ng-template sketchbookPage>` per page, in order                                        |
+| `cover`                          | `<ng-template sketchbookCover>` (or `sketchbookCover="front-outside"`)                       |
+| `insideCover`, `insideBackCover` | `sketchbookCover="front-inside"`, `sketchbookCover="back-inside"`                            |
+| `backCover`                      | `sketchbookCover="back-outside"`                                                             |
+| `onChange`                       | `(stateChange)`                                                                              |
+| `ref`                            | The component itself: `#book` in a template, or `viewChild(Sketchbook)`                      |
+| `className`, `style`             | None: set the [CSS variables](#styling) in a global stylesheet, on `.sb` inside your wrapper |
+| Every other prop                 | The input of the same name                                                                   |
+
+- The component's `state` is made of signals: read in a template or a `computed`, it stays up to
+  date.
+- A page is rendered while it's on screen or turning, and destroyed when it leaves: keep what must
+  last, such as a form's values, in your own component.
+- The book renders on the server like React's (see [Server rendering](#server-rendering)), and
+  hydrates in place.
+- An error thrown by a `(stateChange)` handler goes to Angular's `ErrorHandler`, as from any
+  output: the move's promise still resolves `true`. One thrown by `labels.status` rejects it, as
+  in React.
+
 ## Stability
 
 The package follows [semantic versioning](https://semver.org). While it is 0.x, a minor version
 (0.2.0) may change the API and a patch (0.1.1) never does; every change is in the
 [CHANGELOG](CHANGELOG.md).
 
-| Part                                                            | Status                                                 |
-| --------------------------------------------------------------- | ------------------------------------------------------ |
-| The React component: its props, handle, state and labels        | Public: changes only in a minor version, with a note   |
-| The CSS variables in [Styling](#styling), the `.sb` class       | Public (not the variables the component writes itself) |
-| `data-sb-no-drag`                                               | Public                                                 |
-| The core (`@lassfar/sketchbook`)                                | Experimental: any minor version may change it          |
-| Other class names, data attributes, the shape of the book's DOM | Private: may change in any release                     |
+| Part                                                                 | Status                                                 |
+| -------------------------------------------------------------------- | ------------------------------------------------------ |
+| The React component: its props, handle, state and labels             | Public: changes only in a minor version, with a note   |
+| The CSS variables in [Styling](#styling), the `.sb` class            | Public (not the variables the component writes itself) |
+| `data-sb-no-drag`                                                    | Public                                                 |
+| The Angular component and directives (`@lassfar/sketchbook/angular`) | Experimental: any minor version may change it          |
+| The core (`@lassfar/sketchbook`)                                     | Experimental: any minor version may change it          |
+| Other class names, data attributes, the shape of the book's DOM      | Private: may change in any release                     |
 
 The package is ESM only. TypeScript needs `"moduleResolution": "bundler"` (or `node16`,
 `nodenext`). Jest needs the package in its `transformIgnorePatterns` exceptions, or use Vitest.

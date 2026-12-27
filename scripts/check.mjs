@@ -33,6 +33,8 @@ const fail = (message) => {
 run("Types", ["tsc", "-p", "."]);
 run("Types of what ships (explicit on every export)", ["tsc", "-p", "tsconfig.build.json"]);
 run("Build", ["tsdown"]);
+run("Compile Angular templates", ["ngc", "-p", "tsconfig.angular.json"]);
+run("Bundle Angular", ["tsdown", "-c", "tsdown.angular.config.ts"]);
 
 // The React entry renders on the client: a Next.js (or any React Server Components) app must
 // see "use client" at the top of the built file, or importing it from a server file fails.

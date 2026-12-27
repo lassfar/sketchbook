@@ -1,0 +1,6 @@
+{
+  "extends": "./tsconfig.angular.json",
+  "compilerOptions": { "outDir": "./node_modules/.cache/sketchbook-stories" },
+  "angularCompilerOptions": { "compilationMode": "full", "strictTemplates": true },
+  "files": ["src/angular/stories/demo.ts"]
+}

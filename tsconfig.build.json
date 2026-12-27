@@ -7,6 +7,7 @@
     "isolatedDeclarations": true
   },
   "exclude": [
+    "src/angular/**",
     "src/**/*.test.ts",
     "src/**/*.test.tsx",
     "src/**/*.stories.ts",

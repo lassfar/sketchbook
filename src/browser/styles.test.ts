@@ -92,8 +92,8 @@ describe("boardStyle", () => {
 
 describe("placeStyle and edgeStyle", () => {
   it("centres a closed book on its board", () => {
-    expect(placeStyle(-0.5, 400)).toEqual({ transform: "translateX(-200.00px)" });
-    expect(placeStyle(0.5, 400).transform).toBe("translateX(200.00px)");
+    expect(placeStyle(-200)).toBe("translateX(-200.00px)");
+    expect(placeStyle(200)).toBe("translateX(200.00px)");
   });
 
   it("hides an empty side of the page block", () => {

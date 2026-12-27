@@ -19,6 +19,8 @@ export const NEEDED = [
   "dist/react/index.js",
   "dist/react/index.d.ts",
   "dist/style.css",
+  "dist/angular/index.js",
+  "dist/angular/index.d.ts",
 ];
 
 /** Scripts `npm pack` and `npm publish` would run: the package must have none. */

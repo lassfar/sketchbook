@@ -1,21 +1,21 @@
 # The core, without React
 
 `@lassfar/sketchbook` (the package's main entry) is the book as pure functions: no DOM, no
-framework, no dependencies. The React component is built on it; you can build another renderer
-the same way (Vue, Svelte, a canvas, plain DOM).
+framework, no dependencies. The React and Angular components are built on it; you can build
+another renderer the same way (Vue, Svelte, a canvas, plain DOM).
 
 It does two jobs:
 
 - **The book model:** where the book can be (positions), what shows there (faces), and the moves
   from one position to another.
 - **The geometry:** the fold of a page pulled by its corner, as numbers to draw. The rest of the
-  look (the boards' swing, the shading, the page block) is the React component's own.
+  look (the boards' swing, the shading, the page block) is the components' own.
 
 Timing, frames and input are yours. [How it works](how-it-works.md) explains the maths behind the
 book, the component's drawing included.
 
-> The core is experimental in 0.x: any minor version may change it. The React component is the
-> stable way in (see the README's [Stability](../README.md#stability) section).
+> The core is experimental in 0.x: any minor version may change it. The React and Angular
+> components are the stable way in (see the README's [Stability](../README.md#stability) section).
 
 ## The book model
 
