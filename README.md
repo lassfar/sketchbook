@@ -118,13 +118,13 @@ of the size you want.
 
 A book is made of your pages and four board faces:
 
-| Prop              | What it is                                      |
-| ----------------- | ----------------------------------------------- |
-| `cover`           | The front board, outside                        |
-| `insideCover`     | The front board, inside: left of the first page |
-| `pages`           | Your pages, in order                            |
-| `insideBackCover` | The back board, inside: right of the last page  |
-| `backCover`       | The back board, outside                         |
+| Prop              | What it is                                     |
+| ----------------- | ---------------------------------------------- |
+| `cover`           | The front board, outside                       |
+| `insideCover`     | The front board, inside: beside the first page |
+| `pages`           | Your pages, in order                           |
+| `insideBackCover` | The back board, inside: beside the last page   |
+| `backCover`       | The back board, outside                        |
 
 Reading from the front, the book goes:
 
@@ -167,12 +167,30 @@ the same way; the insides are already inset by the board's turn-in (`--sb-turn-i
 | `reduceMotion`    | `boolean`                          | device setting | Every move becomes a short fade, and nothing follows the pointer. Unset: the device's setting, followed live                              |
 | `settings`        | `Partial<Settings>`                |                | The feel: durations, thresholds and sizes (see [Settings](#settings))                                                                     |
 | `labels`          | `SketchbookLabels`                 |                | The words read to assistive technology (see [Accessibility](#accessibility))                                                              |
+| `dir`             | `"ltr" \| "rtl"`                   |                | `"rtl"`: a [right-to-left book](#right-to-left-books). It's the root's `dir` too                                                          |
 | `aria-label`      | `string`                           |                | Names the book (default "Book")                                                                                                           |
 | `aria-labelledby` | `string`                           |                | Names the book by another element's id                                                                                                    |
 | `onChange`        | `(state: SketchbookState) => void` |                | Called once the book is first laid out, after each move or drag lands, and when the layout or the number of pages changes                 |
 | `className`       | `string`                           |                | Added to the book's root (which has the class `sb`)                                                                                       |
 | `style`           | `CSSProperties`                    |                | The root's style: the place to set [CSS variables](#styling)                                                                              |
 | `ref`             | `Ref<SketchbookHandle>`            |                | The book's moves (see [Handle](#handle))                                                                                                  |
+
+### Right-to-left books
+
+For a book in Arabic, Hebrew or another language read from right to left, pass `dir="rtl"`:
+
+```tsx
+<Sketchbook dir="rtl" pages={pages} cover={cover} />
+```
+
+The spine is on the right of the front cover, page 1 is on the left of the inside cover, and the
+pages turn from left to right. Everything given by side in [Interaction](#interaction) swaps with
+it: ← and the left page go forward, → and the right page go back. `pages`, the handle and the
+state stay in reading order.
+
+The book is drawn mirrored, its light from the top right, and what you put on its pages and boards
+is mirrored back, so your text and pictures read as usual. They sit in a box of their own that
+fills the page or the board. The book doesn't read `dir` from the page around it: pass it yourself.
 
 ## Handle
 
@@ -203,15 +221,15 @@ The `ref` gives you the book's moves. Each returns a promise.
 
 `onChange` and `handle.state` give a `SketchbookState`:
 
-| Field     | Type                        | What it says                                                                           |
-| --------- | --------------------------- | -------------------------------------------------------------------------------------- |
-| `closed`  | `"front" \| "back" \| null` | The board showing while the book is closed, or `null` when it's open                   |
-| `pages`   | `number[]`                  | The pages showing (0-based), left to right. A board's inside or a blank page isn't one |
-| `inside`  | `"front" \| "back" \| null` | The board whose inside is read when no page is, else `null`                            |
-| `total`   | `number`                    | How many pages the book has                                                            |
-| `layout`  | `"spread" \| "single"`      | Two pages side by side, or one at a time                                               |
-| `canPrev` | `boolean`                   | Whether `prev()` has somewhere to go (false closed on the front)                       |
-| `canNext` | `boolean`                   | Whether `next()` has somewhere to go (false closed on the back)                        |
+| Field     | Type                        | What it says                                                                              |
+| --------- | --------------------------- | ----------------------------------------------------------------------------------------- |
+| `closed`  | `"front" \| "back" \| null` | The board showing while the book is closed, or `null` when it's open                      |
+| `pages`   | `number[]`                  | The pages showing (0-based), in reading order. A board's inside or a blank page isn't one |
+| `inside`  | `"front" \| "back" \| null` | The board whose inside is read when no page is, else `null`                               |
+| `total`   | `number`                    | How many pages the book has                                                               |
+| `layout`  | `"spread" \| "single"`      | Two pages side by side, or one at a time                                                  |
+| `canPrev` | `boolean`                   | Whether `prev()` has somewhere to go (false closed on the front)                          |
+| `canNext` | `boolean`                   | Whether `next()` has somewhere to go (false closed on the back)                           |
 
 ## Your own controls
 
@@ -359,7 +377,8 @@ the page by where it landed (the right page forward, the left page back; on one 
 `singleTapZone` back). A swipe longer than `swipe` turns it too: left or up forward, right or down
 back.
 
-**With the keyboard,** on the focused book: ← and → step back and forward; Home goes to the first
+**With the keyboard,** on the focused book: ← and → step back and forward (the other way round in
+a [right-to-left book](#right-to-left-books)); Home goes to the first
 open position, End to the last. Keys with a modifier are left alone. So are keys pressed in a field
 or a widget with its own arrow keys (a slider, tabs, a listbox…) inside a page.
 
@@ -429,13 +448,13 @@ since when they work:
 | ------------------------------------------------------ | ------------- | ------- | ------------ | ------------------------------------------------------------------------------- |
 | `inert`                                                | 102           | 112     | 15.5         | Hidden pages can be reached with Tab                                            |
 | `overflow: clip`                                       | 90            | 81      | 16           | A turning page, or a two-page book closed on its back, can bring up a scrollbar |
+| `scale` (right-to-left books only)                     | 104           | 72      | 14.1         | A right-to-left book is drawn left to right, but turned the other way           |
 | `@property` (the edges' easing)                        | 85            | 128     | 16.4         | The page block's edges change thickness without easing                          |
 | `Object.hasOwn`, `:is()`, `inset`                      | 93            | 92      | 15.4         | The book doesn't work                                                           |
 | `clip-path: polygon()`, Pointer Events, ResizeObserver | 64            | 69      | 13.1         | The book doesn't work                                                           |
 
 ## Known limits
 
-- **Left to right only.** Right-to-left books aren't supported yet.
 - **Uncontrolled.** There's no `page` prop: start with `defaultPage`, move with the handle, listen
   with `onChange`.
 - **Flat text on the fold.** The page's content stays flat on the rolled band and the flap; only the

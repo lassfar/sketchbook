@@ -6,7 +6,7 @@ import type { Board, Layout } from "../core/types";
 export interface SketchbookState {
   /** The board showing while the book is closed, or null when it's open. */
   readonly closed: Board | null;
-  /** The pages showing (0-based), left to right. A board's inside or a blank page isn't one. */
+  /** The pages showing (0-based), in reading order. A board's inside or a blank page isn't one. */
   readonly pages: readonly number[];
   /**
    * The board whose inside is what's read when no page is: one page at a time on the inside
@@ -65,9 +65,9 @@ export interface SketchbookProps {
   readonly pages: readonly ReactNode[];
   /** The front board's outside. */
   readonly cover?: ReactNode;
-  /** The front board's inside: left of the first spread, or one page at a time before page 1. */
+  /** The front board's inside: beside the first page, or one page at a time before page 1. */
   readonly insideCover?: ReactNode;
-  /** The back board's inside: right of the last spread, or one page at a time after the last page. */
+  /** The back board's inside: beside the last page, or one page at a time after the last page. */
   readonly insideBackCover?: ReactNode;
   /** The back board's outside. */
   readonly backCover?: ReactNode;
@@ -100,6 +100,12 @@ export interface SketchbookProps {
   /** The feel: durations, thresholds and sizes, any of the core's `Settings`. */
   readonly settings?: Partial<Settings>;
   readonly labels?: SketchbookLabels;
+  /**
+   * The reading direction. `"rtl"`: a right-to-left book, as in Arabic or Hebrew. Its spine is on
+   * the right, its pages turn from left to right and ← goes forward. It's the element's `dir` too,
+   * so what's on the pages reads that way. Default: left to right.
+   */
+  readonly dir?: "ltr" | "rtl";
   /** Names the book (instead of `labels.book`). */
   readonly "aria-label"?: string;
   /** Names the book by another element's id. */

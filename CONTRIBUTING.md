@@ -18,8 +18,7 @@ say which.
 ## Suggesting a change
 
 Open an issue first for anything larger than a fix, so we can agree on the shape before you write
-it. The README's [known limits](README.md#known-limits) (right-to-left books, a controlled
-mode…) are good places to start.
+it. The README's [known limits](README.md#known-limits) (a controlled mode…) are good places to start.
 
 ## Setting up
 
