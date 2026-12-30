@@ -32,7 +32,7 @@ your hand, and turns. A sketchbook for the web: a React component, built on a fr
   own.
 - **For everyone.** Keyboard, screen readers, touch, and reduced motion (every move becomes a
   short fade).
-- **Small and free-standing.** No dependencies, about 12 kB with the React component (brotli). A
+- **Small and free-standing.** No dependencies, about 12.5 kB with the React component (brotli). A
   framework-free core, and a React component built on it. Plain CSS, tuned with variables. Works
   with server rendering.
 
@@ -144,6 +144,10 @@ book slides across: they face each other, so no paper turns.
 **Only what's on screen is mounted:** the pages showing and the ones turning. A page's own React
 state is lost when it leaves the screen. Keep state that must last in your app.
 
+**Pages that load late** (`React.lazy`, `use`): put a `<Suspense>` inside each page, so only that
+page waits. With one around the book, the fallback takes the place of the whole book, and the move
+goes on once the page is there (in development, React's Strict Mode drops that move).
+
 **Page content** fills a box the size of the page, clipped at its edges (`overflow: hidden`).
 Place it with `position: absolute; inset: 0` (as above) or `height: 100%`. The board faces work
 the same way; the insides are already inset by the board's turn-in (`--sb-turn-in`).
@@ -169,7 +173,7 @@ the same way; the insides are already inset by the board's turn-in (`--sb-turn-i
 | `labels`          | `SketchbookLabels`                 |                | The words read to assistive technology (see [Accessibility](#accessibility))                                                              |
 | `aria-label`      | `string`                           |                | Names the book (default "Book")                                                                                                           |
 | `aria-labelledby` | `string`                           |                | Names the book by another element's id                                                                                                    |
-| `onChange`        | `(state: SketchbookState) => void` |                | Called once the book is first laid out, after each move or drag lands, and when the layout or the number of pages changes                 |
+| `onChange`        | `(state: SketchbookState) => void` |                | Called on first layout, after each move or drag lands, when the layout or page count changes, or an `<Activity>` shows it at a new place  |
 | `className`       | `string`                           |                | Added to the book's root (which has the class `sb`)                                                                                       |
 | `style`           | `CSSProperties`                    |                | The root's style: the place to set [CSS variables](#styling)                                                                              |
 | `ref`             | `Ref<SketchbookHandle>`            |                | The book's moves (see [Handle](#handle))                                                                                                  |
@@ -368,9 +372,9 @@ toolbar, a grid) changes nothing. In a web component, a field is seen if its sha
 
 **Controls inside a page** keep their presses: links, buttons, form fields, labels, `<summary>`,
 media, scrollbars, and anything with a `role`, a `tabindex`, `contenteditable` or
-`draggable="true"`. Mark any other element with `data-sb-no-drag` to keep its presses too. Don't put
-a `role` or a `tabindex` on a page's own wrapper: every press on that page would then be its own,
-and the page couldn't be pulled.
+`draggable="true"`, in a web component too if its shadow root is open. Mark any other element with
+`data-sb-no-drag` to keep its presses too. Don't put a `role` or a `tabindex` on a page's own
+wrapper: every press on that page would then be its own, and the page couldn't be pulled.
 
 ## Accessibility
 
@@ -383,8 +387,8 @@ and the page couldn't be pulled.
   "Pages 3–4 of 12", "Page 7 of 12", "Inside back cover", "Back cover". It stays silent on load and
   on a layout change.
 - When a move starts, focus inside a page or a board moves onto the book, so it's never lost with
-  a face that goes away. The same when you take away the page that has it. The book never takes it
-  from a field outside.
+  a face that goes away. The same when a new number of pages or a new layout takes its page away.
+  The book never takes it from a field outside.
 - In forced-colours mode, the pages and boards keep a border.
 
 For a book in another language, pass `labels`:

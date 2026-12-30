@@ -2,12 +2,15 @@ import { useSyncExternalStore } from "react";
 
 const QUERY = "(prefers-reduced-motion: reduce)";
 
+/** The device's setting; none in a test's DOM (jsdom has no `matchMedia`). */
+const media = (): MediaQueryList | undefined => window.matchMedia?.(QUERY);
+
 const subscribe = (onChange: () => void) => {
-  const list = window.matchMedia(QUERY);
-  list.addEventListener("change", onChange);
-  return () => list.removeEventListener("change", onChange);
+  const list = media();
+  list?.addEventListener("change", onChange);
+  return () => list?.removeEventListener("change", onChange);
 };
-const read = () => window.matchMedia(QUERY).matches;
+const read = () => !!media()?.matches;
 /** On the server there's no device setting: motion, until the page hydrates. */
 const readOnServer = () => false;
 

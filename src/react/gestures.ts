@@ -42,8 +42,8 @@ export interface GestureContext {
 
 /** Presses on these stay theirs: a link, a button or any control on a page works as usual. */
 const OWN_PRESS =
-  "a,button,input,select,textarea,label,summary,audio,video,[href],[role],[tabindex]," +
-  "[contenteditable],[draggable=true],[data-sb-no-drag]";
+  "input,textarea,select,audio,video,[contenteditable],a,button,label,summary,[href],[role]," +
+  "[tabindex],[draggable=true],[data-sb-no-drag]";
 
 /** A speed older than this, in ms, is forgotten: the hand paused before letting go. */
 const STILL_MS = 100;
@@ -99,7 +99,7 @@ type Peek = {
   readonly corner: Corner;
   readonly dir: Direction;
   /** The box that scrolls where it lifts, if any: the corner may cover its scrollbar. */
-  readonly box: Element | null;
+  readonly box: EventTarget | undefined;
   p: Point;
   /** Lying back down (the pointer left its corner). */
   leaving: boolean;
@@ -207,7 +207,7 @@ export function attachGestures(el: HTMLElement, ctx: GestureContext): () => void
     move: TurnMove,
     corner: Corner,
     dir: Direction,
-    box: Element | null,
+    box: EventTarget | undefined,
   ) => {
     if (!lease.live) return;
     const page = sizes().page;
@@ -262,14 +262,18 @@ export function attachGestures(el: HTMLElement, ctx: GestureContext): () => void
     );
   };
   /** The same for what is under the pointer, or under the corner that a peek lifted over it. */
-  const onScrollbar = (e: PointerEvent) => onBar(e, e.target) || onBar(e, peek?.box);
+  const onScrollbar = (e: PointerEvent) => onBar(e, e.composedPath()[0]) || onBar(e, peek?.box);
+
+  /**
+   * The first element under the pointer that passes `test`, or the book. Looked for on the event's
+   * path, so one in a web component counts, and what holds the book doesn't.
+   */
+  const under = (e: PointerEvent, test: (t: Element) => boolean) =>
+    e.composedPath().find((t) => t === el || (t instanceof Element && test(t)));
 
   /** The box that scrolls under the pointer, if any. */
-  const boxUnder = (e: PointerEvent) => {
-    let t = e.target as Element | null;
-    while (t && t !== el && !scrolls(t, "Height") && !scrolls(t, "Width")) t = t.parentElement;
-    return t;
-  };
+  const boxUnder = (e: PointerEvent) =>
+    under(e, (t) => scrolls(t, "Height") || scrolls(t, "Width"));
 
   const hover = (e: PointerEvent) => {
     const book = ctx.book();
@@ -461,13 +465,9 @@ export function attachGestures(el: HTMLElement, ctx: GestureContext): () => void
 
   // ---- the pointer ----
 
-  /** A press on a page's own control (looked for inside the book only), or on its scrollbar. */
-  const ownPress = (e: PointerEvent) => {
-    const t = e.target;
-    if (!(t instanceof Element)) return false;
-    const own = t.closest(OWN_PRESS);
-    return (!!own && own !== el && el.contains(own)) || onScrollbar(e);
-  };
+  /** A press on a page's own control, or on its scrollbar. */
+  const ownPress = (e: PointerEvent) =>
+    under(e, (t) => t.matches(OWN_PRESS)) !== el || onScrollbar(e);
 
   /** The lease for a new drag: the peek's (taken over), or a fresh hold. */
   const take = (): Lease | null => {
@@ -633,6 +633,7 @@ export function attachGestures(el: HTMLElement, ctx: GestureContext): () => void
     el.removeEventListener("pointerup", up);
     el.removeEventListener("pointercancel", up);
     el.removeEventListener("pointerleave", leave);
+    dragging(false);
     active?.lease.release();
     peek?.lease.release();
     active = null;

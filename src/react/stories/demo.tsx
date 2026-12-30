@@ -135,7 +135,7 @@ export function DemoBook(props: SketchbookProps): ReactElement {
         {...props}
         ref={book}
         onChange={(s) => {
-          setState(s);
+          setState(book.current!.state); // the same: the handle is there whenever the book tells
           props.onChange?.(s);
         }}
       />

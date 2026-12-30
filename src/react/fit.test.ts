@@ -115,6 +115,12 @@ describe("steadyBox", () => {
     expect(steadyBox(after(narrow, 400, wide, 0), wide, 900)).toBe(wide);
   });
 
+  it("treats a flip wider than a scrollbar as a resize, however quick", () => {
+    const small = { width: 600, height: 700 };
+    expect(steadyBox(after(small, 16, wide, 0), wide, 32)).toBe(wide);
+    expect(steadyBox(after(wide, 16, small, 0), small, 32)).toBe(small);
+  });
+
   it("leaves a repeated measure as it is", () => {
     expect(steadyBox(after(wide, 16, narrow, 0), wide, 32)).toBe(wide);
   });

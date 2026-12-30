@@ -99,6 +99,8 @@ export interface Measures {
 
 /** A measure brought back this soon after the one before last is a flip, not a resize. */
 const FLIP_MS = 250;
+/** …and by no more than a scrollbar's width, in pixels (17 at most, with room for a zoom). */
+const FLIP_PX = 40;
 
 /**
  * The box to fit for a new measure (`at`: its time in ms). A book whose height brings up a
@@ -106,13 +108,12 @@ const FLIP_MS = 250;
  * shorter, the scrollbar goes, the box widens, it refits taller, and so on, every frame. When a
  * measure brings back the one before last that quickly, the narrower of the two is kept: it
  * fits with the scrollbar showing, so nothing moves and the loop ends. A slow return (a sidebar
- * opened and closed) is a real resize.
+ * opened and closed), or one wider than a scrollbar, is a real resize.
  */
 export function steadyBox(m: Measures, box: Size, at: number): Size {
   const { last, before } = m;
   const same = (a: Size, b: Size) => a.width === b.width && a.height === b.height;
-  if (!last || !before || !same(box, before) || same(box, last) || at - m.beforeAt > FLIP_MS) {
-    return box;
-  }
-  return last.width < box.width ? last : box;
+  if (!last || !before || !same(box, before) || at - m.beforeAt > FLIP_MS) return box;
+  const wider = box.width - last.width;
+  return wider > 0 && wider <= FLIP_PX ? last : box;
 }
