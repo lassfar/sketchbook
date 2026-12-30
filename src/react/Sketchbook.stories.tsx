@@ -82,13 +82,16 @@ const expectNoLoadMove = async (canvasElement: HTMLElement) => {
   await expect(seen.filter((t) => t !== "sb:opacity")).toEqual([]);
 };
 
-const key = (root: HTMLElement, name: string) =>
-  root.dispatchEvent(new KeyboardEvent("keydown", { key: name, bubbles: true }));
+/** Presses a key on an element; true if the book left it alone. */
+const key = (el: Element, name: string) =>
+  el.dispatchEvent(
+    new KeyboardEvent("keydown", { key: name, bubbles: true, cancelable: true, composed: true }),
+  );
 
-/** A pointer event on the book at (x, y) from its top-left corner. */
-const pointer = (book: HTMLElement, type: string, x: number, y: number, pointerType = "mouse") => {
-  const r = book.getBoundingClientRect();
-  book.dispatchEvent(
+/** A pointer event on the book, or on something in it, at (x, y) from its top-left corner. */
+const pointer = (el: HTMLElement, type: string, x: number, y: number, pointerType = "mouse") => {
+  const r = el.getBoundingClientRect();
+  el.dispatchEvent(
     new PointerEvent(type, {
       bubbles: true,
       pointerId: 1,
@@ -118,6 +121,11 @@ export const Default: Story = {
     await expect(
       book.offsetHeight + parseFloat(marginTop) + parseFloat(marginBottom),
     ).toBeLessThanOrEqual(document.documentElement.clientHeight);
+    // The empty half beside it isn't the book's: a click there reaches the page around.
+    const { left, top, width } = book.getBoundingClientRect();
+    const under = (x: number) => document.elementFromPoint(left + width * x, top + 60)!;
+    await expect(book.contains(under(0.75))).toBe(true);
+    await expect(book.contains(under(0.25))).toBe(false);
     // Things a project's code appends to the cover, after the book's shading, and to its board:
     // not the book's.
     const added = [".sb-board--front .sb-side--outside", ".sb-board--front"].map((place) => {
@@ -236,7 +244,7 @@ export const StatusThrows: Story = {
 
 /** One page at a time, as on a phone: a page turns over toward the spine, the previous one comes back. Swipe up or down to turn with the finger. */
 export const Single: Story = {
-  args: { layout: "single", defaultPage: 2 },
+  args: { layout: "single", defaultPage: 2, maxPageWidth: 240 },
   beforeEach: watchLoad,
   play: async (context) => {
     const { root, book, line, status } = parts(context);
@@ -245,6 +253,11 @@ export const Single: Story = {
     // The back board lies under the page, its edge around it, as on two pages.
     const backInside = book.querySelector<HTMLElement>(".sb-board--back .sb-side--inside")!;
     await expect(getComputedStyle(backInside).visibility).toBe("visible");
+    // The open front board, out of view beside the page, isn't there for the pointer either.
+    const page = book.getBoundingClientRect();
+    const under = (x: number) => document.elementFromPoint(x, page.top + 60)!;
+    await expect(book.contains(under(page.left + 30))).toBe(true);
+    await expect(under(page.left - 30)).toBe(root);
     root.focus();
     key(root, "ArrowRight");
     await waitFor(() => expect(status).toHaveTextContent("Page 4 of 12"), SETTLED);
@@ -278,6 +291,16 @@ export const Single: Story = {
     await waitFor(() => expect(status).toHaveTextContent("Inside front cover"), SETTLED);
     await expect(added.getAttribute("style")).toBe("color: red;");
     added.remove();
+
+    // Beside the back board's inside, the last page shows: a press on it goes back to it.
+    key(root, "End");
+    await waitFor(() => expect(status).toHaveTextContent("Inside back cover"), SETTLED);
+    const last = under(page.left - 30) as HTMLElement;
+    await expect(book.contains(last)).toBe(true);
+    const box = last.getBoundingClientRect();
+    pointer(last, "pointerdown", page.left - 30 - box.left, 60);
+    pointer(last, "pointerup", page.left - 30 - box.left, 60);
+    await waitFor(() => expect(status).toHaveTextContent("Page 12 of 12"), SETTLED);
   },
 };
 
@@ -368,6 +391,32 @@ export const Drag: Story = {
     ink.remove();
     added.remove();
 
+    // Pulled straight up, it's a pull too, not a press: it falls back.
+    pointer(book, "pointerdown", width - 20, height - 20);
+    for (let i = 1; i <= 6; i++) {
+      await wait(30);
+      pointer(book, "pointermove", width - 20, height - 20 - i * 20);
+    }
+    pointer(book, "pointerup", width - 20, height - 140);
+    await wait(900);
+    await expect(line).toHaveTextContent("Page 4–5 of 12");
+
+    // A quick move, then a pause before letting go short of the spine: not a flick, it falls back.
+    // Nor when the hand twitches as it lets go.
+    for (const twitch of [0, 1]) {
+      pointer(book, "pointerdown", width - 4, height - 4);
+      for (let i = 1; i <= 4; i++) {
+        await wait(16);
+        pointer(book, "pointermove", width - 4 - (i * width * 0.25) / 4, height - 10);
+      }
+      await wait(300);
+      const x = width * 0.75 - 4 - twitch;
+      if (twitch) pointer(book, "pointermove", x, height - 10);
+      pointer(book, "pointerup", x, height - 10);
+      await wait(900);
+      await expect(line).toHaveTextContent("Page 4–5 of 12");
+    }
+
     // Pulled across to the left page: it turns.
     pointer(book, "pointerdown", width - 4, height - 4);
     for (let i = 1; i <= 20; i++)
@@ -426,6 +475,11 @@ export const Peek: Story = {
 
     hover(book, width - 6, height - 6);
     await waitFor(() => expect(book).toHaveAttribute("data-peek"), SETTLED);
+    // The pointer is still on the book where the corner lifted, so it stays up.
+    await wait(400);
+    const { left, top } = book.getBoundingClientRect();
+    const under = document.elementFromPoint(left + width - 6, top + height - 6);
+    await expect(book.contains(under)).toBe(true);
     // The page underneath and the flap can't be seen, so they can't take the focus.
     const button = (place: string) =>
       pages.querySelector<HTMLButtonElement>(`.sb-face[data-place="${place}"] button`)!;
@@ -562,5 +616,166 @@ export const InAScrollingBox: Story = {
     await waitFor(() => expect(root).not.toHaveAttribute("data-gliding"), SETTLED);
     await expect(box.scrollWidth).toBe(box.clientWidth);
     watch.disconnect();
+  },
+};
+
+/** Scaled down by the project (a preview): presses and pulls land where the pointer is. */
+export const Scaled: Story = {
+  args: { defaultPage: 4 },
+  decorators: [
+    (Story) => (
+      <div style={{ transform: "scale(0.5)", transformOrigin: "0 0" }}>
+        <Story />
+      </div>
+    ),
+  ],
+  play: async (context) => {
+    const { book, line, status } = parts(context);
+    await waitFor(() => expect(line).toHaveTextContent("Page 4–5 of 12"), SETTLED);
+    const { width, height } = book.getBoundingClientRect();
+    // A press on the right page.
+    pointer(book, "pointerdown", width * 0.95, height * 0.5);
+    pointer(book, "pointerup", width * 0.95, height * 0.5);
+    await waitFor(() => expect(status).toHaveTextContent("Pages 6–7 of 12"), SETTLED);
+    // The left page's corner pulled across.
+    pointer(book, "pointerdown", 4, height - 4);
+    for (let i = 1; i <= 20; i++)
+      pointer(book, "pointermove", 4 + (i * width * 0.7) / 20, height - 6);
+    pointer(book, "pointerup", 4 + width * 0.7, height - 6);
+    await waitFor(() => expect(status).toHaveTextContent("Pages 4–5 of 12"), SETTLED);
+  },
+};
+
+/** Four plain pictures, each the size of its page. */
+const photos = ["teal", "gold", "coral", "plum"].map((colour, i) => (
+  <img
+    key={colour}
+    alt={`Photo ${i + 1}`}
+    src={`data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" width="4" height="6"><rect width="4" height="6" fill="${colour}"/></svg>`}
+    style={{ width: "100%", height: "100%", objectFit: "cover" }}
+  />
+));
+
+/** Pages that are pictures: pulled as any page, the browser doesn't drag the picture away instead. */
+export const Photos: Story = {
+  args: { pageCount: 4, defaultPage: 2 },
+  render: ({ pageCount, ...props }) => <DemoBook {...props} pages={photos.slice(0, pageCount)} />,
+  play: async (context) => {
+    const { book, line, status } = parts(context);
+    await waitFor(() => expect(line).toHaveTextContent("Page 2–3 of 4"), SETTLED);
+    const photo = context.canvas.getByAltText("Photo 3");
+    const { width, height } = photo.getBoundingClientRect();
+    /** What the browser asks before it drags a picture; true if it may. */
+    const mayDrag = () =>
+      photo.dispatchEvent(new DragEvent("dragstart", { bubbles: true, cancelable: true }));
+    // No press on the book: not its business.
+    await expect(mayDrag()).toBe(true);
+    pointer(photo, "pointerdown", width - 4, height - 4);
+    await expect(mayDrag()).toBe(false);
+    for (let i = 1; i <= 20; i++)
+      pointer(book, "pointermove", width * 2 - 4 - (i * width * 1.4) / 20, height - 10);
+    pointer(book, "pointerup", width * 0.6, height - 10);
+    await waitFor(() => expect(status).toHaveTextContent("Page 4 of 4"), SETTLED);
+  },
+};
+
+/** Two pages with a long text to scroll, in a border. */
+const longTexts = ["left", "right"].map((name) => (
+  <div
+    key={name}
+    data-testid={name}
+    style={{
+      boxSizing: "border-box",
+      height: "100%",
+      overflowY: "auto",
+      border: "12px solid transparent",
+    }}
+  >
+    <p style={{ height: 3000, margin: 24, color: "#2a2622" }}>
+      A long text, with <a href="#note">a note</a>.
+    </p>
+  </div>
+));
+
+/** Pages that scroll: a press on a scrollbar scrolls, and never turns the page; a press on the text does. */
+export const Scrolling: Story = {
+  args: { pageCount: 4, defaultPage: 2 },
+  render: ({ pageCount, ...props }) => {
+    const pages = demoPages(pageCount);
+    return <DemoBook {...props} pages={[pages[0], ...longTexts, ...pages.slice(3)]} />;
+  },
+  play: async (context) => {
+    const { root, book, line, status } = parts(context);
+    await waitFor(() => expect(line).toHaveTextContent("Page 2–3 of 4"), SETTLED);
+    const left = context.canvas.getByTestId("left");
+    const right = context.canvas.getByTestId("right");
+    const { width } = right.getBoundingClientRect();
+
+    // On a scrollbar at the page's outer edge: one that takes room, 15 px wide, then one that lies on
+    // the text and takes none; on the right, then on the left. The tests' browser draws none: the box
+    // is made to say so.
+    for (const bar of [15, 0])
+      for (const box of [right, left]) {
+        const onLeft = box === left;
+        const from = (edge: number) => (onLeft ? edge : width - edge);
+        box.style.direction = onLeft ? "rtl" : "";
+        Object.defineProperties(box, {
+          clientLeft: { configurable: true, value: 12 + (onLeft ? bar : 0) },
+          clientWidth: { configurable: true, value: box.offsetWidth - 24 - bar },
+        });
+        // Its corner doesn't lift under the mouse: it would cover the bar.
+        hover(box, from(20), 20);
+        await wait(100);
+        await expect(book).not.toHaveAttribute("data-peek");
+        pointer(box, "pointerdown", from(20), 20);
+        await expect(book).not.toHaveAttribute("data-dragging");
+        pointer(box, "pointermove", from(20), 120);
+        pointer(box, "pointerup", from(20), 120);
+        await wait(100);
+        await expect(book).not.toHaveAttribute("data-turning");
+        // Nor does a corner lifted from beside the bar keep it covered: what's under the pointer
+        // there is the book, no more the box.
+        hover(box, from(6), 20);
+        await waitFor(() => expect(book).toHaveAttribute("data-peek"), SETTLED);
+        const x = box.getBoundingClientRect().left - book.getBoundingClientRect().left + from(20);
+        pointer(book, "pointerdown", x, 20);
+        await expect(book).not.toHaveAttribute("data-dragging");
+        pointer(book, "pointerup", x, 20);
+        hover(book, x, 20);
+        await waitFor(() => expect(book).not.toHaveAttribute("data-turning"), SETTLED);
+        // Just beside it, the page is the book's. Let go elsewhere with no move told: not a press.
+        pointer(box, "pointerdown", from(32), 40);
+        await expect(book).toHaveAttribute("data-dragging");
+        pointer(box, "pointerup", from(32), 100);
+        await waitFor(() => expect(book).not.toHaveAttribute("data-turning"), SETTLED);
+      }
+    await wait(900);
+    await expect(line).toHaveTextContent("Page 2–3 of 4");
+    await expect(status).toBeEmptyDOMElement();
+    // A finger has no such bar to hold: a tap there turns the page.
+    pointer(right, "pointerdown", width - 20, 40, "touch");
+    pointer(right, "pointerup", width - 20, 40, "touch");
+    for (const box of [right, left]) {
+      Reflect.deleteProperty(box, "clientLeft");
+      Reflect.deleteProperty(box, "clientWidth");
+      box.style.direction = "";
+    }
+    await waitFor(() => expect(status).toHaveTextContent("Page 4 of 4"), SETTLED);
+    key(root, "ArrowLeft");
+    await waitFor(() => expect(status).toHaveTextContent("Pages 2–3 of 4"), SETTLED);
+
+    // On the box's border: the book's. Then back, and on the text itself.
+    const again = context.canvas.getByTestId("right");
+    pointer(again, "pointerdown", width - 6, 40);
+    pointer(again, "pointerup", width - 6, 40);
+    await waitFor(() => expect(status).toHaveTextContent("Page 4 of 4"), SETTLED);
+    key(root, "ArrowLeft");
+    await waitFor(() => expect(status).toHaveTextContent("Pages 2–3 of 4"), SETTLED);
+    const text = context.canvas.getByTestId("left").querySelector("p")!;
+    pointer(text, "pointerdown", 4, 100);
+    pointer(text, "pointerup", 4, 100);
+    await waitFor(() => expect(status).toHaveTextContent("Page 1 of 4"), SETTLED);
+    key(root, "ArrowRight");
+    await waitFor(() => expect(status).toHaveTextContent("Pages 2–3 of 4"), SETTLED);
   },
 };

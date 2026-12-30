@@ -20,8 +20,8 @@ export function easeOut(x: number): number {
 
 /**
  * The pulled corner `k` of the way (0…1) from `from` to `to`. With a `lift`, it rises on an
- * arc that far into the page (a clicked turn), eased in and out (sine); without, it eases out. The
- * result is always clamped, so the paper stays on the spine.
+ * arc that far into the page (a clicked turn; 0 is a flat one), eased in and out (sine); without,
+ * it eases out. The result is always clamped, so the paper stays on the spine.
  */
 export function cornerAt(
   k: number,
@@ -29,8 +29,8 @@ export function cornerAt(
   to: Point,
   path: { readonly corner: Corner; readonly size: Size; readonly lift?: number },
 ): Point {
-  const lift = path.lift ?? 0;
-  const e = lift ? easeInOutSine(k) : easeOut(k);
+  const { lift } = path;
+  const e = lift === undefined ? easeOut(k) : easeInOutSine(k);
   const p = { x: from.x + (to.x - from.x) * e, y: from.y + (to.y - from.y) * e };
   if (lift) p.y += (path.corner === "top" ? 1 : -1) * lift * Math.sin(Math.PI * Math.pow(k, 0.85));
   return clampCorner(p, path.corner, path.size);

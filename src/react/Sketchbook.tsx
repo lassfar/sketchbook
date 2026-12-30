@@ -769,6 +769,7 @@ export function Sketchbook(props: SketchbookProps): ReactElement {
         data-closed={shownClosed ? "" : undefined}
         data-swinging={swing?.board}
         data-front-inside={frontInside ? "" : undefined}
+        data-back-inside={sides.backInside ? "" : undefined}
         data-sliding={slide ? "" : undefined}
         data-turning={turn ? "" : undefined}
         data-peek={peek ? "" : undefined}

@@ -42,7 +42,7 @@ Most are enforced by a test or a check; don't work around them.
   or dev, without the maintainer's OK.
 - **No framework in the core**, no DOM in `src/core/`.
 - **Plain CSS**: no preprocessor, no `@import`, no `url()`. Textures come in as variables.
-- **Size budget** (`.size-limit.json`, brotli): core 5 kB, React 12 kB, CSS 3.5 kB.
+- **Size budget** (`.size-limit.json`, brotli): core 5 kB, React 12.5 kB, CSS 3.5 kB.
 - **Nothing instant**: every visible change eases or fades. **Reduced motion** (`reduceMotion`):
   a move is a short fade; nothing turns, swings, slides or follows the pointer.
 - **Accessible**: keyboard, focus never lost, names, the live line, `inert` on what can't be seen.

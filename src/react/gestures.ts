@@ -45,6 +45,12 @@ const OWN_PRESS =
   "a,button,input,select,textarea,label,summary,audio,video,[href],[role],[tabindex]," +
   "[contenteditable],[draggable=true],[data-sb-no-drag]";
 
+/** A speed older than this, in ms, is forgotten: the hand paused before letting go. */
+const STILL_MS = 100;
+
+/** The width, in px, given to a scrollbar that lies on the content: no browser tells it. */
+const OVERLAY_BAR = 16;
+
 type Press = {
   readonly id: number;
   readonly x0: number;
@@ -70,6 +76,7 @@ type Drag = {
   lastT: number;
   velocity: number;
   readonly x0: number;
+  readonly y0: number;
 };
 
 type Swipe = {
@@ -91,12 +98,19 @@ type Peek = {
   readonly move: TurnMove;
   readonly corner: Corner;
   readonly dir: Direction;
+  /** The box that scrolls where it lifts, if any: the corner may cover its scrollbar. */
+  readonly box: Element | null;
   p: Point;
   /** Lying back down (the pointer left its corner). */
   leaving: boolean;
   /** Its hold went on to a drag or another corner's peek: it must not land or release. */
   taken: boolean;
 };
+
+/** Whether `el` has more to show along an axis, and lets the reader scroll it. */
+export const scrolls = (el: Element, axis: "Width" | "Height"): boolean =>
+  el[`scroll${axis}`] > el[`client${axis}`] &&
+  /auto|scroll/.test(getComputedStyle(el)[axis === "Width" ? "overflowX" : "overflowY"]);
 
 /** Attaches the gestures to the book element; returns the detach. */
 export function attachGestures(el: HTMLElement, ctx: GestureContext): () => void {
@@ -106,14 +120,19 @@ export function attachGestures(el: HTMLElement, ctx: GestureContext): () => void
   let peek: Peek | null = null;
 
   const sizes = () => stage.size();
-  const rect = () => el.getBoundingClientRect();
   const single = () => ctx.book().layout === "single";
-  const sideOf = (clientX: number): Direction =>
-    single() || clientX - rect().left > sizes().spineX ? 1 : -1;
+  /** A point of the window in an element's own pixels: a parent may scale or zoom the book. */
+  const local = (x: number, y: number, of = el): Point & { readonly scale: number } => {
+    const r = of.getBoundingClientRect();
+    const scale = r.width / of.offsetWidth || 1;
+    return { x: (x - r.left) / scale, y: (y - r.top) / scale, scale };
+  };
+  const sideOf = (e: PointerEvent): Direction =>
+    single() || local(e.clientX, e.clientY).x > sizes().spineX ? 1 : -1;
   /** A point in the coordinates of the page on `dir`'s side (x from the spine outward). */
-  const pagePoint = (e: PointerEvent, dir: Direction): Point => {
-    const r = rect();
-    return { x: dir * (e.clientX - r.left - sizes().spineX), y: e.clientY - r.top };
+  const pagePoint = (x: number, y: number, dir: Direction): Point => {
+    const p = local(x, y);
+    return { x: dir * (p.x - sizes().spineX), y: p.y };
   };
   const at = () => ctx.player()?.at ?? 0;
   /** The turn a drag or a swipe would play from here, as a move. */
@@ -128,6 +147,10 @@ export function attachGestures(el: HTMLElement, ctx: GestureContext): () => void
     }
   };
 
+  /** The speed so far, or none after a pause: a twitch then isn't a flick. */
+  const speed = (gesture: Drag | Swipe, e: PointerEvent) =>
+    e.timeStamp - gesture.lastT > STILL_MS ? 0 : gesture.velocity;
+
   /** Plays the corner from where it is to `to` along a path, then lands. */
   const finish = async (
     lease: Lease,
@@ -137,7 +160,7 @@ export function attachGestures(el: HTMLElement, ctx: GestureContext): () => void
     to: Point,
     ms: number,
     landAt: number,
-    lift = 0,
+    lift?: number,
   ) => {
     const done = await lease.animate(ms, (k) => {
       const page = sizes().page;
@@ -179,7 +202,13 @@ export function attachGestures(el: HTMLElement, ctx: GestureContext): () => void
     p.lease.release();
   };
 
-  const startPeek = (lease: Lease, move: TurnMove, corner: Corner, dir: Direction) => {
+  const startPeek = (
+    lease: Lease,
+    move: TurnMove,
+    corner: Corner,
+    dir: Direction,
+    box: Element | null,
+  ) => {
     if (!lease.live) return;
     const page = sizes().page;
     const p: Peek = {
@@ -187,6 +216,7 @@ export function attachGestures(el: HTMLElement, ctx: GestureContext): () => void
       move,
       corner,
       dir,
+      box,
       p: cornerRest(corner, page),
       leaving: false,
       taken: false,
@@ -203,14 +233,53 @@ export function attachGestures(el: HTMLElement, ctx: GestureContext): () => void
     });
   };
 
+  /**
+   * Whether the pointer is on a box's own scrollbar, below or on either side. One that lies on the
+   * content takes no room: its place is kept for the mouse (on the left in RTL), as capturing the
+   * pointer would stop the browser's own drag of it.
+   */
+  const onBar = (e: PointerEvent, t: EventTarget | null | undefined) => {
+    if (!(t instanceof HTMLElement)) return false;
+    const tall = scrolls(t, "Height");
+    const wide = scrolls(t, "Width");
+    if (!tall && !wide) return false;
+    const css = getComputedStyle(t);
+    const { x, y } = local(e.clientX, e.clientY, t);
+    const over = e.pointerType === "mouse" && css.scrollbarWidth !== "none" ? OVERLAY_BAR : 0;
+    // Inside the borders, then the content's box. A bar takes the room between them (1 px is rounding).
+    const start = parseFloat(css.borderLeftWidth);
+    const end = t.offsetWidth - parseFloat(css.borderRightWidth);
+    const foot = t.offsetHeight - parseFloat(css.borderBottomWidth);
+    const left = t.clientLeft;
+    const right = left + t.clientWidth;
+    const bottom = t.clientTop + t.clientHeight;
+    const side = end - start - t.clientWidth > 1 ? 0 : over;
+    const rtl = css.direction === "rtl";
+    if (x < start || x >= end || y < t.clientTop || y >= foot) return false;
+    return (
+      (tall && (x < left + (rtl ? side : 0) || x >= right - (rtl ? 0 : side))) ||
+      (wide && y >= bottom - (foot - bottom > 1 ? 0 : over))
+    );
+  };
+  /** The same for what is under the pointer, or under the corner that a peek lifted over it. */
+  const onScrollbar = (e: PointerEvent) => onBar(e, e.target) || onBar(e, peek?.box);
+
+  /** The box that scrolls under the pointer, if any. */
+  const boxUnder = (e: PointerEvent) => {
+    let t = e.target as Element | null;
+    while (t && t !== el && !scrolls(t, "Height") && !scrolls(t, "Width")) t = t.parentElement;
+    return t;
+  };
+
   const hover = (e: PointerEvent) => {
     const book = ctx.book();
     const player = ctx.player();
     if (!player || ctx.reduced() || closedSide(book, player.at)) return;
-    const dir = sideOf(e.clientX);
-    if (single() && dir < 0) return void endPeek(true);
+    const dir = sideOf(e);
     const page = sizes().page;
-    const corner = hoverCorner(pagePoint(e, dir), page, ctx.settings());
+    const corner = onScrollbar(e)
+      ? null
+      : hoverCorner(pagePoint(e.clientX, e.clientY, dir), page, ctx.settings());
     const move = corner ? turnMove(turnAt(book, player.at, single() ? 1 : dir)) : null;
     if (move && corner) {
       if (peek && !peek.leaving && peek.dir === dir && peek.corner === corner) return;
@@ -219,12 +288,12 @@ export function attachGestures(el: HTMLElement, ctx: GestureContext): () => void
         const lease = peek.lease;
         peek.taken = true;
         lease.stop();
-        startPeek(lease, move, corner, dir);
+        startPeek(lease, move, corner, dir, boxUnder(e));
         return;
       }
       if (player.busy) return;
       const lease = player.hold(() => void endPeek(false));
-      if (lease) startPeek(lease, move, corner, dir);
+      if (lease) startPeek(lease, move, corner, dir, boxUnder(e));
     } else if (peek && !peek.leaving) void endPeek(true);
   };
 
@@ -238,7 +307,7 @@ export function attachGestures(el: HTMLElement, ctx: GestureContext): () => void
     corner: Corner,
   ) => {
     const page = sizes().page;
-    const q = pagePoint(e, from.side);
+    const q = pagePoint(e.clientX, e.clientY, from.side);
     // Mounted again even from a peek of the same turn (no face remounts): now it's a move.
     const mounted = stage.begin(move);
     peek = null;
@@ -257,6 +326,7 @@ export function attachGestures(el: HTMLElement, ctx: GestureContext): () => void
       lastT: e.timeStamp,
       velocity: 0,
       x0: from.x0,
+      y0: from.y0,
     };
     active = drag;
     dragging(true);
@@ -268,10 +338,10 @@ export function attachGestures(el: HTMLElement, ctx: GestureContext): () => void
   const moveDrag = (drag: Drag, e: PointerEvent) => {
     const page = sizes().page;
     const settings = ctx.settings();
-    const q = pagePoint(e, drag.dir);
-    if (hasMoved(e.clientX - drag.x0, settings)) drag.moved = true;
+    const q = pagePoint(e.clientX, e.clientY, drag.dir);
+    if (hasMoved(e.clientX - drag.x0, e.clientY - drag.y0, settings)) drag.moved = true;
     drag.velocity = smoothVelocity(
-      drag.velocity,
+      speed(drag, e),
       drag.dir * (e.clientX - drag.lastX),
       e.timeStamp - drag.lastT,
     );
@@ -359,9 +429,10 @@ export function attachGestures(el: HTMLElement, ctx: GestureContext): () => void
 
   const moveSwipe = (swipe: Swipe, e: PointerEvent) => {
     const settings = ctx.settings();
-    swipe.amount = swipeAmount(e.clientY - swipe.y0, swipe.dir, sizes().page, settings);
+    const dy = (e.clientY - swipe.y0) / local(0, 0).scale;
+    swipe.amount = swipeAmount(dy, swipe.dir, sizes().page, settings);
     swipe.velocity = smoothVelocity(
-      swipe.velocity,
+      speed(swipe, e),
       -swipe.dir * (e.clientY - swipe.lastY),
       e.timeStamp - swipe.lastT,
     );
@@ -390,10 +461,12 @@ export function attachGestures(el: HTMLElement, ctx: GestureContext): () => void
 
   // ---- the pointer ----
 
-  /** A press on a page's own control (looked for inside the book only). */
+  /** A press on a page's own control (looked for inside the book only), or on its scrollbar. */
   const ownPress = (e: PointerEvent) => {
-    const own = e.target instanceof Element ? e.target.closest(OWN_PRESS) : null;
-    return !!own && own !== el && el.contains(own);
+    const t = e.target;
+    if (!(t instanceof Element)) return false;
+    const own = t.closest(OWN_PRESS);
+    return (!!own && own !== el && el.contains(own)) || onScrollbar(e);
   };
 
   /** The lease for a new drag: the peek's (taken over), or a fresh hold. */
@@ -418,10 +491,10 @@ export function attachGestures(el: HTMLElement, ctx: GestureContext): () => void
       x0: e.clientX,
       y0: e.clientY,
       t0: e.timeStamp,
-      side: sideOf(e.clientX),
+      side: sideOf(e),
     };
     capture(e.pointerId);
-    if (ctx.reduced() || closedSide(book, player.at) || (single() && from.side < 0)) {
+    if (ctx.reduced() || closedSide(book, player.at)) {
       press = { ...from, kind: "simple" };
       return;
     }
@@ -429,7 +502,7 @@ export function attachGestures(el: HTMLElement, ctx: GestureContext): () => void
       press = { ...from, kind: "pending" };
       return;
     }
-    const corner = grabCorner(pagePoint(e, from.side), sizes().page, ctx.settings());
+    const corner = grabCorner(pagePoint(from.x0, from.y0, from.side), sizes().page, ctx.settings());
     const move = corner ? turnMove(turnAt(book, player.at, single() ? 1 : from.side)) : null;
     if (!corner || !move) {
       press = { ...from, kind: "simple" };
@@ -450,9 +523,7 @@ export function attachGestures(el: HTMLElement, ctx: GestureContext): () => void
     press = { ...p, kind: "simple" }; // unless a drag or a swipe starts below
     if (!player || player.busy) return;
     if (intent === "drag") {
-      const r = rect();
-      const start = { x: p.side * (p.x0 - r.left - sizes().spineX), y: p.y0 - r.top };
-      const corner = grabCorner(start, sizes().page, ctx.settings());
+      const corner = grabCorner(pagePoint(p.x0, p.y0, p.side), sizes().page, ctx.settings());
       const move = corner ? turnMove(turnAt(book, player.at, single() ? 1 : p.side)) : null;
       if (!corner || !move) return;
       const lease = player.hold();
@@ -500,6 +571,13 @@ export function attachGestures(el: HTMLElement, ctx: GestureContext): () => void
       active = null;
       dragging(false);
       const cancelled = e.type === "pointercancel";
+      gesture.velocity = speed(gesture, e);
+      // Let go elsewhere with no move on the way, as a scrollbar's drag ends: not a press.
+      if (
+        gesture.kind === "drag" &&
+        hasMoved(e.clientX - gesture.x0, e.clientY - gesture.y0, ctx.settings())
+      )
+        gesture.moved = true;
       void (gesture.kind === "drag"
         ? releaseDrag(gesture, cancelled)
         : releaseSwipe(gesture, cancelled));
@@ -517,11 +595,7 @@ export function attachGestures(el: HTMLElement, ctx: GestureContext): () => void
         dy: e.clientY - p.y0,
         dt: e.timeStamp - p.t0,
         side: p.side,
-        x: framePageX(
-          e.clientX - rect().left,
-          bookShift(ctx.book(), player.at),
-          sizes().page.width,
-        ),
+        x: framePageX(local(e.clientX, 0).x, bookShift(ctx.book(), player.at), sizes().page.width),
         closed: closedSide(ctx.book(), player.at),
         layout: ctx.book().layout,
       },
@@ -534,6 +608,10 @@ export function attachGestures(el: HTMLElement, ctx: GestureContext): () => void
   const leave = (e: PointerEvent) => {
     if (e.pointerType === "mouse" && peek && !active) void endPeek(true);
   };
+  /** The browser's own drag of a picture (or of selected text) would take the pointer away. */
+  const native = (e: Event) => {
+    if (press || active) e.preventDefault();
+  };
   const lost = (e: PointerEvent) => {
     if (active && e.pointerId === active.id) abort();
   };
@@ -545,9 +623,11 @@ export function attachGestures(el: HTMLElement, ctx: GestureContext): () => void
   el.addEventListener("pointerleave", leave);
   el.addEventListener("lostpointercapture", lost);
   el.addEventListener("contextmenu", abort);
+  el.addEventListener("dragstart", native);
   return () => {
     el.removeEventListener("lostpointercapture", lost);
     el.removeEventListener("contextmenu", abort);
+    el.removeEventListener("dragstart", native);
     el.removeEventListener("pointerdown", down);
     el.removeEventListener("pointermove", move);
     el.removeEventListener("pointerup", up);

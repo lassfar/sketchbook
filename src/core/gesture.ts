@@ -93,9 +93,9 @@ export function smoothVelocity(previous: number, dx: number, dt: number): number
   return 0.7 * previous + 0.3 * (dx / Math.max(1, dt));
 }
 
-/** Whether a pointer that moved `dx` pixels has started a drag. */
-export function hasMoved(dx: number, settings: GestureSettings): boolean {
-  return Math.abs(dx) > settings.moveThreshold;
+/** Whether a pointer that moved `dx` and `dy` pixels, any way, has started a drag. */
+export function hasMoved(dx: number, dy: number, settings: GestureSettings): boolean {
+  return Math.hypot(dx, dy) > settings.moveThreshold;
 }
 
 /** What a released page does: turns, or falls back flat. */
@@ -166,7 +166,7 @@ export function touchIntent(
   dy: number,
   settings: GestureSettings,
 ): "wait" | "drag" | "swipe" {
-  if (Math.hypot(dx, dy) <= settings.moveThreshold) return "wait";
+  if (!hasMoved(dx, dy, settings)) return "wait";
   return Math.abs(dy) > Math.abs(dx) ? "swipe" : "drag";
 }
 

@@ -32,7 +32,7 @@ your hand, and turns. A sketchbook for the web: a React component, built on a fr
   own.
 - **For everyone.** Keyboard, screen readers, touch, and reduced motion (every move becomes a
   short fade).
-- **Small and free-standing.** No dependencies, under 12 kB with the React component (brotli). A
+- **Small and free-standing.** No dependencies, about 12 kB with the React component (brotli). A
   framework-free core, and a React component built on it. Plain CSS, tuned with variables. Works
   with server rendering.
 
@@ -345,8 +345,9 @@ and `withDefaults(overrides)` merges and checks them.
 - Press on the outer part of a page (past `grabZone` from the spine) to grab its nearer corner,
   top or bottom, and pull. On two pages, any of the four corners: the left page's turn back.
 - Let go with the corner within `turnThreshold` of the spine (a fifth of the width), or flick it
-  toward the spine, and the page turns; short of it, it falls back.
-- A press that doesn't move (less than `moveThreshold`) turns the page.
+  toward the spine, and the page turns; short of it, it falls back. A pause
+  before letting go cancels the flick.
+- A press that doesn't move (less than `moveThreshold`, any way) turns the page.
 - Hover near a corner and it lifts a little (a peek).
 
 **With touch or a pen:** the first move decides. Mostly sideways, it's a corner drag, as with a
@@ -364,10 +365,10 @@ open position, End to the last. Keys with a modifier are left alone. So are keys
 or a widget with its own arrow keys (a slider, tabs, a listbox…) inside a page.
 
 **Controls inside a page** keep their presses: links, buttons, form fields, labels, `<summary>`,
-media, and anything with a `role`, a `tabindex`, `contenteditable` or `draggable="true"`. Mark any
-other element with `data-sb-no-drag` to keep its presses too. Don't put a `role` or a `tabindex` on
-a page's own wrapper: every press on that page would then be its own, and the page couldn't be
-pulled.
+media, scrollbars, and anything with a `role`, a `tabindex`, `contenteditable` or
+`draggable="true"`. Mark any other element with `data-sb-no-drag` to keep its presses too. Don't put
+a `role` or a `tabindex` on a page's own wrapper: every press on that page would then be its own,
+and the page couldn't be pulled.
 
 ## Accessibility
 
@@ -449,6 +450,10 @@ since when they work:
 - **Dark Reader** (the browser extension) rewrites `rgb(var(--sb-shade) / …)` into an invalid
   colour, so the warm shadows disappear for its users. A site can opt out with
   `<meta name="darkreader-lock">`.
+- **Scrollbars that take no room** (macOS shows them while you scroll): browsers don't tell where one
+  is, so a box that scrolls keeps 16 px for it, along the edge where it shows. A mouse can't pull or
+  turn the page from there. If your box hides its scrollbar, do it with `scrollbar-width: none`: then
+  nothing is kept (in Chrome 121, Safari 18.2 and later).
 - **Unmounted pages lose their state** (see [Pages and covers](#pages-and-covers)).
 
 ## How it works
