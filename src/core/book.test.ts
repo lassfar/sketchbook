@@ -472,6 +472,26 @@ describe("the book's own rules", () => {
     }
   });
 
+  it("gives the last page when the one shown is gone, never the back cover's inside", () => {
+    for (const layout of ["spread", "single"] as const) {
+      for (const from of range(8).map((pageCount) => createBook({ pageCount, layout }))) {
+        for (const to of range(from.pageCount).map((n) => createBook({ pageCount: n, layout }))) {
+          for (const at of range(from.closedBack)) {
+            const shown = pageInfo(from, at).pages.at(-1);
+            if (shown === undefined) continue;
+            const got = pageInfo(to, convertPosition(from, at, to));
+            const label = `${layout} ${from.pageCount} -> ${to.pageCount} @${at}`;
+            if (to.pageCount) {
+              expect(got.pages, label).toContain(Math.min(shown, to.pageCount - 1));
+            } else {
+              expect(got.inside, label).toBe("front");
+            }
+          }
+        }
+      }
+    }
+  });
+
   it("times each move by the settings", () => {
     const settings = { turnMs: 1, reverseTurnMs: 2, boardMs: 3, boardSingleMs: 4, fadeMs: 5 };
     const spread = createBook({ pageCount: 52, layout: "spread" });

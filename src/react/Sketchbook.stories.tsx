@@ -1,5 +1,6 @@
 import type { Meta, StoryContext, StoryObj } from "@storybook/react-vite";
-import { useRef, useState } from "react";
+import { useRef, useState, type ReactNode } from "react";
+import { createPortal } from "react-dom";
 import { expect, waitFor } from "storybook/test";
 import { Sketchbook } from "./Sketchbook";
 import type { SketchbookHandle, SketchbookProps, SketchbookState } from "./types";
@@ -777,5 +778,219 @@ export const Scrolling: Story = {
     await waitFor(() => expect(status).toHaveTextContent("Page 1 of 4"), SETTLED);
     key(root, "ArrowRight");
     await waitFor(() => expect(status).toHaveTextContent("Pages 2–3 of 4"), SETTLED);
+  },
+};
+
+/**
+ * A book whose project changes its pages and layout, with a field of its own beside it. A button's
+ * `click()` leaves the focus where it is, as a change from the network would.
+ */
+function ChangingBook({ pageCount, layout: _, ...props }: Args) {
+  const [count, setCount] = useState(pageCount);
+  const [single, setSingle] = useState(true);
+  const [loading, setLoading] = useState(false);
+  const pages = demoPages(count);
+  if (count === 4) {
+    // The last page loads the others: its button is out of use meanwhile.
+    const load = () => {
+      setLoading(true);
+      setTimeout(() => setCount(12), 200);
+    };
+    pages[3] = (
+      <button key="load" type="button" disabled={loading} onClick={load}>
+        Load the rest
+      </button>
+    );
+  }
+  return (
+    <>
+      <DemoBook {...props} layout={single ? "single" : "spread"} pages={pages} />
+      <input aria-label="Notes" />
+      {[0, 3, 4, 5].map((n) => (
+        <button key={n} type="button" onClick={() => setCount(n)}>
+          {n} pages
+        </button>
+      ))}
+      <button type="button" onClick={() => setSingle(!single)}>
+        Other layout
+      </button>
+    </>
+  );
+}
+
+/** The project takes pages away, adds some, or changes the layout: the book keeps the place (its last page, if the one shown is gone). The focus stays in a field outside, and never goes to nothing when its page is gone: the book has it. */
+export const PagesChange: Story = {
+  args: { defaultPage: 8 },
+  render: (args) => <ChangingBook {...args} />,
+  play: async (context) => {
+    const { root, line } = parts(context);
+    const button = (name: string) => context.canvas.getByRole("button", { name });
+    const shows = (text: string) =>
+      waitFor(() => expect(line).toHaveTextContent(new RegExp(`^${text}$`)), SETTLED);
+    const focused = () => document.activeElement;
+    await shows("Page 9 of 12");
+
+    // From the book to nothing, then to a field of the project's: the focus stays there.
+    const field = context.canvas.getByRole("textbox", { name: "Notes" });
+    root.focus();
+    root.blur();
+    field.focus();
+    button("5 pages").click();
+    await shows("Page 5 of 5");
+    await expect(focused()).toBe(field);
+
+    // On the page taken away: the book has it.
+    button("Bookmark").focus();
+    button("4 pages").click();
+    await shows("Page 4 of 4");
+    await expect(focused()).toBe(root);
+
+    // On a button that goes out of use while the pages it asked for load: the book again.
+    button("Load the rest").focus();
+    button("Load the rest").click();
+    await shows("Page 4 of 12");
+    await expect(focused()).toBe(root);
+
+    // No page left, then some: from page 1.
+    button("0 pages").click();
+    await shows("Inside back cover");
+    button("5 pages").click();
+    await shows("Page 1 of 5");
+
+    // From two pages to one, page 1 stays: so does the focus on it.
+    const layout = async (name: string) => {
+      button("Other layout").click();
+      await waitFor(() => expect(root).toHaveAttribute("data-layout", name), SETTLED);
+      await frame();
+      await frame();
+    };
+    await layout("spread");
+    const bookmark = button("Bookmark");
+    bookmark.focus();
+    await layout("single");
+    await expect(focused()).toBe(bookmark);
+
+    // Two pages, an odd count: the last page too, not the back cover's inside.
+    await layout("spread");
+    key(root, "ArrowRight");
+    await shows("Page 2–3 of 5");
+    key(root, "ArrowRight");
+    await shows("Page 4–5 of 5");
+    button("3 pages").click();
+    await shows("Page 2–3 of 3");
+  },
+};
+
+/** A web component with a field inside: React only sees its host. */
+const webField = (host: HTMLDivElement | null) => {
+  if (host && !host.shadowRoot) {
+    host.attachShadow({ mode: "open" }).innerHTML = '<input aria-label="In a web component">';
+  }
+};
+
+/** Two pages with keys of their own: a player, a wide box, a web component and a dialog, then a long text. */
+const busyPages: ReactNode[] = [
+  <div key="keys" style={{ padding: 24, color: "#2a2622" }}>
+    <audio controls aria-label="Player" style={{ width: "100%" }} />
+    <div style={{ overflowX: "auto" }}>
+      <p style={{ width: 2000 }}>
+        A wide box, with <a href="#wide">a link</a>.
+      </p>
+    </div>
+    <div ref={webField} data-testid="field" />
+    {createPortal(
+      <div role="dialog" aria-label="A page's dialog">
+        <button type="button">In the dialog</button>
+      </div>,
+      document.body,
+    )}
+  </div>,
+  <div key="text" style={{ height: "100%", overflowY: "auto" }}>
+    <p style={{ height: 3000, margin: 24, color: "#2a2622" }}>
+      A long text, with <a href="#note">a note</a>.
+    </p>
+  </div>,
+];
+
+/** Pages with keys of their own: a player, a box that scrolls, a web component's field and a dialog opened elsewhere keep theirs. The book, itself in a toolbar, takes the rest. */
+export const BusyPages: Story = {
+  args: { pageCount: 5, defaultPage: 2 },
+  render: ({ pageCount, ...props }) => (
+    <div role="toolbar" aria-label="Around the book">
+      <DemoBook
+        {...props}
+        pages={[demoPages(1)[0], ...busyPages, ...demoPages(pageCount).slice(3)]}
+      />
+    </div>
+  ),
+  play: async (context) => {
+    const { root, line, status } = parts(context);
+    const { canvas } = context;
+    await waitFor(() => expect(line).toHaveTextContent("Page 2–3 of 5"), SETTLED);
+    const note = canvas.getByRole("link", { name: "a note" });
+    const theirs: [Element, string][] = [
+      [root.querySelector("audio")!, "ArrowRight"],
+      [canvas.getByRole("link", { name: "a link" }), "ArrowRight"],
+      [canvas.getByTestId("field").shadowRoot!.querySelector("input")!, "ArrowRight"],
+      [document.querySelector('[aria-label="A page\'s dialog"] button')!, "ArrowRight"],
+      [note, "End"],
+    ];
+    for (const [el, name] of theirs) await expect(key(el, name)).toBe(true);
+    await wait(200);
+    await expect(status).toBeEmptyDOMElement();
+
+    // The long text doesn't scroll sideways: → is the book's.
+    await expect(key(note, "ArrowRight")).toBe(false);
+    await waitFor(() => expect(status).toHaveTextContent("Pages 4–5 of 5"), SETTLED);
+  },
+};
+
+/** Its children in a shadow root, with the page's styles. */
+function InShadow({ children }: { readonly children: ReactNode }) {
+  const [shadow, setShadow] = useState<ShadowRoot | null>(null);
+  const attach = (host: HTMLDivElement | null) => {
+    if (!host || shadow) return;
+    const root = host.shadowRoot ?? host.attachShadow({ mode: "open" });
+    const styles = document.querySelectorAll('style, link[rel="stylesheet"]');
+    root.replaceChildren(...[...styles].map((style) => style.cloneNode(true)));
+    setShadow(root);
+  };
+  return (
+    <div ref={attach} data-testid="host">
+      {shadow && createPortal(children, shadow)}
+    </div>
+  );
+}
+
+/** In a shadow root (a web component): the focus goes from a page that turns, or is taken away, to the book, never to nothing. */
+export const InAShadowRoot: Story = {
+  args: { defaultPage: 8 },
+  render: (args) => (
+    <InShadow>
+      <ChangingBook {...args} />
+    </InShadow>
+  ),
+  play: async (context) => {
+    const shadow = context.canvas.getByTestId("host").shadowRoot!;
+    const root = await waitFor(() => {
+      const el = shadow.querySelector<HTMLElement>(".sb[data-ready]");
+      if (!el) throw new Error("not laid out yet");
+      return el;
+    }, SETTLED);
+    const status = root.querySelector(".sb-status")!;
+    const bookmark = () => root.querySelector<HTMLButtonElement>("article button")!;
+    bookmark().focus();
+    await expect(shadow.activeElement).toBe(bookmark());
+    key(bookmark(), "ArrowRight");
+    await waitFor(() => expect(status).toHaveTextContent("Page 10 of 12"), SETTLED);
+    await expect(shadow.activeElement).toBe(root);
+
+    bookmark().focus();
+    [...shadow.querySelectorAll("button")].find((b) => b.textContent === "5 pages")!.click();
+    await waitFor(
+      () => expect(shadow.querySelector("[data-testid=line]")).toHaveTextContent("Page 5 of 5"),
+      SETTLED,
+    );
+    await expect(shadow.activeElement).toBe(root);
   },
 };

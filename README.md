@@ -197,7 +197,7 @@ The `ref` gives you the book's moves. Each returns a promise.
   Closed on the front, the board opens first.
 - Calls made before the book is laid out wait for it.
 - A layout change (crossing `singleBelow`) or a new number of pages cancels the move playing and
-  keeps the place.
+  keeps the place (the last page, if the one shown is gone).
 
 ## State
 
@@ -361,8 +361,10 @@ the page by where it landed (the right page forward, the left page back; on one 
 back.
 
 **With the keyboard,** on the focused book: ← and → step back and forward; Home goes to the first
-open position, End to the last. Keys with a modifier are left alone. So are keys pressed in a field
-or a widget with its own arrow keys (a slider, tabs, a listbox…) inside a page.
+open position, End to the last. Keys with a modifier are left alone. So are keys pressed inside a
+page in a field, a media player or a widget with its own arrow keys (a slider, tabs, a listbox…), in
+a box they scroll, or in a dialog the page opens elsewhere (a portal). What holds the book (a
+toolbar, a grid) changes nothing. In a web component, a field is seen if its shadow root is open.
 
 **Controls inside a page** keep their presses: links, buttons, form fields, labels, `<summary>`,
 media, scrollbars, and anything with a `role`, a `tabindex`, `contenteditable` or
@@ -381,7 +383,8 @@ and the page couldn't be pulled.
   "Pages 3–4 of 12", "Page 7 of 12", "Inside back cover", "Back cover". It stays silent on load and
   on a layout change.
 - When a move starts, focus inside a page or a board moves onto the book, so it's never lost with
-  a face that goes away.
+  a face that goes away. The same when you take away the page that has it. The book never takes it
+  from a field outside.
 - In forced-colours mode, the pages and boards keep a border.
 
 For a book in another language, pass `labels`:

@@ -46,7 +46,7 @@ import {
   type TurnInPlay,
 } from "./faces";
 import { boardSquare, fitBook, steadyBox, type Measures } from "./fit";
-import { attachGestures } from "./gestures";
+import { attachGestures, scrolls } from "./gestures";
 import {
   createPlayer,
   type BoardMove,
@@ -93,12 +93,16 @@ const startAt = (book: Book, start: SketchbookStart): number => {
   return positionOfPage(book, Math.min(book.pageCount - 1, Math.max(0, Math.floor(start))));
 };
 
-/** A position kept when the page count changes: closed stays closed, open stays in range. */
-const keepPosition = (from: Book, at: number, to: Book): number => {
-  if (from.layout !== to.layout) return convertPosition(from, Math.min(at, from.closedBack), to);
-  if (at >= from.closedBack) return to.closedBack;
-  return Math.min(at, to.lastOpen);
-};
+/**
+ * The place kept in a new book: closed stays closed, a page taken away gives the last one. With
+ * pages added, or none left, the position itself is kept, in range.
+ */
+const keepPosition = (from: Book, at: number, to: Book): number =>
+  from.layout !== to.layout ||
+  at >= from.closedBack ||
+  (to.pageCount && to.pageCount < from.pageCount)
+    ? convertPosition(from, Math.min(at, from.closedBack), to)
+    : Math.min(at, to.lastOpen);
 
 const stateOf = (book: Book, at: number): SketchbookState => {
   const info = pageInfo(book, at);
@@ -145,13 +149,25 @@ const setRing = (bookEl: HTMLElement, g: SwingGround) => {
 };
 
 const KEYS = "ArrowLeft ArrowRight Home End";
-/** Keys pressed in these stay theirs: a field, or a widget with its own arrow keys. */
+/** Keys pressed in these stay theirs: a field, a player, or a widget with its own arrow keys. */
 const OWN_KEYS =
-  "input,textarea,select,[contenteditable]:not([contenteditable=false])," +
-  "slider tablist radiogroup listbox menu menubar spinbutton textbox combobox tree grid toolbar"
-    .split(" ")
-    .map((role) => `[role=${role}]`)
-    .join(",");
+  "input,textarea,select,audio,video,[contenteditable]:not([contenteditable=false])," +
+  "[role=slider],[role=tablist],[role=radiogroup],[role=listbox],[role=menu],[role=menubar],[role=spinbutton],[role=textbox],[role=combobox],[role=tree],[role=grid],[role=toolbar]";
+
+/**
+ * Whether a key is for something inside the book `root`: a field, a player, a widget, or a box it
+ * scrolls (the arrows its width, Home and End its height). `path` is the event's own, so what
+ * holds the book doesn't count, and a field in a web component does. A path that misses the book
+ * comes from a portal (a dialog a page opens elsewhere): never the book's.
+ */
+const isOwnKey = (path: EventTarget[], root: Element, key: string): boolean => {
+  const axis = key.startsWith("Arrow") ? "Width" : "Height";
+  for (const el of path as Element[]) {
+    if (el === root) return false;
+    if (el.matches?.(OWN_KEYS) || scrolls(el, axis)) return true;
+  }
+  return true;
+};
 
 /**
  * A face of paper: an outer box (the flap's shadow) and the paper (clipped, laid over). While
@@ -298,8 +314,9 @@ export function Sketchbook(props: SketchbookProps): ReactElement {
   /** Moves focus out of a face or a board side about to go inert, onto the book itself. */
   const keepFocus = useCallback(() => {
     const root = rootRef.current;
-    const focused = document.activeElement;
-    if (root && focused !== root && focused instanceof HTMLElement && root.contains(focused)) {
+    // Its own document or shadow root: from outside a shadow root, only the host has the focus.
+    const focused = (root?.getRootNode() as Document | undefined)?.activeElement;
+    if (root && focused && focused !== root && root.contains(focused)) {
       root.focus({ preventScroll: true });
     }
   }, []);
@@ -571,9 +588,10 @@ export function Sketchbook(props: SketchbookProps): ReactElement {
     live.current.at = at;
     void show(() => ({ at, move: null }));
     if (announced.current) settle(at, false);
-    // A face holding focus may be gone: focus stays in the book.
+    // A face holding focus may be gone: focus stays in the book, unless it's elsewhere by now.
+    // (Its own document's focus: a portal may put the book in a frame.)
     const root = rootRef.current;
-    if (root && focusInside.current && !root.contains(document.activeElement)) {
+    if (focusInside.current && root?.ownerDocument.activeElement?.matches("body")) {
       root.focus({ preventScroll: true });
     }
   }, [book, measured, show, settle]);
@@ -643,9 +661,6 @@ export function Sketchbook(props: SketchbookProps): ReactElement {
 
   const onKeyDown = (e: KeyboardEvent<HTMLDivElement>) => {
     if (e.defaultPrevented || e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return;
-    if (e.target instanceof Element && e.target !== e.currentTarget && e.target.closest(OWN_KEYS)) {
-      return;
-    }
     const moves: Record<string, () => Promise<boolean>> = {
       ArrowRight: () => step(1),
       ArrowLeft: () => step(-1),
@@ -653,7 +668,7 @@ export function Sketchbook(props: SketchbookProps): ReactElement {
       End: () => call(openAt(true)),
     };
     const run = moves[e.key];
-    if (!run) return;
+    if (!run || isOwnKey(e.nativeEvent.composedPath(), e.currentTarget, e.key)) return;
     e.preventDefault();
     void run();
   };
