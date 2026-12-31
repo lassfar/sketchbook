@@ -118,7 +118,8 @@ As it turns:
 - it casts a shadow on the pages it hangs over: `0.55 × |sin 2θ|`, on the right before it stands
   up (90°), then on the left;
 - the shadow under the book is cast by the book's own outline (one `drop-shadow` filter on the
-  root), so it follows the board through the air and lands where the board lands.
+  root), so it follows the board through the air and lands where the board lands. Only one: Safari
+  draws no shadow at all for two around 3D parts, and on iOS it can miss changes inside them.
 
 A closed book centres its one board: on two pages it slides half a page, and its
 shadow goes with it.
