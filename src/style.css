@@ -109,6 +109,8 @@
   transform: translateX(var(--sb-shift));
   transform-style: preserve-3d;
   touch-action: pinch-zoom;
+  /* Only its paper and boards take the pointer: not the empty half beside a closed book. */
+  pointer-events: none;
 }
 .sb-book[data-dragging] {
   user-select: none;
@@ -310,6 +312,7 @@
   height: calc(100% + var(--sb-square-y) * 2);
   transform-origin: left center;
   transform-style: preserve-3d;
+  pointer-events: auto;
 }
 .sb-book[data-front="closed"] .sb-board--front,
 .sb-book[data-back="closed"] .sb-board--back {
@@ -341,6 +344,16 @@
   transition:
     opacity var(--sb-fade) ease,
     visibility 0s var(--sb-fade);
+}
+/* Nor by the pointer, but where the last page lies on it, beside the inside of the back board. */
+.sb-book[data-layout="single"][data-front="open"]:not(
+    [data-front-inside],
+    [data-back-inside],
+    [data-swinging="front"],
+    [data-sliding]
+  )
+  .sb-board--front {
+  pointer-events: none;
 }
 .sb-side {
   position: absolute;

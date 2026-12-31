@@ -80,6 +80,12 @@ describe("cornerAt", () => {
     }
   });
 
+  it("keeps a turn's easing with a lift of 0 (`turnLift: 0`): flat, but as soft", () => {
+    const at = (lift: number) => cornerAt(0.1, from, to, { corner: "bottom", size, lift });
+    expect(at(0).x).toBeCloseTo(at(0.001).x, 2);
+    expect(at(0).y).toBeCloseTo(from.y);
+  });
+
   it("eases out without a lift", () => {
     const p = cornerAt(0.5, from, to, { corner: "bottom", size });
     expect(p.x).toBeCloseTo(400 - 800 * easeOut(0.5));

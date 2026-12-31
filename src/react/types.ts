@@ -104,7 +104,10 @@ export interface SketchbookProps {
   readonly "aria-label"?: string;
   /** Names the book by another element's id. */
   readonly "aria-labelledby"?: string;
-  /** After each call or drag lands, once the book is first laid out, and on a layout change. */
+  /**
+   * Called on first layout, after each move or drag lands, when the layout or page count changes,
+   * or an `<Activity>` shows the book at a new place.
+   */
   readonly onChange?: (state: SketchbookState) => void;
   readonly className?: string;
   readonly style?: CSSProperties;

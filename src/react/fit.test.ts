@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { DEFAULTS } from "../core/defaults";
-import { boardSquare, fitBook, LIFT_ROOM, steadyBox, type FitOptions, type Measures } from "./fit";
+import { boardSquare, fitBook, LIFT_ROOM, steadyBox, type FitOptions } from "./fit";
 
 const options: FitOptions = {
   layout: "auto",
@@ -95,27 +95,65 @@ describe("fitBook", () => {
 describe("steadyBox", () => {
   const wide = { width: 950, height: 700 };
   const narrow = { width: 935, height: 700 };
-  const after = (last: typeof wide, lastAt: number, before: typeof wide, beforeAt: number) =>
-    ({ last, lastAt, before, beforeAt }) satisfies Measures;
+  type Box = typeof wide;
+  /** The box to fit once `box` comes at `at`, after `before` and `last`, at a pixel ratio. */
+  const steady = (
+    [before, beforeAt]: [Box, number],
+    [last, lastAt]: [Box, number],
+    [box, at]: [Box, number],
+    ratio = 1,
+  ) => {
+    const { width, height } = steadyBox(
+      { ...before, at: beforeAt },
+      { ...last, at: lastAt },
+      { ...box, at },
+      ratio,
+    );
+    return { width, height };
+  };
 
   it("passes a first measure and a real resize through", () => {
-    expect(steadyBox({ last: null, lastAt: 0, before: null, beforeAt: 0 }, wide, 0)).toBe(wide);
+    const first = { ...wide, at: 0 };
+    expect(steadyBox(undefined, undefined, first, 1)).toBe(first);
+    expect(steadyBox(undefined, first, { ...first, at: 16 }, 1)).toEqual({ ...first, at: 16 });
     const other = { width: 800, height: 700 };
-    expect(steadyBox(after(narrow, 16, wide, 0), other, 32)).toBe(other);
+    expect(steady([wide, 0], [narrow, 16], [other, 32])).toEqual(other);
   });
 
   it("ends a scrollbar loop: a flip back within a split second keeps the narrower box", () => {
     // Wide → a scrollbar narrows it → it widens again, a frame apart: stay narrow.
-    expect(steadyBox(after(narrow, 16, wide, 0), wide, 32)).toBe(narrow);
+    expect(steady([wide, 0], [narrow, 16], [wide, 32])).toEqual(narrow);
     // And the other way round.
-    expect(steadyBox(after(wide, 16, narrow, 0), narrow, 32)).toBe(narrow);
+    expect(steady([narrow, 0], [wide, 16], [narrow, 32])).toEqual(narrow);
   });
 
   it("treats a slow return as a resize (a sidebar opened, then closed)", () => {
-    expect(steadyBox(after(narrow, 400, wide, 0), wide, 900)).toBe(wide);
+    expect(steady([wide, 0], [narrow, 400], [wide, 900])).toEqual(wide);
+  });
+
+  it("treats a flip wider than a scrollbar as a resize, however quick, at any zoom", () => {
+    const small = { width: 600, height: 700 };
+    for (const ratio of [0.25, 0.5, 1, 2]) {
+      expect(steady([wide, 0], [small, 16], [wide, 32], ratio)).toEqual(wide);
+      expect(steady([small, 0], [wide, 16], [small, 32], ratio)).toEqual(small);
+    }
+  });
+
+  it("knows a scrollbar zoomed out, wider in the page's pixels, on any screen", () => {
+    // 17 px at 100 %, more down to 25 %; the pixel ratio is the screen's times the zoom.
+    for (const screen of [1, 1.5, 2, 3])
+      for (const zoom of [1, 0.5, 1 / 3, 0.25]) {
+        const barred = { width: 950 - Math.round(17 / zoom), height: 700 };
+        expect(steady([wide, 0], [barred, 16], [wide, 32], screen * zoom)).toEqual(barred);
+      }
+    // Not zoomed, 60 px are no scrollbar, on a dense screen too.
+    const sidebar = { width: 890, height: 700 };
+    for (const ratio of [1, 2, 3])
+      expect(steady([wide, 0], [sidebar, 16], [wide, 32], ratio)).toEqual(wide);
   });
 
   it("leaves a repeated measure as it is", () => {
-    expect(steadyBox(after(wide, 16, narrow, 0), wide, 32)).toBe(wide);
+    expect(steady([narrow, 0], [wide, 16], [wide, 32])).toEqual(wide);
+    expect(steady([wide, 0], [wide, 16], [wide, 32])).toEqual(wide);
   });
 });

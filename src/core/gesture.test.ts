@@ -64,9 +64,13 @@ describe("following the hand", () => {
     expect(smoothVelocity(0, 10, 0)).toBeCloseTo(3); // dt is at least 1 ms
   });
 
-  it("counts a drag after 4 px", () => {
-    expect(hasMoved(4, DEFAULTS)).toBe(false);
-    expect(hasMoved(-5, DEFAULTS)).toBe(true);
+  it("counts a drag after 4 px, any way", () => {
+    expect(hasMoved(4, 0, DEFAULTS)).toBe(false);
+    expect(hasMoved(-5, 0, DEFAULTS)).toBe(true);
+    // Any way: a corner pulled straight up is a drag too.
+    expect(hasMoved(0, -5, DEFAULTS)).toBe(true);
+    expect(hasMoved(3, 3, DEFAULTS)).toBe(true);
+    expect(hasMoved(2, 3, DEFAULTS)).toBe(false);
   });
 });
 

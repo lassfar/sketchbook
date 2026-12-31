@@ -97,8 +97,8 @@ export function boardSides(book: Book, at: number): BoardSides {
  */
 export function edgesInTurn(book: Book, at: number, turn: TurnInPlay): PageEdges {
   const to = at + (turn.reverse ? -1 : turn.dir);
-  const from = pageEdges(book, Math.min(at, book.closedBack));
-  const land = pageEdges(book, Math.min(Math.max(0, to), book.closedBack));
+  const from = pageEdges(book, at);
+  const land = pageEdges(book, to);
   return { left: Math.min(from.left, land.left), right: Math.min(from.right, land.right) };
 }
 
