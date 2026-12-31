@@ -304,6 +304,20 @@ export const Single: Story = {
     await expect(added.getAttribute("style")).toBe("color: red;");
     added.remove();
 
+    // A swinging board's shadow falls on the page it hangs over, and nowhere else.
+    const swing = async (name: string, board: string, over: string, none: string) => {
+      key(root, name);
+      await waitFor(() => expect(book).toHaveAttribute("data-swinging", board), SETTLED);
+      const shadow = book.querySelector(`.sb-cast--${over}`)!.getBoundingClientRect();
+      const paper = book.querySelector(`.sb-face[data-side="${over}"] .sb-paper`)!;
+      await expect(shadow.width).toBeGreaterThan(0);
+      await expect(Math.abs(shadow.left - paper.getBoundingClientRect().left)).toBeLessThan(1);
+      const other = book.querySelector(`.sb-cast--${none}`)!;
+      await expect(getComputedStyle(other).display).toBe("none");
+    };
+    await swing("ArrowLeft", "front", "right", "left");
+    await waitFor(() => expect(status).toHaveTextContent("Front cover"), SETTLED);
+
     // Beside the back board's inside, the last page shows: a press on it goes back to it.
     key(root, "End");
     await waitFor(() => expect(status).toHaveTextContent("Inside back cover"), SETTLED);
@@ -313,6 +327,11 @@ export const Single: Story = {
     pointer(last, "pointerdown", page.left - 30 - box.left, 60);
     pointer(last, "pointerup", page.left - 30 - box.left, 60);
     await waitFor(() => expect(status).toHaveTextContent("Page 12 of 12"), SETTLED);
+
+    key(root, "ArrowRight");
+    await waitFor(() => expect(status).toHaveTextContent("Inside back cover"), SETTLED);
+    await swing("ArrowRight", "back", "left", "right");
+    await waitFor(() => expect(status).toHaveTextContent("Back cover"), SETTLED);
   },
 };
 

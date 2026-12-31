@@ -115,10 +115,12 @@ out, in `boardMs` (`boardSingleMs` on one page).
 As it turns:
 
 - it darkens edge-on: `tint = 0.2 × |sin θ|`;
-- it casts a shadow on the pages it hangs over: `0.55 × |sin 2θ|`, on the right before it stands
-  up (90°), then on the left;
+- it casts a shadow on the pages it hangs over: `0.55 × |sin 2θ|`. The front board's falls on the
+  right, while it is between 0° and −90°; the back board's on the left, between −90° and −180°.
+  On the other side there is no page to take one;
 - the shadow under the book is cast by the book's own outline (one `drop-shadow` filter on the
-  root), so it follows the board through the air and lands where the board lands.
+  root), so it follows the board through the air and lands where the board lands. Only one: Safari
+  draws no shadow at all for two around 3D parts, and on iOS it can miss changes inside them.
 
 A closed book centres its one board: on two pages it slides half a page, and its
 shadow goes with it.
