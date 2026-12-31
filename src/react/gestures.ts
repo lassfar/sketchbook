@@ -98,7 +98,7 @@ type Peek = {
   readonly move: TurnMove;
   readonly corner: Corner;
   readonly dir: Direction;
-  /** What was under the pointer as it lifted: the corner may cover its scrollbars. */
+  /** What was under the pointer as it lifted, or before: the corner may cover its scrollbars. */
   readonly over: readonly EventTarget[];
   p: Point;
   /** Lying back down (the pointer left its corner). */
@@ -223,7 +223,7 @@ export function attachGestures(el: HTMLElement, ctx: GestureContext): () => void
     };
     peek = p;
     void stage.begin(move, { peek: true }).then(() => {
-      if (peek !== p || !lease.live) return;
+      if (peek !== p || p.leaving || !lease.live) return;
       const target = peekTarget(corner, page, ctx.settings());
       const from = p.p;
       void lease.animate(ctx.settings().peekInMs, (k) => {
@@ -271,12 +271,11 @@ export function attachGestures(el: HTMLElement, ctx: GestureContext): () => void
     return path.slice(0, path.indexOf(el));
   };
 
-  /**
-   * Whether the pointer is on a scrollbar: of a box under it (whose text may lie under the bar), or
-   * of one under the corner that a peek lifted over it.
-   */
-  const onScrollbar = (e: PointerEvent) =>
-    [...under(e), ...(peek?.over ?? [])].some((t) => onBar(e, t));
+  /** The same, with what a peek's corner covers: clipped away there, it isn't under the pointer. */
+  const underPeek = (e: PointerEvent) => [...new Set([...under(e), ...(peek?.over ?? [])])];
+
+  /** Whether the pointer is on the scrollbar of a box under it (whose text may lie under the bar). */
+  const onScrollbar = (e: PointerEvent) => underPeek(e).some((t) => onBar(e, t));
 
   const hover = (e: PointerEvent) => {
     const book = ctx.book();
@@ -289,18 +288,10 @@ export function attachGestures(el: HTMLElement, ctx: GestureContext): () => void
       : hoverCorner(pagePoint(e.clientX, e.clientY, dir), page, ctx.settings());
     const move = corner ? turnMove(turnAt(book, player.at, single() ? 1 : dir)) : null;
     if (move && corner) {
-      if (peek && !peek.leaving && peek.dir === dir && peek.corner === corner) return;
-      if (peek) {
-        // Another corner: the same hold, a new turn.
-        const lease = peek.lease;
-        peek.taken = true;
-        lease.stop();
-        startPeek(lease, move, corner, dir, under(e));
-        return;
-      }
-      if (player.busy) return;
-      const lease = player.hold(() => void endPeek(false));
-      if (lease) startPeek(lease, move, corner, dir, under(e));
+      if (peek ? !peek.leaving && peek.dir === dir && peek.corner === corner : player.busy) return;
+      // From another corner, or this one as it lies down: the same hold, a new turn.
+      const lease = peek ? take() : player.hold(() => void endPeek(false));
+      if (lease) startPeek(lease, move, corner, dir, underPeek(e));
     } else if (peek && !peek.leaving) void endPeek(true);
   };
 
@@ -472,7 +463,7 @@ export function attachGestures(el: HTMLElement, ctx: GestureContext): () => void
   const ownPress = (e: PointerEvent) =>
     under(e).some((t) => t instanceof Element && t.matches(OWN_PRESS)) || onScrollbar(e);
 
-  /** The lease for a new drag: the peek's (taken over), or a fresh hold. */
+  /** The lease for a new drag or peek: the peek's in play (taken over), or a fresh hold. */
   const take = (): Lease | null => {
     if (peek) {
       peek.taken = true;

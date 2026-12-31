@@ -45,7 +45,7 @@ import {
   type MountedFace,
   type TurnInPlay,
 } from "./faces";
-import { boardSquare, fitBook, steadyBox, type Measures } from "./fit";
+import { boardSquare, fitBook, steadyBox, type Measure } from "./fit";
 import { attachGestures, scrolls } from "./gestures";
 import {
   createPlayer,
@@ -277,21 +277,18 @@ export function Sketchbook(props: SketchbookProps): ReactElement {
     const root = rootRef.current;
     if (!root) return;
     // Layout sizes, not transformed ones (a dialog scaling in), inside the padding.
-    let measures: Measures = { last: null, lastAt: 0, before: null, beforeAt: 0 };
+    let before: Measure | undefined;
+    let last: Measure | undefined;
     const read = () => {
       const css = getComputedStyle(root);
       const width = root.clientWidth - parseFloat(css.paddingLeft) - parseFloat(css.paddingRight);
       const height = root.clientHeight - parseFloat(css.paddingTop) - parseFloat(css.paddingBottom);
       // Hidden (display: none): keep the last size rather than collapse the book.
       if (width > 0) {
-        const now = performance.now();
-        const next = steadyBox(measures, { width, height }, now);
-        measures = {
-          last: { width, height },
-          lastAt: now,
-          before: measures.last,
-          beforeAt: measures.lastAt,
-        };
+        const now = { width, height, at: performance.now() };
+        const next = steadyBox(before, last, now, devicePixelRatio);
+        before = last;
+        last = now;
         setBox((b) => (b.width === next.width && b.height === next.height ? b : next));
       }
       // The layout viewport's height: steady while a phone's address bar hides on scroll.

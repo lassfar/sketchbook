@@ -729,11 +729,12 @@ export const Scrolling: Story = {
     for (const bar of [15, 0])
       for (const box of [right, left]) {
         const onLeft = box === left;
-        const from = (edge: number) => (onLeft ? edge : width - edge);
+        // Measured each time: the page may still change size as the story starts.
+        const from = (edge: number) => (onLeft ? edge : box.offsetWidth - edge);
         box.style.direction = onLeft ? "rtl" : "";
         Object.defineProperties(box, {
           clientLeft: { configurable: true, value: 12 + (onLeft ? bar : 0) },
-          clientWidth: { configurable: true, value: box.offsetWidth - 24 - bar },
+          clientWidth: { configurable: true, get: () => box.offsetWidth - 24 - bar },
         });
         // Its corner doesn't lift under the mouse: it would cover the bar.
         hover(box, from(20), 20);
@@ -772,14 +773,20 @@ export const Scrolling: Story = {
         hover(box, from(6), 20);
         await waitFor(() => expect(book).toHaveAttribute("data-peek"), SETTLED);
         const x = box.getBoundingClientRect().left - book.getBoundingClientRect().left + from(20);
-        pointer(book, "pointerdown", x, 20);
-        await expect(book).not.toHaveAttribute("data-dragging");
-        pointer(book, "pointerup", x, 20);
-        hover(book, x, 20);
+        for (const again of [false, true]) {
+          // Again: back beside the bar as the corner lies down, before the box shows there.
+          if (again) hover(book, x - from(20) + from(6), 20);
+          pointer(book, "pointerdown", x, 20);
+          await expect(book).not.toHaveAttribute("data-dragging");
+          pointer(book, "pointerup", x, 20);
+          hover(book, x, 20);
+        }
         await waitFor(() => expect(book).not.toHaveAttribute("data-turning"), SETTLED);
+        await wait(50); // the book is free a moment later
         // Just beside it, the page is the book's. Let go elsewhere with no move told: not a press.
         pointer(box, "pointerdown", from(32), 40);
         await expect(book).toHaveAttribute("data-dragging");
+        await waitFor(() => expect(book).toHaveAttribute("data-turning"), SETTLED);
         pointer(box, "pointerup", from(32), 100);
         await waitFor(() => expect(book).not.toHaveAttribute("data-turning"), SETTLED);
       }

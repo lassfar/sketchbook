@@ -89,31 +89,42 @@ export function fitBook(box: Size, options: FitOptions): Fitted {
   return { layout, page: { width, height: width > 0 ? height : 0 } };
 }
 
-/** The last two measures of the book's box, and when they came: to catch a size that flips. */
-export interface Measures {
-  readonly last: Size | null;
-  readonly lastAt: number;
-  readonly before: Size | null;
-  readonly beforeAt: number;
+/** A measure of the book's box, and when it came (ms). */
+export interface Measure extends Size {
+  readonly at: number;
 }
 
 /** A measure brought back this soon after the one before last is a flip, not a resize. */
 const FLIP_MS = 250;
-/** …and by no more than a scrollbar's width, in pixels (17 at most, with room for a zoom). */
-const FLIP_PX = 40;
+/**
+ * …and by no more than a scrollbar's width, in pixels at a zoom of 100 %: 17 at most, times 3 for a
+ * dense screen, whose pixel ratio is higher than the zoom.
+ */
+const FLIP_PX = 52;
 
 /**
- * The box to fit for a new measure (`at`: its time in ms). A book whose height brings up a
- * scrollbar in its container (one that takes room, as with a mouse) narrows the box: it refits
- * shorter, the scrollbar goes, the box widens, it refits taller, and so on, every frame. When a
- * measure brings back the one before last that quickly, the narrower of the two is kept: it
- * fits with the scrollbar showing, so nothing moves and the loop ends. A slow return (a sidebar
- * opened and closed), or one wider than a scrollbar, is a real resize.
+ * The box to fit for a new measure, after the `last` one and the one `before` it. A book whose
+ * height brings up a scrollbar in its container (one that takes room, as with a mouse) narrows the
+ * box: it refits shorter, the scrollbar goes, the box widens, it refits taller, and so on, every
+ * frame. When a measure brings back the one before last that quickly, the narrower of the two is
+ * kept: it fits with the scrollbar showing, so nothing moves and the loop ends. A slow return (a
+ * sidebar opened and closed), or one wider than a scrollbar, is a real resize. A scrollbar keeps
+ * its size on the screen, so zoomed out (`pixelRatio` below 1) it takes more of the page's pixels.
  */
-export function steadyBox(m: Measures, box: Size, at: number): Size {
-  const { last, before } = m;
-  const same = (a: Size, b: Size) => a.width === b.width && a.height === b.height;
-  if (!last || !before || !same(box, before) || at - m.beforeAt > FLIP_MS) return box;
+export function steadyBox(
+  before: Measure | undefined,
+  last: Measure | undefined,
+  box: Measure,
+  pixelRatio: number,
+): Size {
+  if (
+    !last ||
+    before?.width !== box.width ||
+    before.height !== box.height ||
+    box.at - before.at > FLIP_MS
+  ) {
+    return box;
+  }
   const wider = box.width - last.width;
-  return wider > 0 && wider <= FLIP_PX ? last : box;
+  return wider > 0 && wider * Math.min(1, pixelRatio) <= FLIP_PX ? last : box;
 }
