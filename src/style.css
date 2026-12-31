@@ -453,13 +453,18 @@
   );
 }
 .sb-cast--left {
-  left: 0;
+  left: calc(var(--sb-pw) * (var(--sb-pages) - 2));
   background: linear-gradient(
     270deg,
     rgb(var(--sb-shade) / 0.42),
     rgb(var(--sb-shade) / 0.12) 45%,
     transparent
   );
+}
+/* No page lies there. */
+.sb-book[data-swinging="front"] .sb-cast--left,
+.sb-book[data-swinging="back"] .sb-cast--right {
+  display: none;
 }
 
 /* Forced colours replace the colours and drop the shadows, not the images: a border keeps the
