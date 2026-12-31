@@ -98,8 +98,8 @@ type Peek = {
   readonly move: TurnMove;
   readonly corner: Corner;
   readonly dir: Direction;
-  /** The box that scrolls where it lifts, if any: the corner may cover its scrollbar. */
-  readonly box: EventTarget | undefined;
+  /** What was under the pointer as it lifted: the corner may cover its scrollbars. */
+  readonly over: readonly EventTarget[];
   p: Point;
   /** Lying back down (the pointer left its corner). */
   leaving: boolean;
@@ -207,7 +207,7 @@ export function attachGestures(el: HTMLElement, ctx: GestureContext): () => void
     move: TurnMove,
     corner: Corner,
     dir: Direction,
-    box: EventTarget | undefined,
+    over: readonly EventTarget[],
   ) => {
     if (!lease.live) return;
     const page = sizes().page;
@@ -216,7 +216,7 @@ export function attachGestures(el: HTMLElement, ctx: GestureContext): () => void
       move,
       corner,
       dir,
-      box,
+      over,
       p: cornerRest(corner, page),
       leaving: false,
       taken: false,
@@ -238,7 +238,7 @@ export function attachGestures(el: HTMLElement, ctx: GestureContext): () => void
    * content takes no room: its place is kept for the mouse (on the left in RTL), as capturing the
    * pointer would stop the browser's own drag of it.
    */
-  const onBar = (e: PointerEvent, t: EventTarget | null | undefined) => {
+  const onBar = (e: PointerEvent, t: EventTarget) => {
     if (!(t instanceof HTMLElement)) return false;
     const tall = scrolls(t, "Height");
     const wide = scrolls(t, "Width");
@@ -261,19 +261,22 @@ export function attachGestures(el: HTMLElement, ctx: GestureContext): () => void
       (wide && y >= bottom - (foot - bottom > 1 ? 0 : over))
     );
   };
-  /** The same for what is under the pointer, or under the corner that a peek lifted over it. */
-  const onScrollbar = (e: PointerEvent) => onBar(e, e.composedPath()[0]) || onBar(e, peek?.box);
 
   /**
-   * The first element under the pointer that passes `test`, or the book. Looked for on the event's
-   * path, so one in a web component counts, and what holds the book doesn't.
+   * What is under the pointer, inside the book. Read from the event's path, so what is in a web
+   * component counts, and what holds the book doesn't.
    */
-  const under = (e: PointerEvent, test: (t: Element) => boolean) =>
-    e.composedPath().find((t) => t === el || (t instanceof Element && test(t)));
+  const under = (e: PointerEvent) => {
+    const path = e.composedPath();
+    return path.slice(0, path.indexOf(el));
+  };
 
-  /** The box that scrolls under the pointer, if any. */
-  const boxUnder = (e: PointerEvent) =>
-    under(e, (t) => scrolls(t, "Height") || scrolls(t, "Width"));
+  /**
+   * Whether the pointer is on a scrollbar: of a box under it (whose text may lie under the bar), or
+   * of one under the corner that a peek lifted over it.
+   */
+  const onScrollbar = (e: PointerEvent) =>
+    [...under(e), ...(peek?.over ?? [])].some((t) => onBar(e, t));
 
   const hover = (e: PointerEvent) => {
     const book = ctx.book();
@@ -292,12 +295,12 @@ export function attachGestures(el: HTMLElement, ctx: GestureContext): () => void
         const lease = peek.lease;
         peek.taken = true;
         lease.stop();
-        startPeek(lease, move, corner, dir, boxUnder(e));
+        startPeek(lease, move, corner, dir, under(e));
         return;
       }
       if (player.busy) return;
       const lease = player.hold(() => void endPeek(false));
-      if (lease) startPeek(lease, move, corner, dir, boxUnder(e));
+      if (lease) startPeek(lease, move, corner, dir, under(e));
     } else if (peek && !peek.leaving) void endPeek(true);
   };
 
@@ -467,7 +470,7 @@ export function attachGestures(el: HTMLElement, ctx: GestureContext): () => void
 
   /** A press on a page's own control, or on its scrollbar. */
   const ownPress = (e: PointerEvent) =>
-    under(e, (t) => t.matches(OWN_PRESS)) !== el || onScrollbar(e);
+    under(e).some((t) => t instanceof Element && t.matches(OWN_PRESS)) || onScrollbar(e);
 
   /** The lease for a new drag: the peek's (taken over), or a fresh hold. */
   const take = (): Lease | null => {

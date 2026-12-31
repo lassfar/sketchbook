@@ -105,18 +105,15 @@ const keepPosition = (from: Book, at: number, to: Book): number =>
     ? convertPosition(from, Math.min(at, from.closedBack), to)
     : Math.min(at, to.lastOpen);
 
-const stateOf = (book: Book, at: number): SketchbookState => {
-  const info = pageInfo(book, at);
-  return {
-    closed: info.closed,
-    pages: info.pages,
-    inside: info.inside,
-    total: info.total,
-    layout: book.layout,
-    canPrev: at > 0,
-    canNext: at < book.closedBack,
-  };
-};
+const stateOf = (book: Book, at: number): SketchbookState => ({
+  ...pageInfo(book, at),
+  layout: book.layout,
+  canPrev: at > 0,
+  canNext: at < book.closedBack,
+});
+
+/** What a place shows, whatever comes after it. */
+const placeOf = (s: SketchbookState) => [s.layout, s.closed, s.inside, s.pages[0]].join();
 
 const defaultStatus = (s: SketchbookState): string => {
   if (s.closed) return s.closed === "front" ? "Front cover" : "Back cover";
@@ -540,16 +537,20 @@ export function Sketchbook(props: SketchbookProps): ReactElement {
   // ---- the player ----
 
   const playerRef = useRef<Player | null>(null);
-  /** The last place told to the project (-1: none yet). */
-  const told = useRef(-1);
+  /** The last place told to the project, and what it showed (null: none yet). */
+  const told = useRef<{ at: number; state: SketchbookState } | null>(null);
   /** Tells the project where the book is; `announce` reads it out too (after a move only). */
   const settle = useCallback((at: number, announce: boolean) => {
-    told.current = at;
     const { book: b, labels: l, onChange: notify } = live.current;
     const state = stateOf(b, at);
+    const was = told.current?.state;
+    told.current = { at, state };
     try {
-      // (Not read out: emptied, so it never keeps an old place.)
-      setStatus(announce ? (l?.status ?? defaultStatus)(state) : "");
+      // Not read out: emptied, so it never keeps an old place. But pages added after the one shown
+      // (by an `onChange`, say) leave it: just written, and emptied now, it would never be read out.
+      if (announce || !was || was.total >= state.total || placeOf(was) !== placeOf(state)) {
+        setStatus(announce ? (l?.status ?? defaultStatus)(state) : "");
+      }
     } finally {
       notify?.(state); // the book has moved, even if the project's status threw
     }
@@ -617,7 +618,7 @@ export function Sketchbook(props: SketchbookProps): ReactElement {
       live.current.at,
     );
     // A far move was cut after its fade: the project hasn't heard of the place it reached.
-    if (told.current >= 0 && told.current !== live.current.at) settle(live.current.at, false);
+    if (told.current && told.current.at !== live.current.at) settle(live.current.at, false);
   }, [stage, settle, show, unfade]);
   // In a layout effect, so a parent's own layout effect can already call the handle.
   useLayoutEffect(wake, [wake]);
@@ -640,7 +641,7 @@ export function Sketchbook(props: SketchbookProps): ReactElement {
     ready.current!.resolve();
   }, [measured]);
   useEffect(() => {
-    if (!measured || told.current >= 0) return;
+    if (!measured || told.current) return;
     settle(live.current.at, false);
   }, [measured, settle]);
 
@@ -651,7 +652,7 @@ export function Sketchbook(props: SketchbookProps): ReactElement {
     if (shownBook.current === book) return;
     shownBook.current = book;
     const player = playerRef.current;
-    const first = told.current < 0;
+    const first = !told.current;
     if (!first) player?.cancel();
     unfade();
     player?.place(view.at);

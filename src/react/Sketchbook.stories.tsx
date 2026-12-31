@@ -739,6 +739,28 @@ export const Scrolling: Story = {
         hover(box, from(20), 20);
         await wait(100);
         await expect(book).not.toHaveAttribute("data-peek");
+        if (!bar) {
+          // The text is what the mouse finds under this one: the corner stays down there too.
+          const text = box.querySelector("p")!;
+          for (const sideways of [false, true]) {
+            // The same for a text that scrolls sideways by itself.
+            Object.assign(
+              text.style,
+              sideways && { overflowX: "auto", whiteSpace: "nowrap", width: "90px" },
+            );
+            const [a, b] = [box.getBoundingClientRect(), text.getBoundingClientRect()];
+            const x = a.left - b.left + from(20);
+            const y = a.top - b.top + 20;
+            hover(text, x, y);
+            await wait(100);
+            await expect(book).not.toHaveAttribute("data-peek");
+            pointer(text, "pointerdown", x, y);
+            pointer(text, "pointermove", x + (onLeft ? 60 : -60), y + 10);
+            await expect(book).not.toHaveAttribute("data-dragging");
+            pointer(text, "pointerup", x, y);
+          }
+          text.style.overflowX = text.style.whiteSpace = text.style.width = "";
+        }
         pointer(box, "pointerdown", from(20), 20);
         await expect(book).not.toHaveAttribute("data-dragging");
         pointer(box, "pointermove", from(20), 120);
@@ -800,6 +822,7 @@ function ChangingBook({ pageCount, layout: _, ...props }: Args) {
   const [count, setCount] = useState(pageCount);
   const [single, setSingle] = useState(true);
   const [loading, setLoading] = useState(false);
+  const [endless, setEndless] = useState(false);
   const pages = demoPages(count);
   if (count === 4) {
     // The last page loads the others: its button is out of use meanwhile.
@@ -818,7 +841,13 @@ function ChangingBook({ pageCount, layout: _, ...props }: Args) {
   }
   return (
     <>
-      <DemoBook {...props} layout={single ? "single" : "spread"} pages={pages} />
+      <DemoBook
+        {...props}
+        layout={single ? "single" : "spread"}
+        pages={pages}
+        // Endless: more pages, as soon as the last one shows.
+        onChange={(s) => endless && s.pages.includes(count - 1) && setCount(count + 4)}
+      />
       <input aria-label="Notes" />
       {[0, 3, 4, 5].map((n) => (
         <button key={n} type="button" onClick={() => setCount(n)}>
@@ -827,6 +856,9 @@ function ChangingBook({ pageCount, layout: _, ...props }: Args) {
       ))}
       <button type="button" onClick={() => setSingle(!single)}>
         Other layout
+      </button>
+      <button type="button" aria-pressed={endless} onClick={() => setEndless(!endless)}>
+        Endless
       </button>
     </>
   );
@@ -837,7 +869,7 @@ export const PagesChange: Story = {
   args: { defaultPage: 8 },
   render: (args) => <ChangingBook {...args} />,
   play: async (context) => {
-    const { root, book, line, pages } = parts(context);
+    const { root, book, line, status, pages } = parts(context);
     const button = (name: string) => context.canvas.getByRole("button", { name });
     const shows = (text: string) =>
       waitFor(() => expect(line).toHaveTextContent(new RegExp(`^${text}$`)), SETTLED);
@@ -901,6 +933,34 @@ export const PagesChange: Story = {
     await waitFor(() => expect(book).not.toHaveAttribute("data-turning"), SETTLED);
     await shows("Page 2–3 of 5");
     await expect(faces(pages)).toEqual(["Page 2", "Page 3"]);
+
+    // Pages added as the last one shows: the live line still says the move, for it to be read out.
+    button("Endless").click();
+    key(root, "ArrowRight");
+    await shows("Page 4–5 of 9");
+    await expect(status).toHaveTextContent("Pages 4–5 of 5");
+    // One of the two taken away, or the back cover's inside now a page: it no longer says them.
+    button("Endless").click();
+    button("4 pages").click();
+    await shows("Page 4 of 4");
+    await expect(status).toBeEmptyDOMElement();
+    await layout("single");
+    key(root, "End");
+    await waitFor(() => expect(status).toHaveTextContent("Inside back cover"), SETTLED);
+    button("5 pages").click();
+    await shows("Page 5 of 5");
+    await expect(status).toBeEmptyDOMElement();
+    // Nor the cover, once a move that opened the book is cut short.
+    button("3 pages").click();
+    await shows("Page 3 of 3");
+    key(root, "Home");
+    key(root, "ArrowLeft");
+    await waitFor(() => expect(status).toHaveTextContent("Front cover"), SETTLED);
+    key(root, "End");
+    await waitFor(() => expect(root).toHaveAttribute("data-fading"), SETTLED);
+    button("4 pages").click();
+    await shows("Inside front cover");
+    await expect(status).toBeEmptyDOMElement();
   },
 };
 
@@ -1152,13 +1212,17 @@ export const Loading: Story = {
 /** A book a project puts away in an `<Activity>`, as a tab would. */
 function InATab({ pageCount, ...props }: Args) {
   const [away, setAway] = useState(false);
+  const [more, setMore] = useState(0);
   return (
     <>
       <Activity mode={away ? "hidden" : "visible"}>
-        <DemoBook {...props} pages={demoPages(pageCount)} />
+        <DemoBook {...props} pages={demoPages(pageCount + more)} />
       </Activity>
       <button type="button" aria-pressed={away} onClick={() => setAway(!away)}>
         Put away
+      </button>
+      <button type="button" onClick={() => setMore(more + 4)}>
+        Add pages
       </button>
     </>
   );
@@ -1213,6 +1277,19 @@ export const PutAway: Story = {
     // Not a move to read out: the live line no longer keeps the place before.
     await expect(status).toBeEmptyDOMElement();
     await expect(faces(pages)).toEqual(["Page 10", "Page 11"]);
+
+    // Closed on its back, and given more pages meanwhile: closed still, on the new last one.
+    for (let i = 0; i < 2; i++) key(root, "ArrowRight");
+    await waitFor(() => expect(status).toHaveTextContent("Back cover"), SETTLED);
+    toggle.click();
+    await waitFor(() => expect(root).not.toBeVisible(), SETTLED);
+    context.canvas.getByRole("button", { name: "Add pages" }).click();
+    await wait(50);
+    toggle.click();
+    await waitFor(() => expect(root).toBeVisible(), SETTLED);
+    await expect(line).toHaveTextContent("Closed on the back");
+    key(root, "ArrowLeft");
+    await waitFor(() => expect(status).toHaveTextContent("Page 16 of 16"), SETTLED);
   },
 };
 
